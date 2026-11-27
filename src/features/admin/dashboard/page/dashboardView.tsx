@@ -13,6 +13,7 @@ import { DashboardHeader } from "../components/dashboardHeader";
 import { HairProfilesNotice } from "../components/hairProfilesNotice";
 import { OrdersToVerifyNotice } from "../components/ordersToVerifyNotice";
 import { DashboardMetrics } from "../components/dashboardMetrics";
+import { DashboardShortcuts } from "../components/dashboardShortcuts";
 import type { ReservationPanelHandlers } from "../reservations-panel/panelHandlers";
 import { ReservationsPanel } from "../reservations-panel/reservationsPanel";
 
@@ -54,7 +55,6 @@ export function DashboardView({
   onReschedule,
   onViewClient,
   onViewNotifications,
-  onCreateReservation,
   onOpenDailyReport,
   hairProfiles,
 }: DashboardViewProps) {
@@ -64,9 +64,12 @@ export function DashboardView({
         <DashboardHeader
           locationName={header.locationName}
           summary={header.summary}
-          onViewNotifications={onViewNotifications}
-          onCreateReservation={onCreateReservation}
           onOpenDailyReport={onOpenDailyReport}
+        />
+
+        <DashboardShortcuts
+          {...(isSummaryLoading || isSummaryError ? {} : header.summary)}
+          onConfirmPayment={onViewNotifications}
         />
 
         <OrdersToVerifyNotice />

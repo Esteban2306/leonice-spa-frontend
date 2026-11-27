@@ -115,10 +115,6 @@ export function DashboardContainer() {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleCreateReservation = () => {
-    router.push("/admin/calendar/new");
-  };
-
   const handleOpenInCalendar = (reservationId: string) => {
     router.push(`/admin/calendar?reservationId=${reservationId}`);
   };
@@ -184,7 +180,6 @@ export function DashboardContainer() {
         onReschedule={handleReschedule}
         onViewClient={handleViewClient}
         onViewNotifications={handleViewNotifications}
-        onCreateReservation={handleCreateReservation}
         onOpenDailyReport={() => setIsReportOpen(true)}
         hairProfiles={{
           profiles: hairProfiles,

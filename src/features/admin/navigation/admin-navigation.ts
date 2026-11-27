@@ -1,7 +1,7 @@
 import {
   BadgePercent,
   CalendarDays,
-  LayoutDashboard,
+  House,
   Megaphone,
   MessageCircle,
   MessageSquareQuote,
@@ -10,94 +10,113 @@ import {
   Scissors,
   Settings,
   ShoppingBag,
+  Store,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
 export interface AdminNavigationItem {
   name: string;
-  shortName: string;
   href: string;
   icon: LucideIcon;
 }
 
+export interface AdminBusinessSection extends AdminNavigationItem {
+  description: string;
+}
+
+export const WHATSAPP_HREF = "/admin/whatsapp";
+export const BUSINESS_HREF = "/admin/business";
+
 export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
   {
-    name: "Resumen",
-    shortName: "Resumen",
+    name: "Inicio",
     href: "/admin",
-    icon: LayoutDashboard,
+    icon: House,
   },
   {
-    name: "Calendario",
-    shortName: "Calendario",
+    name: "Agenda",
     href: "/admin/calendar",
     icon: CalendarDays,
   },
   {
-    name: "Clientes - CRM",
-    shortName: "Clientes",
+    name: "Clientes",
     href: "/admin/clients",
     icon: UsersRound,
   },
   {
-    name: "Servicios",
-    shortName: "Servicios",
-    href: "/admin/services",
-    icon: Scissors,
-  },
-  {
-    name: "Promociones",
-    shortName: "Promos",
-    href: "/admin/promotions",
-    icon: BadgePercent,
-  },
-  {
-    name: "Eventos",
-    shortName: "Eventos",
-    href: "/admin/events",
-    icon: PartyPopper,
-  },
-  {
-    name: "Campañas",
-    shortName: "Campañas",
-    href: "/admin/campaigns",
-    icon: Megaphone,
-  },
-  {
-    name: "Pedidos",
-    shortName: "Pedidos",
-    href: "/admin/orders",
-    icon: ShoppingBag,
-  },
-  {
-    name: "Productos",
-    shortName: "Productos",
-    href: "/admin/products",
-    icon: Package,
-  },
-  {
-    name: "Testimonios",
-    shortName: "Testimonios",
-    href: "/admin/testimonials",
-    icon: MessageSquareQuote,
-  },
-  {
-    name: "WhatsApp",
-    shortName: "WhatsApp",
-    href: "/admin/whatsapp",
+    name: "Mensajes",
+    href: WHATSAPP_HREF,
     icon: MessageCircle,
   },
   {
-    name: "Ajustes",
-    shortName: "Ajustes",
-    href: "/admin/settings",
-    icon: Settings,
+    name: "Mi negocio",
+    href: BUSINESS_HREF,
+    icon: Store,
   },
 ];
 
-export const WHATSAPP_HREF = "/admin/whatsapp";
+export const BUSINESS_SECTIONS: readonly AdminBusinessSection[] = [
+  {
+    name: "Servicios",
+    href: "/admin/services",
+    icon: Scissors,
+    description: "Precios y duración de cada servicio",
+  },
+  {
+    name: "Productos",
+    href: "/admin/products",
+    icon: Package,
+    description: "Lo que se vende en la tienda",
+  },
+  {
+    name: "Pedidos",
+    href: "/admin/orders",
+    icon: ShoppingBag,
+    description: "Compras de productos",
+  },
+  {
+    name: "Promociones",
+    href: "/admin/promotions",
+    icon: BadgePercent,
+    description: "Descuentos activos",
+  },
+  {
+    name: "Eventos",
+    href: "/admin/events",
+    icon: PartyPopper,
+    description: "Fechas y jornadas especiales",
+  },
+  {
+    name: "Campañas",
+    href: "/admin/campaigns",
+    icon: Megaphone,
+    description: "Mensajes a muchas personas",
+  },
+  {
+    name: "Testimonios",
+    href: "/admin/testimonials",
+    icon: MessageSquareQuote,
+    description: "Opiniones que se muestran en la web",
+  },
+  {
+    name: "Ajustes",
+    href: "/admin/settings",
+    icon: Settings,
+    description: "Datos del spa y contraseña",
+  },
+];
+
+function isWithin(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function isActiveAdminRoute(pathname: string, href: string): boolean {
-  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  if (href === "/admin") return pathname === href;
+  if (href === BUSINESS_HREF) {
+    return [href, ...BUSINESS_SECTIONS.map((section) => section.href)].some(
+      (route) => isWithin(pathname, route),
+    );
+  }
+  return isWithin(pathname, href);
 }
