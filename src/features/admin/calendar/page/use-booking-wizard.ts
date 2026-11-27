@@ -18,6 +18,12 @@ import { useTreatments } from "@/src/features/admin/hooks/use-treatments";
 
 import { toAgreedPrices, toBookingService } from "../lib/booking";
 import {
+  BOOKING_CLIENT_PARAM,
+  BOOKING_STEP_PARAM,
+  closeBookingHref,
+  openBookingHref,
+} from "../lib/booking-url";
+import {
   EMPTY_DRAFT,
   availabilityWindow,
   missingFor,
@@ -35,13 +41,13 @@ import { getBusinessToday } from "../lib/calendar-dates";
 
 const CLIENT_SEARCH_MIN_LENGTH = 2;
 
-export function useBookingWizard() {
+export function useBookingWizard(openedInApp: boolean) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [presetClientId, setPresetClientId] = useState(() =>
-    searchParams.get("clientId"),
+    searchParams.get(BOOKING_CLIENT_PARAM),
   );
   const [today] = useState(() => getBusinessToday());
   const [draft, dispatch] = useReducer(wizardReducer, EMPTY_DRAFT);
@@ -72,7 +78,7 @@ export function useBookingWizard() {
 
   const defaultStep: WizardStep =
     preset && preset.birthDate !== null ? "servicio" : "cliente";
-  const requestedStep = parseStep(searchParams.get("paso"));
+  const requestedStep = parseStep(searchParams.get(BOOKING_STEP_PARAM));
   const step = resolveStep(requestedStep ?? defaultStep, draft);
 
   const deferredQuery = useDeferredValue(clientQuery.trim());
@@ -119,11 +125,12 @@ export function useBookingWizard() {
     availabilityQuery.isSuccess &&
     !selectedDay?.slots.some((slot) => slot.iso === draft.slotIso);
 
-  const hrefFor = (target: WizardStep) => {
-    const params = new URLSearchParams({ paso: target });
-    if (presetClientId) params.set("clientId", presetClientId);
-    return `${pathname}?${params.toString()}`;
-  };
+  const search = searchParams.toString();
+  const hrefFor = (target: WizardStep) =>
+    openBookingHref(pathname, search, {
+      step: target,
+      clientId: presetClientId,
+    });
 
   // Tras recargar, la dirección puede pedir un paso aún incompleto: se corrige
   // para que la pantalla no salte sola al ir completando datos.
@@ -207,11 +214,31 @@ export function useBookingWizard() {
     const params = new URLSearchParams({
       date: getBogotaDayKey(new Date(startsAt)),
     });
-    if (first) params.set("reservationId", first.id);
+    if (first) {
+      params.set("reservationId", first.id);
+      // La agenda ya puede estar abierta detrás: esto le pide ir a la cita.
+      params.set("nueva", first.id);
+    }
     setCreated({
       summary: result.summary,
       href: `/admin/calendar?${params.toString()}`,
     });
+  };
+
+  /**
+   * Cierra quitando del historial lo que el agendado agregó, para que "atrás"
+   * no lo vuelva a abrir. `then` navega después a otra parte.
+   */
+  const leave = (then?: string) => {
+    const go = () => then && router.push(then);
+    if (!openedInApp) {
+      if (then) router.replace(then);
+      else
+        router.replace(closeBookingHref(pathname, search), { scroll: false });
+      return;
+    }
+    window.addEventListener("popstate", () => setTimeout(go), { once: true });
+    window.history.go(-(trail.current.length + 1));
   };
 
   const clearClient = () => {
@@ -226,7 +253,7 @@ export function useBookingWizard() {
     setPage(0);
     setIsEditingFromReview(false);
     setCreated(null);
-    router.replace(pathname);
+    router.replace(openBookingHref(pathname, search), { scroll: false });
   };
 
   return {
@@ -242,9 +269,7 @@ export function useBookingWizard() {
       Object.keys(draft.selection).length > 0 ||
       (draft.picked !== null && !presetClientId),
     clearClient,
-    exitHref: presetClientId
-      ? `/admin/clients/${presetClientId}`
-      : "/admin/calendar",
+    leave,
     clientSearch: {
       query: clientQuery,
       results: clientsQuery.data?.data ?? [],

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { SidebarInset, SidebarProvider } from "@/src/components/ui/sidebar";
 import { SkipLink } from "@/src/components/ui/skip-link";
 import { Toaster } from "@/src/components/ui/toast";
 
+import { BookingModal } from "@/src/features/admin/calendar/page/booking-modal";
 import AdminSidebar from "@/src/features/admin/components/admin-app-sidebar";
 import { AdminMobileDock } from "@/src/features/admin/components/admin-mobile-dock";
 import { DailyReportGate } from "@/src/features/admin/daily-report/daily-report-gate";
@@ -62,11 +63,15 @@ export default function ProtectedLayout({
         <SidebarInset
           id="contenido"
           tabIndex={-1}
-          className="min-w-0 outline-none has-[>main.bg-primary]:bg-primary pb-(--admin-dock-space) desk:pb-0 max-desk:has-[>main.bg-primary]:bg-primary">
+          className="min-w-0 outline-none has-[>main.bg-primary]:bg-primary pb-(--admin-dock-space) desk:pb-0 max-desk:has-[>main.bg-primary]:bg-primary"
+        >
           {children}
         </SidebarInset>
 
         <AdminMobileDock />
+        <Suspense>
+          <BookingModal />
+        </Suspense>
       </SidebarProvider>
     </Toaster>
   );

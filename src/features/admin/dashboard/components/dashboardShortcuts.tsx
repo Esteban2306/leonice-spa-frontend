@@ -1,3 +1,4 @@
+import { useSearchParams } from "next/navigation";
 import {
   CalendarDays,
   CalendarPlus,
@@ -6,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { openBookingHref } from "@/src/features/admin/calendar/lib/booking-url";
 import Link from "@/src/features/admin/components/admin-link";
 import { WHATSAPP_HREF } from "@/src/features/admin/navigation/admin-navigation";
 import { useInboxCounts } from "@/src/features/admin/whatsapp/lib/use-inbox-counts";
@@ -66,13 +68,18 @@ export function DashboardShortcuts({
   onConfirmPayment,
 }: DashboardShortcutsProps) {
   const { pending: pendingMessages } = useInboxCounts();
+  const search = useSearchParams().toString();
 
   return (
     <nav
       aria-label="Accesos principales"
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
-      <Link href="/admin/calendar/new" className={FEATURED}>
+      <Link
+        href={openBookingHref("/admin", search)}
+        scroll={false}
+        className={FEATURED}
+      >
         <TileContent
           icon={CalendarPlus}
           label="Agendar cita"

@@ -1,14 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 import { BrandLoader } from "@/src/components/brand/brand-loader";
 import type { Category } from "@/src/features/admin/types/categories.types";
 import type { Treatment } from "@/src/features/admin/types/treatments.types";
 
-import { priceRangeLabel, treatmentDuration } from "../../lib/booking";
-import { ErrorBox, OptionButton, SECONDARY_BUTTON } from "./wizard-parts";
+import {
+  priceRangeLabel,
+  searchTreatments,
+  treatmentDuration,
+} from "../../lib/booking";
+import {
+  ErrorBox,
+  OptionButton,
+  SECONDARY_BUTTON,
+  WIZARD_INPUT,
+} from "./wizard-parts";
 
 interface ServiceStepProps {
   categories: readonly Category[];
@@ -40,6 +49,7 @@ export function ServiceStep({
     Object.keys(selection)[0] ?? null,
   );
   const [isAdding, setIsAdding] = useState(selectedIds.length > 1);
+  const [query, setQuery] = useState("");
 
   if (isError) {
     return (
@@ -55,15 +65,17 @@ export function ServiceStep({
   }
 
   const currentId = categoryId ?? categories[0]?.id ?? null;
-  const visible = treatments.filter(
-    (treatment) => treatment.isActive && treatment.categoryId === currentId,
-  );
+  const isSearching = query.trim() !== "";
+  const active = treatments.filter((treatment) => treatment.isActive);
+  const visible = isSearching
+    ? searchTreatments(active, categories, query)
+    : active.filter((treatment) => treatment.categoryId === currentId);
   const canAddAnother =
     !isAdding && selectedIds.length > 0 && categories.length > 1;
 
   return (
     <>
-      {selectedIds.length > 1 && (
+      {(selectedIds.length > 1 || (isSearching && selectedIds.length > 0)) && (
         <ul className="flex flex-col gap-2" aria-label="Servicios elegidos">
           {Object.entries(selection).map(([selectedCategory, treatmentId]) => {
             const name = treatments.find((t) => t.id === treatmentId)?.name;
@@ -87,7 +99,34 @@ export function ServiceStep({
         </ul>
       )}
 
-      <div role="group" aria-label="Categoría" className="flex flex-wrap gap-2">
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-secondary/70"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          aria-label="Buscar servicio"
+          placeholder="Buscar servicio"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            // Escape borra la búsqueda; sin texto, cierra el modal como siempre.
+            if (event.key !== "Escape" || query === "") return;
+            event.preventDefault();
+            event.stopPropagation();
+            setQuery("");
+          }}
+          className={`${WIZARD_INPUT} pl-12`}
+        />
+      </div>
+
+      <div
+        role="group"
+        aria-label="Categoría"
+        className={isSearching ? "hidden" : "flex flex-wrap gap-2"}
+      >
         {categories.map((category) => (
           <button
             key={category.id}
@@ -108,22 +147,36 @@ export function ServiceStep({
       <div className="flex flex-col gap-2">
         {visible.length === 0 && (
           <p className="font-sans text-base text-secondary/80">
-            Esta categoría no tiene servicios activos.
+            {isSearching
+              ? "No hay servicios con ese nombre."
+              : "Esta categoría no tiene servicios activos."}
           </p>
         )}
         {visible.map((treatment) => {
           const price = priceRangeLabel(treatment);
+          const categoryName = isSearching
+            ? categories.find((c) => c.id === treatment.categoryId)?.name
+            : undefined;
           return (
             <OptionButton
               key={treatment.id}
               title={treatment.name}
-              detail={`${treatmentDuration(treatment)} min${price ? ` · ${price}` : ""}`}
+              detail={[
+                categoryName,
+                `${treatmentDuration(treatment)} min`,
+                price,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               selected={selection[treatment.categoryId] === treatment.id}
-              onClick={() =>
-                selection[treatment.categoryId] === treatment.id
-                  ? onRemove(treatment.categoryId)
-                  : onSelect(treatment.categoryId, treatment.id, isAdding)
-              }
+              onClick={() => {
+                setCategoryId(treatment.categoryId);
+                if (selection[treatment.categoryId] === treatment.id) {
+                  onRemove(treatment.categoryId);
+                } else {
+                  onSelect(treatment.categoryId, treatment.id, isAdding);
+                }
+              }}
             />
           );
         })}
@@ -134,6 +187,7 @@ export function ServiceStep({
           type="button"
           onClick={() => {
             setIsAdding(true);
+            setQuery("");
             setCategoryId(
               categories.find((category) => !selection[category.id])?.id ??
                 currentId,

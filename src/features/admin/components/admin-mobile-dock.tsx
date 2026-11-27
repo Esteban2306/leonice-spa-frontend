@@ -14,9 +14,6 @@ export function AdminMobileDock() {
   const pathname = usePathname();
   const inbox = useInboxCounts();
 
-  // El agendado paso a paso ocupa toda la pantalla.
-  if (pathname === "/admin/calendar/new") return null;
-
   return (
     <nav
       aria-label="Navegación del panel"

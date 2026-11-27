@@ -1,26 +1,15 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import Link from "@/src/features/admin/components/admin-link";
 import { BUSINESS_SECTIONS } from "@/src/features/admin/navigation/admin-navigation";
-import { useLogout } from "@/src/features/auth/hooks/use-auth";
 
 export function BusinessHub() {
-  const router = useRouter();
-  const logout = useLogout();
-
-  const handleLogout = () => {
-    logout.mutate(undefined, {
-      onSettled: () => router.replace("/admin/login"),
-    });
-  };
-
   return (
-    <main className="min-h-full bg-primary">
+    <main className="flex min-h-full flex-col justify-center bg-primary max-desk:min-h-[calc(100dvh-var(--admin-dock-space))] desk:min-h-dvh">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-5 sm:p-6 lg:p-8">
-        <h1 className="font-heading text-4xl text-secondary">Mi negocio</h1>
+        <h1 className="text-center font-heading text-4xl text-secondary">
+          Mi negocio
+        </h1>
 
         <ul className="grid gap-3 sm:grid-cols-2">
           {BUSINESS_SECTIONS.map((section) => {
@@ -53,16 +42,6 @@ export function BusinessHub() {
             );
           })}
         </ul>
-
-        <button
-          type="button"
-          disabled={logout.isPending}
-          onClick={handleLogout}
-          className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-red-300 bg-white font-sans text-base text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary disabled:opacity-60"
-        >
-          <LogOut className="size-5" aria-hidden="true" />
-          {logout.isPending ? "Cerrando sesión…" : "Cerrar sesión"}
-        </button>
       </div>
     </main>
   );

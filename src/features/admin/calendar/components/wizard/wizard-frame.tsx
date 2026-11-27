@@ -38,7 +38,7 @@ export function WizardFrame({
   }, [title]);
 
   return (
-    <main className="fixed inset-0 z-50 flex flex-col bg-primary desk:static desk:z-auto desk:h-dvh">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b border-secondary/10">
         <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2 px-2 py-2">
           {onBack ? (
@@ -67,7 +67,10 @@ export function WizardFrame({
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2" aria-hidden="true">
+        <div
+          className="mx-auto flex w-full max-w-xl gap-1 px-4 pb-2"
+          aria-hidden="true"
+        >
           {Array.from({ length: totalSteps }, (_, index) => (
             <span
               key={index}
@@ -81,13 +84,13 @@ export function WizardFrame({
 
       <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6">
-          <h1
+          <h2
             ref={headingRef}
             tabIndex={-1}
             className="text-balance font-heading text-3xl text-secondary outline-none"
           >
             {title}
-          </h1>
+          </h2>
           {children}
         </div>
       </div>
@@ -99,6 +102,6 @@ export function WizardFrame({
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "@/src/features/admin/hooks/use-schedule";
 import { useScheduleActions } from "@/src/features/admin/hooks/use-schedule-actions";
 
+import { openBookingHref } from "../lib/booking-url";
 import {
   addDays,
   addMonths,
@@ -73,16 +74,29 @@ export function CalendarContainer() {
     searchParams.get("reschedule"),
   );
 
+  // Una cita recién agendada desde el modal se muestra aunque ya se esté aquí.
+  const justBooked = searchParams.get("nueva");
+  const [shownBooking, setShownBooking] = useState(justBooked);
+  if (justBooked && justBooked !== shownBooking) {
+    setShownBooking(justBooked);
+    const bookedDate = fromDateKey(searchParams.get("date") ?? "");
+    if (bookedDate) {
+      setSelectedDate(bookedDate);
+      setCursor(bookedDate);
+      setSelectedReservationId(justBooked);
+      // Un filtro puesto antes podría esconder la cita nueva.
+      setActiveFilterIds([]);
+      setSearchQuery("");
+    }
+  }
+
   // Enlaces antiguos a `?new=true` siguen llevando al agendado.
   const opensNewReservation = searchParams.get("new") === "true";
   const presetClientId = searchParams.get("clientId");
   useEffect(() => {
     if (!opensNewReservation) return;
-    const query = presetClientId
-      ? `?${new URLSearchParams({ clientId: presetClientId })}`
-      : "";
-    router.replace(`/admin/calendar/new${query}`);
-  }, [opensNewReservation, presetClientId, router]);
+    router.replace(openBookingHref(pathname, "", { clientId: presetClientId }));
+  }, [opensNewReservation, pathname, presetClientId, router]);
 
   const range = getVisibleRange(cursor, viewMode);
   const selectedKey = toDateKey(selectedDate);
@@ -282,7 +296,11 @@ export function CalendarContainer() {
       onSearchChange={setSearchQuery}
       onViewClient={(clientId) => router.push(`/admin/clients/${clientId}`)}
       booking={booking}
-      onCreateReservation={() => router.push("/admin/calendar/new")}
+      onCreateReservation={() =>
+        router.push(openBookingHref(pathname, searchParams.toString()), {
+          scroll: false,
+        })
+      }
       onReschedule={(reservationId) => {
         booking.startReschedule(reservationId);
         setSelectedReservationId(null);

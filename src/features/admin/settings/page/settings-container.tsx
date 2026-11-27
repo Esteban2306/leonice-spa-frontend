@@ -17,21 +17,24 @@ export function SettingsContainer() {
   const actions = useSettingsActions();
   const reach = useRecipientReach(recipientsQuery.data ?? []);
 
+  const signOut = () => {
+    logout.mutate(undefined, {
+      onSettled: () => router.replace("/admin/login"),
+    });
+  };
+
   const changePassword = async (
     currentPassword: string,
     newPassword: string,
   ) => {
     const ok = await actions.changePassword(currentPassword, newPassword);
-    if (ok) {
-      logout.mutate(undefined, {
-        onSettled: () => router.replace("/admin/login"),
-      });
-    }
+    if (ok) signOut();
     return ok;
   };
 
   return (
     <SettingsView
+      onLogout={signOut}
       recipients={{
         recipients: recipientsQuery.data ?? [],
         isLoading: recipientsQuery.isLoading,

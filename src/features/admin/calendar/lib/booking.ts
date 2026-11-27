@@ -7,6 +7,29 @@ import type { Treatment } from "@/src/features/admin/types/treatments.types";
 
 import type { BookingService } from "../types/calendar.types";
 
+function normalizeSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+/** Busca por palabras en el nombre del servicio y de su categoría, sin tildes. */
+export function searchTreatments(
+  treatments: readonly Treatment[],
+  categories: readonly { id: string; name: string }[],
+  query: string,
+): Treatment[] {
+  const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
+  return treatments.filter((treatment) => {
+    const haystack = normalizeSearch(
+      `${treatment.name} ${categoryNames.get(treatment.categoryId) ?? ""}`,
+    );
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
 export const AVAILABILITY_REASON_LABELS: Readonly<
   Record<AvailabilityDayReason, string>
 > = {

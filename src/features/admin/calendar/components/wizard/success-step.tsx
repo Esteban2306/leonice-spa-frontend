@@ -18,15 +18,15 @@ export function SuccessStep({
   useEffect(() => headingRef.current?.focus(), []);
 
   return (
-    <main className="mx-auto flex min-h-[70dvh] w-full max-w-xl flex-col items-center justify-center gap-5 px-4 py-10 text-center">
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-10 text-center">
       <CircleCheck className="size-16 text-secondary" aria-hidden="true" />
-      <h1
+      <h2
         ref={headingRef}
         tabIndex={-1}
         className="text-balance font-heading text-3xl text-secondary outline-none"
       >
         La cita quedó creada
-      </h1>
+      </h2>
       <p className="font-sans text-base text-secondary">{summary}</p>
       <p className="font-sans text-base text-secondary/80">
         Está esperando el depósito del cliente.
@@ -39,6 +39,6 @@ export function SuccessStep({
           Agendar otra cita
         </button>
       </div>
-    </main>
+    </div>
   );
 }
