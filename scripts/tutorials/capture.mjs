@@ -407,7 +407,9 @@ for (const shot of SHOTS) {
     if (shot.path) {
       await page.goto(BASE + shot.path, { waitUntil: "networkidle" });
       await page.addStyleTag({
-        content: "nextjs-portal{display:none!important}",
+        // The pictures show the screen only: no dev badge, no bottom menu.
+        content:
+          'nextjs-portal,nav[aria-label="Navegación del panel"]{display:none!important}',
       });
       await page.waitForTimeout(2500);
       // The once-a-day summary covers the screen on a fresh browser.

@@ -17,9 +17,11 @@ export function AdminMobileDock() {
   return (
     <nav
       aria-label="Navegación del panel"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-tertiary/30 bg-secondary pb-[env(safe-area-inset-bottom)] desk:hidden"
+      // Only the bubble takes taps: the margins let the page through.
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-[359px]:px-1.5 desk:hidden"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5 gap-1 p-2 max-[359px]:gap-0 max-[359px]:px-0.5">
+      {/* Almost solid where the browser cannot blur what is behind. */}
+      <ul className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/70 bg-[#FDF8F1]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(6,33,18,0.45),0_0_0_1px_rgba(6,33,18,0.08)] supports-[backdrop-filter]:bg-[#FDF8F1]/70 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 max-[359px]:p-1">
         {ADMIN_NAVIGATION.map((item) => {
           const Icon = item.icon;
           const active = isActiveAdminRoute(pathname, item.href);
@@ -32,16 +34,20 @@ export function AdminMobileDock() {
                 aria-current={
                   pathname === item.href ? "page" : active ? "true" : undefined
                 }
-                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center font-sans text-[13px] leading-tight max-[359px]:px-0 max-[359px]:text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary ${
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-center font-sans text-xs leading-tight whitespace-nowrap transition-colors max-[359px]:text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary motion-reduce:transition-none ${
                   active
-                    ? "bg-tertiary font-bold text-secondary"
-                    : "text-primary hover:bg-white/10"
+                    ? "bg-secondary font-bold text-primary"
+                    : "text-secondary hover:bg-secondary/8"
                 }`}
               >
-                <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />
+                <Icon
+                  className="size-5.5"
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
                 {item.name}
                 {pending > 0 && (
-                  <span className="absolute right-1 top-0.5 grid min-w-5 place-items-center rounded-full bg-red-700 px-1.5 text-xs font-bold text-white tabular-nums">
+                  <span className="absolute top-0 right-1 grid min-w-5 place-items-center rounded-full bg-red-700 px-1.5 text-xs font-bold text-white tabular-nums">
                     {pending > 99 ? "99+" : pending}
                     <span className="sr-only"> conversaciones pendientes</span>
                   </span>
