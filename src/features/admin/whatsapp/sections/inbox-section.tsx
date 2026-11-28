@@ -189,6 +189,8 @@ export function InboxSection() {
         style={open ? viewport : undefined}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || event.defaultPrevented) return;
+          // While typing, Escape must not throw the reply away.
+          if ((event.target as HTMLElement).closest("textarea, input")) return;
           // Menus and dialogs are portals: their Escape is theirs.
           if (event.currentTarget.contains(event.target as Node)) select(null);
         }}
