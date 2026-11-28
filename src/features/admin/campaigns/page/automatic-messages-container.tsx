@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  BusinessPageHeader,
+  HEADER_SECONDARY,
+} from "@/src/features/admin/components/business-page-header";
 import { useState } from "react";
 import { Clock } from "lucide-react";
 
@@ -24,29 +28,23 @@ export function AutomaticMessagesContainer() {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-5 rounded-[2rem] bg-secondary p-6 text-primary sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-heading text-4xl sm:text-5xl">
-              Mensajes automáticos
-            </h1>
-            <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-              Mensajes que el sistema envía solo después de una cita, por
-              ejemplo un recordatorio de mantenimiento a los 30 días de un
-              alisado.
-            </p>
-          </div>
+        <BusinessPageHeader
+          title="Mensajes automáticos"
+          description="Mensajes que salen solos después de una cita, como un recordatorio de mantenimiento."
+          topic="automatic"
+        >
           <button
             type="button"
             onClick={() => {
               setSettingsVersion((version) => version + 1);
               setSettingsOpen(true);
             }}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 px-5 font-sans text-sm text-primary transition-colors hover:bg-primary/10"
+            className={HEADER_SECONDARY}
           >
-            <Clock className="size-4" strokeWidth={1.8} />
-            Ajustes de envío
+            <Clock className="size-4" strokeWidth={1.8} aria-hidden="true" />
+            Horarios de envío
           </button>
-        </header>
+        </BusinessPageHeader>
 
         <MessagingTabs active="automatic" />
 

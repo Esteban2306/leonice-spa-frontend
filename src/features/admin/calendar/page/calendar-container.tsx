@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { getBogotaDayKey } from "@/src/lib/date/bogota";
@@ -15,6 +15,7 @@ import {
 } from "@/src/features/admin/hooks/use-schedule";
 import { useScheduleActions } from "@/src/features/admin/hooks/use-schedule-actions";
 
+import { openBookingHref } from "../lib/booking-url";
 import {
   addDays,
   addMonths,
@@ -24,7 +25,11 @@ import {
   getVisibleRange,
   toDateKey,
 } from "../lib/calendar-dates";
-import { buildCalendarFilters, matchesFilters } from "../lib/calendar-filters";
+import {
+  buildCalendarFilters,
+  isHiddenByDefault,
+  matchesFilters,
+} from "../lib/calendar-filters";
 import { summarizeScheduleByDay } from "../lib/schedule-summary";
 import type {
   CalendarReservation,
@@ -65,11 +70,33 @@ export function CalendarContainer() {
   const [hasFocused, setHasFocused] = useState(false);
   const [scheduleDialog, setScheduleDialog] =
     useState<CalendarScheduleDialog | null>(null);
-  const [bookingParams] = useState(() => ({
-    initialSetupOpen: searchParams.get("new") === "true",
-    presetClientId: searchParams.get("clientId"),
-    rescheduleReservationId: searchParams.get("reschedule"),
-  }));
+  const [rescheduleReservationId] = useState(() =>
+    searchParams.get("reschedule"),
+  );
+
+  // Una cita recién agendada desde el modal se muestra aunque ya se esté aquí.
+  const justBooked = searchParams.get("nueva");
+  const [shownBooking, setShownBooking] = useState(justBooked);
+  if (justBooked && justBooked !== shownBooking) {
+    setShownBooking(justBooked);
+    const bookedDate = fromDateKey(searchParams.get("date") ?? "");
+    if (bookedDate) {
+      setSelectedDate(bookedDate);
+      setCursor(bookedDate);
+      setSelectedReservationId(justBooked);
+      // Un filtro puesto antes podría esconder la cita nueva.
+      setActiveFilterIds([]);
+      setSearchQuery("");
+    }
+  }
+
+  // Enlaces antiguos a `?new=true` siguen llevando al agendado.
+  const opensNewReservation = searchParams.get("new") === "true";
+  const presetClientId = searchParams.get("clientId");
+  useEffect(() => {
+    if (!opensNewReservation) return;
+    router.replace(openBookingHref(pathname, "", { clientId: presetClientId }));
+  }, [opensNewReservation, pathname, presetClientId, router]);
 
   const range = getVisibleRange(cursor, viewMode);
   const selectedKey = toDateKey(selectedDate);
@@ -108,7 +135,7 @@ export function CalendarContainer() {
   }
 
   const booking = useCalendarBooking({
-    ...bookingParams,
+    rescheduleReservationId,
     range,
     selectedKey,
     reservations: calendarQuery.data ?? NO_RESERVATIONS,
@@ -149,6 +176,22 @@ export function CalendarContainer() {
   const selectedDayReservations =
     reservationsByDate[selectedKey] ?? NO_RESERVATIONS;
 
+  // Sin filtros de estado, canceladas y reprogramadas quedan aparte.
+  const selectedDayHidden = activeFilterIds.some((id) =>
+    id.startsWith("status:"),
+  )
+    ? NO_RESERVATIONS
+    : (calendarQuery.data ?? NO_RESERVATIONS).filter(
+        (reservation) =>
+          reservation.dateKey === selectedKey &&
+          isHiddenByDefault(reservation.status) &&
+          matchesFilters(
+            reservation,
+            [`status:${reservation.status}`, ...activeFilterIds],
+            searchQuery,
+          ),
+      );
+
   function selectDate(date: Date, reservationId: string | null = null) {
     setSelectedDate(date);
     setSelectedReservationId(reservationId);
@@ -163,7 +206,13 @@ export function CalendarContainer() {
       selectDate(date);
     }
 
-    if (viewMode === "month" && date.getMonth() !== cursor.getMonth()) {
+    // La tira semanal puede salir de lo que se está consultando.
+    const key = toDateKey(date);
+    const isOutside =
+      viewMode === "month"
+        ? date.getMonth() !== cursor.getMonth()
+        : key < range.from || key > range.to;
+    if (isOutside) {
       setCursor(date);
     }
   }
@@ -221,8 +270,11 @@ export function CalendarContainer() {
       scheduleByDate={scheduleByDate}
       isLoading={calendarQuery.isLoading || calendarQuery.isPlaceholderData}
       isError={calendarQuery.isError}
+      hasData={calendarQuery.data !== undefined}
+      onCollapseMonth={() => setCursor(selectedDate)}
       onRetry={() => void calendarQuery.refetch()}
       selectedDayReservations={selectedDayReservations}
+      selectedDayHidden={selectedDayHidden}
       selectedReservationId={selectedReservationId}
       todayKey={toDateKey(today)}
       nowMs={nowMs}
@@ -244,6 +296,11 @@ export function CalendarContainer() {
       onSearchChange={setSearchQuery}
       onViewClient={(clientId) => router.push(`/admin/clients/${clientId}`)}
       booking={booking}
+      onCreateReservation={() =>
+        router.push(openBookingHref(pathname, searchParams.toString()), {
+          scroll: false,
+        })
+      }
       onReschedule={(reservationId) => {
         booking.startReschedule(reservationId);
         setSelectedReservationId(null);

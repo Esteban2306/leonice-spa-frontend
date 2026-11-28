@@ -1,0 +1,302 @@
+{
+  "orders-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4078,
+      "width": 0.9147,
+      "height": 0.1625
+    }
+  },
+  "orders-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.4781,
+      "width": 0.3689,
+      "height": 0.0437
+    }
+  },
+  "orders-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.5547,
+      "width": 0.7165,
+      "height": 0.0813
+    }
+  },
+  "orders-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.6359,
+      "width": 0.2773,
+      "height": 0.0813
+    }
+  },
+  "promotions-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.3328,
+      "width": 0.808,
+      "height": 0.0875
+    }
+  },
+  "promotions-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4188,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "promotions-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4156,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "promotions-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.5053,
+      "y": 0.2875,
+      "width": 0.452,
+      "height": 0.0813
+    }
+  },
+  "promotions-5": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.3144,
+      "y": 0.9,
+      "width": 0.6643,
+      "height": 0.0875
+    }
+  },
+  "events-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.3703,
+      "width": 0.808,
+      "height": 0.0875
+    }
+  },
+  "events-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4156,
+      "width": 0.9147,
+      "height": 0.1375
+    }
+  },
+  "events-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.5053,
+      "y": 0.2875,
+      "width": 0.452,
+      "height": 0.0813
+    }
+  },
+  "events-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.2875,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "events-5": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.3144,
+      "y": 0.9,
+      "width": 0.6643,
+      "height": 0.0875
+    }
+  },
+  "campaigns-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.3328,
+      "width": 0.808,
+      "height": 0.0875
+    }
+  },
+  "campaigns-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.4,
+      "width": 0.808,
+      "height": 0.2
+    }
+  },
+  "campaigns-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.3357,
+      "y": 0.7438,
+      "width": 0.6216,
+      "height": 0.0875
+    }
+  },
+  "campaigns-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.2594,
+      "width": 0.808,
+      "height": 0.4813
+    }
+  },
+  "campaigns-5": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.3357,
+      "y": 0.7438,
+      "width": 0.6216,
+      "height": 0.0875
+    }
+  },
+  "automatic-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4594,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "automatic-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.1333,
+      "y": 0.4594,
+      "width": 0.4587,
+      "height": 0.0813
+    }
+  },
+  "testimonials-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.096,
+      "y": 0.3328,
+      "width": 0.808,
+      "height": 0.0875
+    }
+  },
+  "testimonials-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.45,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "testimonials-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.2875,
+      "width": 0.9147,
+      "height": 0.1656
+    }
+  },
+  "testimonials-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.3144,
+      "y": 0.9,
+      "width": 0.6643,
+      "height": 0.0875
+    }
+  },
+  "testimonials-5": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.6547,
+      "width": 0.9147,
+      "height": 0.1688
+    }
+  },
+  "settings-1": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.3578,
+      "width": 0.8027,
+      "height": 0.2828
+    }
+  },
+  "settings-2": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.4562,
+      "width": 0.8027,
+      "height": 0.0875
+    }
+  },
+  "settings-3": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0427,
+      "y": 0.4156,
+      "width": 0.9147,
+      "height": 0.0813
+    }
+  },
+  "settings-4": {
+    "width": 375,
+    "height": 640,
+    "box": {
+      "x": 0.0987,
+      "y": 0.4594,
+      "width": 0.8027,
+      "height": 0.0813
+    }
+  }
+}

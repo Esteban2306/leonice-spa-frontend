@@ -1,139 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { Ellipsis } from "lucide-react";
+import { usePathname } from "next/navigation";
 
-import Dock from "@/src/components/ui/Dock";
-import { useLogout } from "@/src/features/auth/hooks/use-auth";
-import { useInboxCounts } from "@/src/features/admin/whatsapp/lib/use-inbox-counts";
+import Link from "@/src/features/admin/components/admin-link";
 import {
   ADMIN_NAVIGATION,
   WHATSAPP_HREF,
   isActiveAdminRoute,
 } from "@/src/features/admin/navigation/admin-navigation";
-
-import { AdminMobileMoreSheet } from "./admin-mobile-more-sheet";
-
-const PRIMARY_HREFS: readonly string[] = [
-  "/admin",
-  "/admin/calendar",
-  "/admin/clients",
-  WHATSAPP_HREF,
-];
-
-const PRIMARY_ITEMS = ADMIN_NAVIGATION.filter((item) => PRIMARY_HREFS.includes(item.href));
-const MORE_ITEMS = ADMIN_NAVIGATION.filter((item) => !PRIMARY_HREFS.includes(item.href));
-
-const BRAND_TOKENS = {
-  "--dock-panel": "rgba(6, 33, 18, 0.86)",
-  "--dock-panel-edge": "rgba(191, 146, 80, 0.32)",
-  "--dock-panel-highlight": "rgba(242, 235, 219, 0.08)",
-  "--dock-panel-shadow":
-    "0 22px 44px -20px rgba(6, 33, 18, 0.75), 0 6px 16px -8px rgba(6, 33, 18, 0.45)",
-  "--dock-tile": "linear-gradient(180deg, #0f3a22 0%, #062112 100%)",
-  "--dock-tile-edge": "rgba(191, 146, 80, 0.26)",
-  "--dock-tile-highlight": "rgba(242, 235, 219, 0.1)",
-  "--dock-tile-shadow": "0 4px 10px -4px rgba(0, 0, 0, 0.6)",
-  "--dock-ink": "#F2EBDB",
-  "--dock-label": "#062112",
-  "--dock-label-ink": "#F2EBDB",
-  "--dock-dot": "#BF9250",
-  "--dock-separator": "rgba(191, 146, 80, 0.35)",
-  "--dock-menu": "rgba(6, 33, 18, 0.92)",
-  "--dock-menu-edge": "rgba(191, 146, 80, 0.3)",
-  "--dock-menu-ink": "#F2EBDB",
-  "--dock-menu-muted": "rgba(242, 235, 219, 0.5)",
-  "--dock-menu-separator": "rgba(242, 235, 219, 0.12)",
-  bottom: "calc(12px + env(safe-area-inset-bottom))",
-} as React.CSSProperties;
-
-const ACTIVE_TILE =
-  "[--dock-tile:linear-gradient(180deg,#d9b277_0%,#BF9250_100%)] [--dock-tile-edge:rgba(242,235,219,0.45)] [--dock-ink:#062112]";
+import { useInboxCounts } from "@/src/features/admin/whatsapp/lib/use-inbox-counts";
 
 export function AdminMobileDock() {
   const pathname = usePathname();
-  const router = useRouter();
-  const logout = useLogout();
   const inbox = useInboxCounts();
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const navigationItems = PRIMARY_ITEMS.map((item) => {
-    const Icon = item.icon;
-    const active = isActiveAdminRoute(pathname, item.href);
-    return {
-      label: item.shortName,
-      icon: <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />,
-      active,
-      className: active ? ACTIVE_TILE : "",
-      badge:
-        item.href === WHATSAPP_HREF && inbox.pending > 0
-          ? inbox.pending > 99
-            ? "99+"
-            : String(inbox.pending)
-          : undefined,
-      onClick: () => {
-        if (!active || pathname !== item.href) router.push(item.href);
-      },
-    };
-  });
-
-  const moreActive = MORE_ITEMS.some((item) => isActiveAdminRoute(pathname, item.href));
-
-  const items = [
-    ...navigationItems,
-    {
-      label: "Más",
-      icon: <Ellipsis className="size-6" strokeWidth={1.8} aria-hidden="true" />,
-      active: moreActive,
-      className: moreActive ? ACTIVE_TILE : "",
-      onClick: () => setMoreOpen(true),
-    },
-  ];
-
-  const navigateFromSheet = (href: string) => {
-    setMoreOpen(false);
-    if (pathname !== href) router.push(href);
-  };
-
-  const logoutFromSheet = () => {
-    if (logout.isPending) return;
-    logout.mutate(undefined, {
-      onSettled: () => router.replace("/admin/login"),
-    });
-  };
 
   return (
-    <>
-      <nav
-        aria-label="Navegación del panel"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[var(--admin-dock-space)] desk:hidden"
-      >
-        <Dock
-          items={items}
-          position="bottom"
-          theme="dark"
-          baseItemSize={54}
-          magnification={62}
-          distance={140}
-          panelHeight={70}
-          gap={10}
-          roundness={0.55}
-          badgeColor="#b91c1c"
-          accentColor="#BF9250"
-          className="pointer-events-auto"
-          style={BRAND_TOKENS}
-        />
-      </nav>
-      <AdminMobileMoreSheet
-        open={moreOpen}
-        onOpenChange={setMoreOpen}
-        items={MORE_ITEMS}
-        pathname={pathname}
-        onNavigate={navigateFromSheet}
-        onLogout={logoutFromSheet}
-        isLoggingOut={logout.isPending}
-      />
-    </>
+    <nav
+      aria-label="Navegación del panel"
+      // Only the bubble takes taps: the margins let the page through.
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-[359px]:px-1.5 desk:hidden"
+    >
+      {/* Almost solid where the browser cannot blur what is behind. */}
+      <ul className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/70 bg-[#FDF8F1]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(6,33,18,0.45),0_0_0_1px_rgba(6,33,18,0.08)] supports-[backdrop-filter]:bg-[#FDF8F1]/70 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 max-[359px]:p-1">
+        {ADMIN_NAVIGATION.map((item) => {
+          const Icon = item.icon;
+          const active = isActiveAdminRoute(pathname, item.href);
+          const pending = item.href === WHATSAPP_HREF ? inbox.pending : 0;
+
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={
+                  pathname === item.href ? "page" : active ? "true" : undefined
+                }
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-center font-sans text-xs leading-tight whitespace-nowrap transition-colors max-[359px]:text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary motion-reduce:transition-none ${
+                  active
+                    ? "bg-secondary font-bold text-primary"
+                    : "text-secondary hover:bg-secondary/8"
+                }`}
+              >
+                <Icon
+                  className="size-5.5"
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+                {item.name}
+                {pending > 0 && (
+                  <span className="absolute top-0 right-1 grid min-w-5 place-items-center rounded-full bg-red-700 px-1.5 text-xs font-bold text-white tabular-nums">
+                    {pending > 99 ? "99+" : pending}
+                    <span className="sr-only"> conversaciones pendientes</span>
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

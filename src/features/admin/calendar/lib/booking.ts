@@ -1,3 +1,4 @@
+import { formatCopFromThousands } from "@/src/lib/money/cop";
 import type {
   AvailabilityDay,
   AvailabilityDayReason,
@@ -5,6 +6,29 @@ import type {
 import type { Treatment } from "@/src/features/admin/types/treatments.types";
 
 import type { BookingService } from "../types/calendar.types";
+
+function normalizeSearch(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+/** Busca por palabras en el nombre del servicio y de su categoría, sin tildes. */
+export function searchTreatments(
+  treatments: readonly Treatment[],
+  categories: readonly { id: string; name: string }[],
+  query: string,
+): Treatment[] {
+  const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
+  return treatments.filter((treatment) => {
+    const haystack = normalizeSearch(
+      `${treatment.name} ${categoryNames.get(treatment.categoryId) ?? ""}`,
+    );
+    return words.every((word) => haystack.includes(word));
+  });
+}
 
 export const AVAILABILITY_REASON_LABELS: Readonly<
   Record<AvailabilityDayReason, string>
@@ -23,6 +47,17 @@ export function treatmentDuration(treatment: Treatment): number {
     treatment.baseDurationMinMinutes ??
     DEFAULT_DURATION_MINUTES
   );
+}
+
+export function priceRangeLabel(treatment: Treatment): string | null {
+  const min = treatment.basePriceMin;
+  const max = treatment.basePriceMax;
+  const single = max || min;
+  if (!single) return null;
+  if (min && max && min !== max) {
+    return `${formatCopFromThousands(min)} – ${formatCopFromThousands(max)}`;
+  }
+  return formatCopFromThousands(single);
 }
 
 export function toBookingService(
@@ -54,7 +89,13 @@ export function describeServices(services: readonly BookingService[]): string {
   return services.map((service) => service.name).join(" + ");
 }
 
-export const MAX_AGREED_PRICE = 10_000_000;
+/** Mismo rango que valida la API para el precio de una reserva. */
+export const MIN_AGREED_PRICE = 1_000;
+export const MAX_AGREED_PRICE = 1_000_000;
+
+export function isAgreedPriceInRange(price: number): boolean {
+  return price >= MIN_AGREED_PRICE && price <= MAX_AGREED_PRICE;
+}
 
 export function toAgreedPrices(
   prices: Readonly<Record<string, string>>,
@@ -63,6 +104,6 @@ export function toAgreedPrices(
     const digits = raw.replace(/\D/g, "");
     if (digits === "") return [];
     const price = Number(digits);
-    return price <= MAX_AGREED_PRICE ? [{ treatmentId, price }] : [];
+    return isAgreedPriceInRange(price) ? [{ treatmentId, price }] : [];
   });
 }

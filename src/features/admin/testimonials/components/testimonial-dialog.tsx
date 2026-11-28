@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { ActionDialog } from "@/src/features/admin/components/reservation-actions/action-dialog";
 import {
+  StepDialog,
+  StepSummary,
+} from "@/src/features/admin/components/step-dialog";
+import {
   CheckboxField,
   Field,
   INPUT_CLASS,
@@ -122,22 +126,8 @@ export function TestimonialDialog({
         : existing.afterImageUrl
       : previews[slot];
 
-  return (
-    <ActionDialog
-      open={target !== null}
-      onOpenChange={(open) => !open && onClose()}
-      title={isCreate ? "Nuevo testimonio" : "Editar testimonio"}
-      description={
-        isCreate
-          ? "Se publica en la sección de historias de la web. Las fotos son opcionales y se pueden subir después."
-          : "Los cambios de texto se guardan al presionar Guardar; las fotos se guardan apenas las subes."
-      }
-      submitLabel={isCreate ? "Crear testimonio" : "Guardar cambios"}
-      submittingLabel={isCreate ? "Creando…" : "Guardando…"}
-      canSubmit={canSubmit}
-      contentClassName="sm:max-w-2xl"
-      onSubmit={submit}
-    >
+  const whoFields = (
+    <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Nombre a mostrar"
@@ -169,7 +159,10 @@ export function TestimonialDialog({
           />
         </Field>
       </div>
-
+    </>
+  );
+  const quoteField = (
+    <>
       <Field
         label="Lo que dijo la clienta"
         htmlFor="testimonial-quote"
@@ -185,7 +178,10 @@ export function TestimonialDialog({
           onBlur={() => touch("quote")}
         />
       </Field>
-
+    </>
+  );
+  const photoFields = (
+    <>
       <div className="flex flex-col gap-3 rounded-[1.5rem] border border-dashed border-tertiary/50 p-4">
         <div className="flex flex-col gap-1">
           <p className="font-sans text-sm font-semibold text-secondary">
@@ -227,7 +223,10 @@ export function TestimonialDialog({
           ))}
         </div>
       </div>
-
+    </>
+  );
+  const publishFields = (
+    <>
       <CheckboxField
         id="testimonial-published"
         checked={isPublished}
@@ -245,6 +244,78 @@ export function TestimonialDialog({
           description="Es obligatorio: son datos personales y deben tener su autorización."
         />
       )}
+    </>
+  );
+
+  if (isCreate) {
+    return (
+      <StepDialog
+        open={target !== null}
+        onOpenChange={(open) => !open && onClose()}
+        title="Nuevo testimonio"
+        submitLabel="Crear testimonio"
+        submittingLabel="Creando…"
+        onSubmit={submit}
+        steps={[
+          {
+            title: "¿Quién es y qué se hizo?",
+            missing:
+              errors.authorName || errors.treatmentName
+                ? "Completa el nombre y el tratamiento."
+                : null,
+            content: whoFields,
+          },
+          {
+            title: "¿Qué dijo?",
+            missing: errors.quote ?? null,
+            content: quoteField,
+          },
+          {
+            title: "Fotos (opcional)",
+            missing: null,
+            content: photoFields,
+          },
+          {
+            title: "Permiso y publicación",
+            missing: consent
+              ? null
+              : "Marca que la clienta autorizó publicarlo.",
+            content: (
+              <>
+                <StepSummary
+                  rows={[
+                    {
+                      label: "Clienta",
+                      value: `${values.authorName.trim()} · ${values.treatmentName.trim()}`,
+                    },
+                    { label: "Frase", value: values.quote.trim() },
+                  ]}
+                />
+                {publishFields}
+              </>
+            ),
+          },
+        ]}
+      />
+    );
+  }
+
+  return (
+    <ActionDialog
+      open={target !== null}
+      onOpenChange={(open) => !open && onClose()}
+      title="Editar testimonio"
+      description="Los cambios de texto se guardan al presionar Guardar; las fotos se guardan apenas las subes."
+      submitLabel="Guardar cambios"
+      submittingLabel="Guardando…"
+      canSubmit={canSubmit}
+      contentClassName="sm:max-w-2xl"
+      onSubmit={submit}
+    >
+      {whoFields}
+      {quoteField}
+      {photoFields}
+      {publishFields}
     </ActionDialog>
   );
 }

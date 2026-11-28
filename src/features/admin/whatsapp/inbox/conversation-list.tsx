@@ -1,22 +1,19 @@
-import { BellOff, Search, X } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { ConversationSummary } from "@/src/features/admin/types/conduit.types";
 
+import { SECONDARY_BUTTON } from "../components/section-card";
 import { StatusPill } from "../components/status-pill";
-import {
-  formatTime,
-  isHandoff,
-  maskWhatsappPhone,
-  relativeTime,
-} from "../lib/whatsapp-format";
+import { rowStatus } from "../lib/chat-status";
+import { maskWhatsappPhone, relativeTime } from "../lib/whatsapp-format";
 
 export type InboxTab = "pending" | "all" | "closed";
 
 const TABS: ReadonlyArray<{ value: InboxTab; label: string }> = [
-  { value: "pending", label: "Pendientes" },
+  { value: "pending", label: "Por responder" },
   { value: "all", label: "Todas" },
-  { value: "closed", label: "Cerradas" },
+  { value: "closed", label: "Terminadas" },
 ];
 
 interface ConversationListProps {
@@ -30,7 +27,6 @@ interface ConversationListProps {
   onTabChange: (tab: InboxTab) => void;
   onSearchChange: (search: string) => void;
   onSelect: (id: string) => void;
-  onManageMuted: () => void;
 }
 
 export function ConversationList({
@@ -44,16 +40,15 @@ export function ConversationList({
   onTabChange,
   onSearchChange,
   onSelect,
-  onManageMuted,
 }: ConversationListProps) {
   return (
     <section
       aria-label="Conversaciones"
-      className="flex min-h-0 flex-col overflow-hidden rounded-[2rem] border border-tertiary/30 bg-[#FCF6EB]"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-tertiary/30 bg-[#FCF6EB]"
     >
-      <div className="flex flex-col gap-3 border-b border-tertiary/25 p-4">
+      <div className="flex flex-col gap-3 border-b border-tertiary/25 p-3">
         <div
-          role="tablist"
+          role="group"
           aria-label="Filtrar conversaciones"
           className="flex gap-1 rounded-full border border-secondary/15 bg-white p-1"
         >
@@ -61,19 +56,18 @@ export function ConversationList({
             <button
               key={option.value}
               type="button"
-              role="tab"
-              aria-selected={tab === option.value}
+              aria-pressed={tab === option.value}
               onClick={() => onTabChange(option.value)}
               className={cn(
-                "inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary",
+                "inline-flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 font-sans text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary",
                 tab === option.value
-                  ? "bg-secondary text-primary"
-                  : "text-secondary/70 hover:bg-secondary/5",
+                  ? "bg-secondary font-bold text-primary"
+                  : "text-secondary hover:bg-secondary/5",
               )}
             >
               {option.label}
               {option.value === "pending" && pendingCount > 0 && (
-                <span className="rounded-full bg-red-700 px-1.5 font-sans text-[11px] font-semibold text-white tabular-nums">
+                <span className="grid min-w-5 place-items-center rounded-full bg-red-700 px-1.5 font-sans text-xs font-bold text-white tabular-nums">
                   {pendingCount}
                 </span>
               )}
@@ -83,7 +77,7 @@ export function ConversationList({
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-secondary/70"
+            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-secondary/70"
           />
           <input
             type="search"
@@ -92,125 +86,107 @@ export function ConversationList({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Buscar por número"
             aria-label="Buscar conversación por número"
-            className="h-11 w-full rounded-full border border-secondary/15 bg-white pr-10 pl-10 font-sans text-sm text-secondary outline-none placeholder:text-secondary/60 focus-visible:border-tertiary focus-visible:ring-2 focus-visible:ring-tertiary/40 [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-12 w-full rounded-full border border-secondary/15 bg-white pr-12 pl-11 font-sans text-base text-secondary caret-secondary outline-none placeholder:text-secondary/65 focus-visible:border-tertiary focus-visible:ring-2 focus-visible:ring-tertiary/40 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {search && (
             <button
               type="button"
               aria-label="Limpiar búsqueda"
               onClick={() => onSearchChange("")}
-              className="absolute top-1/2 right-2.5 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-secondary/70 hover:bg-secondary/5"
+              className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-secondary/70 hover:bg-secondary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
             >
-              <X className="size-4" />
+              <X className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onManageMuted}
-          className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 font-sans text-xs text-secondary/75 underline decoration-tertiary underline-offset-4 hover:text-secondary"
-        >
-          <BellOff className="size-3.5" />
-          Números a los que el asistente no responde
-        </button>
       </div>
 
       <ul
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+        className="flex min-h-0 flex-1 flex-col desk:overflow-y-auto"
         aria-busy={isLoading}
       >
         {isLoading &&
           [0, 1, 2, 3].map((key) => (
             <li
               key={key}
-              className="m-3 h-16 animate-pulse rounded-2xl bg-secondary/5"
+              className="m-3 h-20 animate-pulse rounded-2xl bg-secondary/5"
             />
           ))}
         {!isLoading && conversations.length === 0 && (
-          <li className="px-6 py-12 text-center font-sans text-sm text-secondary/70">
-            {tab === "pending"
-              ? "Nadie está esperando respuesta. Todo al día."
-              : search
-                ? "Ningún chat coincide con ese número."
-                : "Aún no hay conversaciones. Cuando una clienta escriba al WhatsApp del spa aparecerá aquí."}
-          </li>
-        )}
-        {conversations.map((conversation) => {
-          const isSelected = conversation.id === selectedId;
-          const handoff =
-            conversation.botPaused && isHandoff(conversation.botPauseReason);
-          const last = conversation.lastMessage;
-          return (
-            <li
-              key={conversation.id}
-              className="border-b border-tertiary/15 last:border-b-0"
-            >
+          <li className="flex flex-col items-center gap-4 px-6 py-12 text-center font-sans text-base text-secondary/80">
+            {search
+              ? "Ningún chat coincide con ese número."
+              : tab === "pending"
+                ? "Nadie está esperando respuesta. Todo al día."
+                : tab === "closed"
+                  ? "Todavía no hay chats terminados."
+                  : "Cuando una clienta escriba al WhatsApp del spa, su chat aparecerá aquí."}
+            {tab === "pending" && !search && (
               <button
                 type="button"
-                onClick={() => onSelect(conversation.id)}
-                aria-current={isSelected ? "true" : undefined}
-                className={cn(
-                  "flex w-full cursor-pointer flex-col gap-1.5 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tertiary",
-                  isSelected ? "bg-quaternary/35" : "hover:bg-quaternary/15",
-                )}
+                onClick={() => onTabChange("all")}
+                className={SECONDARY_BUTTON}
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 font-sans text-sm font-semibold text-secondary tabular-nums">
-                    {conversation.awaitingReply && (
-                      <span
-                        aria-hidden="true"
-                        className="size-2 rounded-full bg-red-600"
-                      />
-                    )}
-                    {maskWhatsappPhone(conversation.phoneNumber)}
-                  </span>
-                  <span className="shrink-0 font-sans text-xs text-secondary/65">
-                    {relativeTime(conversation.lastMessageAt, nowMs)}
-                  </span>
-                </span>
-                {last && (
-                  <span className="truncate font-sans text-sm text-secondary/75">
-                    {last.processedBy === "bot"
-                      ? "Asistente: "
-                      : last.processedBy === "human"
-                        ? "Equipo: "
-                        : ""}
-                    {last.content}
-                  </span>
-                )}
-                {conversation.muted && (
-                  <span className="flex flex-wrap gap-1.5">
-                    <StatusPill tone="gray">Silenciado</StatusPill>
-                  </span>
-                )}
-                {!conversation.muted &&
-                  (conversation.awaitingReply || conversation.botPaused) && (
-                    <span className="flex flex-wrap gap-1.5">
-                      {handoff && (
-                        <StatusPill tone="red">Pidió una persona</StatusPill>
-                      )}
-                      {conversation.awaitingReply && !handoff && (
-                        <StatusPill tone="amber">
-                          Esperando respuesta
-                        </StatusPill>
-                      )}
-                      {conversation.botPaused &&
-                        conversation.botPausedUntil && (
-                          <span
-                            title={conversation.botPauseReason ?? undefined}
-                          >
-                            <StatusPill tone="gray">
-                              Asistente en pausa hasta{" "}
-                              {formatTime(conversation.botPausedUntil)}
-                            </StatusPill>
-                          </span>
-                        )}
-                    </span>
-                  )}
+                Ver todas las conversaciones
               </button>
-            </li>
-          );
-        })}
+            )}
+          </li>
+        )}
+        {!isLoading &&
+          conversations.map((conversation) => {
+            const isSelected = conversation.id === selectedId;
+            const status = rowStatus(conversation);
+            const last = conversation.lastMessage;
+            return (
+              <li
+                key={conversation.id}
+                className="border-b border-tertiary/20 last:border-b-0"
+              >
+                <button
+                  type="button"
+                  data-chat-row={conversation.id}
+                  onClick={() => onSelect(conversation.id)}
+                  aria-current={isSelected ? "true" : undefined}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center gap-2 py-3.5 pr-3 pl-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-tertiary",
+                    isSelected ? "bg-quaternary/35" : "hover:bg-quaternary/15",
+                  )}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="truncate font-sans text-base font-bold text-secondary tabular-nums">
+                        {maskWhatsappPhone(conversation.phoneNumber)}
+                      </span>
+                      <span className="shrink-0 font-sans text-xs text-secondary/75">
+                        {relativeTime(conversation.lastMessageAt, nowMs)}
+                      </span>
+                    </span>
+                    {last && (
+                      <span className="line-clamp-2 font-sans text-sm break-words text-secondary/80">
+                        {last.processedBy === "bot"
+                          ? "Asistente: "
+                          : last.processedBy === "human"
+                            ? "Equipo: "
+                            : ""}
+                        {last.content}
+                      </span>
+                    )}
+                    {status && (
+                      <span>
+                        <StatusPill tone={status.tone}>
+                          {status.label}
+                        </StatusPill>
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-secondary/50 desk:hidden"
+                  />
+                </button>
+              </li>
+            );
+          })}
       </ul>
     </section>
   );

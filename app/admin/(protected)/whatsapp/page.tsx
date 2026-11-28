@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
-import { OverviewSection } from "@/src/features/admin/whatsapp/sections/overview-section";
+import { InboxSection } from "@/src/features/admin/whatsapp/sections/inbox-section";
 
-export default function WhatsappOverviewPage() {
+export default function WhatsappPage() {
   return (
     <Suspense>
-      <OverviewSection />
+      <InboxSection />
     </Suspense>
   );
 }

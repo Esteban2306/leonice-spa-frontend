@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { openBookingHref } from "@/src/features/admin/calendar/lib/booking-url";
 import Link from "@/src/features/admin/components/admin-link";
 
 import { HttpError } from "@/src/lib/api/http-error";
@@ -157,7 +158,8 @@ export function ClientDetailContainer({ clientId }: { clientId: string }) {
   if (!client) {
     const notFound =
       !clientQuery.isError ||
-      (clientQuery.error instanceof HttpError && clientQuery.error.status === 404);
+      (clientQuery.error instanceof HttpError &&
+        clientQuery.error.status === 404);
     return (
       <main className="grid min-h-full place-items-center bg-primary p-10 text-center">
         <div className="flex flex-col items-center gap-3 font-sans text-secondary">
@@ -212,7 +214,10 @@ export function ClientDetailContainer({ clientId }: { clientId: string }) {
       onUpdate={update}
       onCopy={(text, label) => void copy(text, label)}
       onNewReservation={() =>
-        router.push(`/admin/calendar?new=true&clientId=${clientId}`)
+        router.push(
+          openBookingHref(pathname, searchParams.toString(), { clientId }),
+          { scroll: false },
+        )
       }
       onOpenInCalendar={(reservationId) =>
         router.push(`/admin/calendar?reservationId=${reservationId}`)

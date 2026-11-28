@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 
+import { formatEventRange } from "@/src/features/admin/promo-events/lib/events-page";
 import { ActionDialog } from "@/src/features/admin/components/reservation-actions/action-dialog";
+import {
+  StepDialog,
+  StepSummary,
+} from "@/src/features/admin/components/step-dialog";
 import {
   CheckboxField,
   Field,
@@ -53,26 +58,17 @@ export function EventDialog({
   const canSubmit =
     name.trim().length >= 3 && description.trim().length >= 10 && isValidRange;
 
-  return (
-    <ActionDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={event ? "Editar evento" : "Nuevo evento"}
-      description="Mientras esté vigente, el asistente de WhatsApp lo conoce y lo explica si le preguntan. Para anunciarlo, crea una campaña con el mensaje “Anuncio de evento”."
-      submitLabel={event ? "Guardar evento" : "Crear evento"}
-      submittingLabel="Guardando…"
-      canSubmit={canSubmit}
-      onSubmit={() =>
-        onSave({
-          name: name.trim(),
-          description: description.trim(),
-          ...(prizes.trim() || event ? { prizes: prizes.trim() } : {}),
-          startsAt: startOfBogotaDay(from),
-          endsAt: endOfBogotaDay(to),
-          ticketsEnabled,
-        })
-      }
-    >
+  const save = () =>
+    onSave({
+      name: name.trim(),
+      description: description.trim(),
+      ...(prizes.trim() || event ? { prizes: prizes.trim() } : {}),
+      startsAt: startOfBogotaDay(from),
+      endsAt: endOfBogotaDay(to),
+      ticketsEnabled,
+    });
+  const whatFields = (
+    <>
       <Field label="Nombre" htmlFor="event-name">
         <input
           id="event-name"
@@ -96,20 +92,10 @@ export function EventDialog({
           onChange={(e) => setDescription(e.target.value)}
         />
       </Field>
-      <Field
-        label="Premios (opcional)"
-        htmlFor="event-prizes"
-        hint={`${prizes.length}/${PRIZES_MAX}`}
-      >
-        <input
-          id="event-prizes"
-          value={prizes}
-          maxLength={PRIZES_MAX}
-          placeholder="Kit de productos, un ritual completo y un bono de hidratación"
-          onChange={(e) => setPrizes(e.target.value)}
-          className={INPUT_CLASS}
-        />
-      </Field>
+    </>
+  );
+  const whenFields = (
+    <>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Desde" htmlFor="event-from">
           <input
@@ -136,6 +122,24 @@ export function EventDialog({
           La fecha final debe ser igual o posterior a la inicial.
         </p>
       )}
+    </>
+  );
+  const extraFields = (
+    <>
+      <Field
+        label="Premios (opcional)"
+        htmlFor="event-prizes"
+        hint={`${prizes.length}/${PRIZES_MAX}`}
+      >
+        <input
+          id="event-prizes"
+          value={prizes}
+          maxLength={PRIZES_MAX}
+          placeholder="Kit de productos, un ritual completo y un bono de hidratación"
+          onChange={(e) => setPrizes(e.target.value)}
+          className={INPUT_CLASS}
+        />
+      </Field>
       <CheckboxField
         id="event-tickets"
         checked={ticketsEnabled}
@@ -143,6 +147,87 @@ export function EventDialog({
         label="Entregar boletas numeradas"
         description="Cada visita completada durante el evento recibe una boleta y la clienta la recibe por WhatsApp. Al final haces el sorteo desde aquí."
       />
-    </ActionDialog>
+    </>
+  );
+
+  if (event) {
+    return (
+      <ActionDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Editar evento"
+        submitLabel="Guardar evento"
+        submittingLabel="Guardando…"
+        canSubmit={canSubmit}
+        onSubmit={save}
+      >
+        {whatFields}
+        {whenFields}
+        {extraFields}
+      </ActionDialog>
+    );
+  }
+
+  return (
+    <StepDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Nuevo evento"
+      submitLabel="Crear evento"
+      submittingLabel="Guardando…"
+      onSubmit={save}
+      steps={[
+        {
+          title: "¿Qué evento es?",
+          missing:
+            name.trim().length < 3
+              ? "Escribe el nombre del evento."
+              : description.trim().length < 10
+                ? "Explica cómo participar (al menos 10 letras)."
+                : null,
+          content: whatFields,
+        },
+        {
+          title: "¿Cuándo es?",
+          missing: isValidRange
+            ? null
+            : "Elige desde y hasta; la final no puede ser anterior.",
+          content: whenFields,
+        },
+        {
+          title: "Premios y boletas",
+          missing: null,
+          content: extraFields,
+        },
+        {
+          title: "Revisa antes de guardar",
+          missing: canSubmit ? null : "Faltan datos en un paso anterior.",
+          content: (
+            <StepSummary
+              rows={[
+                { label: "Nombre", value: name.trim() },
+                { label: "Cómo participar", value: description.trim() },
+                {
+                  label: "Fechas",
+                  value: isValidRange
+                    ? formatEventRange({
+                        startsAt: startOfBogotaDay(from),
+                        endsAt: endOfBogotaDay(to),
+                      })
+                    : "",
+                },
+                { label: "Premios", value: prizes.trim() || "Sin premios" },
+                {
+                  label: "Boletas",
+                  value: ticketsEnabled
+                    ? "Cada visita completada recibe una"
+                    : "Sin boletas",
+                },
+              ]}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }

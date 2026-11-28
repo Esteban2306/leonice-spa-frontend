@@ -9,7 +9,9 @@
 }
 
 :root {
-  --admin-dock-space: calc(6.5rem + env(safe-area-inset-bottom));
+  --admin-dock-space: calc(
+    5rem + max(0.75rem, env(safe-area-inset-bottom))
+  );
 }
 
 @theme inline {

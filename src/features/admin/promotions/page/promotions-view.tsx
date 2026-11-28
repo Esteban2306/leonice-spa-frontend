@@ -1,3 +1,7 @@
+import {
+  BusinessPageHeader,
+  HEADER_PRIMARY,
+} from "@/src/features/admin/components/business-page-header";
 import { Plus } from "lucide-react";
 
 import { PromotionsSection } from "@/src/features/admin/services/components/promotions-section";
@@ -27,48 +31,25 @@ interface PromotionsViewProps {
   onRetry: () => void;
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="rounded-[1.25rem] border border-tertiary/30 bg-[#FCF6EB] px-4 py-3">
-      <p className="font-sans text-3xl font-bold text-secondary tabular-nums">
-        {value}
-      </p>
-      <p className="font-sans text-xs text-secondary/75">{label}</p>
-    </div>
-  );
-}
-
 export function PromotionsView(props: PromotionsViewProps) {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-5 rounded-[2rem] bg-secondary p-6 text-primary sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-heading text-4xl sm:text-5xl">Promociones</h1>
-            <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-              Descuentos por tiempo limitado para servicios, productos y kits.
-              El asistente de WhatsApp los ofrece al instante. La web muestra
-              los de servicios en unos minutos; la tienda web todavía no muestra
-              los de productos.
-            </p>
-          </div>
+        <BusinessPageHeader
+          title="Promociones"
+          description="Descuentos por unos días. El asistente de WhatsApp los ofrece al instante."
+          topic="promotions"
+        >
           <button
             type="button"
+            data-tour="create"
             onClick={props.onCreate}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tertiary px-5 font-sans text-sm font-semibold text-secondary transition-colors hover:bg-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
+            className={HEADER_PRIMARY}
           >
-            <Plus className="size-4" strokeWidth={2} />
+            <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
             Nueva promoción
           </button>
-        </header>
-
-        {!props.isLoading && !props.isError && (
-          <div className="grid grid-cols-3 gap-3">
-            <Stat value={props.counts.CURRENT} label="Vigentes" />
-            <Stat value={props.counts.UPCOMING} label="Programadas" />
-            <Stat value={props.counts.EXPIRED} label="Vencidas" />
-          </div>
-        )}
+        </BusinessPageHeader>
 
         <div
           role="group"
@@ -83,7 +64,7 @@ export function PromotionsView(props: PromotionsViewProps) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => props.onDomainChange(option.value)}
-                className={`inline-flex h-9 cursor-pointer items-center rounded-full border px-4 font-sans text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
+                className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 font-sans text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
                   selected
                     ? "border-tertiary bg-tertiary text-secondary"
                     : "border-tertiary/40 text-secondary hover:bg-quaternary/25"
@@ -109,7 +90,7 @@ export function PromotionsView(props: PromotionsViewProps) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => props.onFilterChange(option.value)}
-                className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
                   selected
                     ? "border-secondary bg-secondary text-primary"
                     : "border-tertiary/40 text-secondary hover:bg-quaternary/25"
@@ -145,6 +126,7 @@ export function PromotionsView(props: PromotionsViewProps) {
           isLoading={props.isLoading}
           nowMs={props.nowMs}
           showCreate={false}
+          labelled
           emptyLabel={
             props.filter === "ALL"
               ? "Aún no hay promociones. Crea la primera con “Nueva promoción”."

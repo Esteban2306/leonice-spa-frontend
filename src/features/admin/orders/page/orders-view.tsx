@@ -1,3 +1,4 @@
+import { BusinessPageHeader } from "@/src/features/admin/components/business-page-header";
 import Link from "@/src/features/admin/components/admin-link";
 import { ExternalLink, MapPin, MessageCircle, Wallet } from "lucide-react";
 import { useState } from "react";
@@ -42,7 +43,7 @@ interface OrdersViewProps {
 }
 
 const BUTTON =
-  "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary disabled:cursor-not-allowed disabled:opacity-50";
 
 const CHECK_TONE = {
   MATCHES: "bg-emerald-50 text-emerald-800 border-emerald-200",
@@ -155,6 +156,7 @@ function OrderCard({
       {order.proofImageUrl && (
         <div className="flex flex-wrap items-center gap-3">
           <a
+            data-tour="proof"
             href={order.proofImageUrl}
             target="_blank"
             rel="noreferrer"
@@ -218,6 +220,7 @@ function OrderCard({
           <button
             type="button"
             disabled={props.isPending}
+            data-tour="verify"
             onClick={() => props.onVerify(order)}
             className={`${BUTTON} bg-secondary text-primary hover:bg-secondary/90`}
           >
@@ -237,6 +240,7 @@ function OrderCard({
         {canDeliver(order) && (
           <button
             type="button"
+            data-tour="deliver"
             disabled={props.isPending}
             onClick={() => {
               if (
@@ -327,21 +331,25 @@ function OrderCard({
   );
 }
 
+const TAB_HELP: Record<OrderTab, string> = {
+  TO_VERIFY: "Revisa el comprobante y toca «Verificar».",
+  PAGADO: "Cuando la clienta ya tenga su pedido, toca «Entregado».",
+  ENTREGADO: "Pedidos que ya terminaron.",
+  CANCELADO: "Pedidos que no siguieron.",
+};
+
 export function OrdersView(props: OrdersViewProps) {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="rounded-[2rem] bg-secondary p-6 text-primary sm:p-8">
-          <h1 className="font-heading text-4xl sm:text-5xl">Pedidos</h1>
-          <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-            Lo que las clientas piden por WhatsApp, con cómo lo quieren recibir
-            y pagar. Al verificarlo, la clienta recibe el aviso de que puede
-            recogerlo o de que va en camino, y el pedido pasa a por entregar. Si
-            rechazas un comprobante, le llega el motivo.
-          </p>
-        </header>
+        <BusinessPageHeader
+          title="Pedidos"
+          description="Lo que las clientas piden por WhatsApp. Primero verificas el pago y luego marcas la entrega."
+          topic="orders"
+        />
 
         <div
+          data-tour="order-tabs"
           role="tablist"
           aria-label="Estado del pedido"
           className="flex flex-wrap gap-2"
@@ -356,7 +364,7 @@ export function OrdersView(props: OrdersViewProps) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => props.onTabChange(tab.value)}
-                className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary ${
                   selected
                     ? "border-secondary bg-secondary text-primary"
                     : "border-tertiary/40 text-secondary hover:bg-quaternary/25"
@@ -370,6 +378,10 @@ export function OrdersView(props: OrdersViewProps) {
             );
           })}
         </div>
+
+        <p className="font-sans text-base text-secondary">
+          {TAB_HELP[props.tab]}
+        </p>
 
         {props.isError && (
           <div
@@ -395,7 +407,7 @@ export function OrdersView(props: OrdersViewProps) {
 
         {!props.isLoading && !props.isError && props.orders.length === 0 && (
           <p className="rounded-[1.5rem] border border-dashed border-tertiary/40 p-8 text-center font-sans text-sm text-secondary/70">
-            No hay pedidos en esta pestaña.
+            No hay pedidos aquí por ahora.
           </p>
         )}
 

@@ -1,3 +1,7 @@
+import {
+  BusinessPageHeader,
+  HEADER_PRIMARY,
+} from "@/src/features/admin/components/business-page-header";
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 
@@ -7,7 +11,6 @@ import {
   TestimonialCard,
   type TestimonialCardHandlers,
 } from "../components/testimonial-card";
-import { countMissingPhotos } from "../lib/testimonial-form";
 
 export interface TestimonialsViewProps {
   testimonials: readonly AdminTestimonial[];
@@ -22,17 +25,6 @@ export interface TestimonialsViewProps {
 
 const PRIMARY_BUTTON =
   "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-secondary px-6 font-sans text-sm text-primary transition-colors hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary";
-
-function Stat({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="rounded-[1.25rem] border border-tertiary/30 bg-[#FCF6EB] px-4 py-3">
-      <p className="font-sans text-3xl font-bold text-secondary tabular-nums">
-        {value}
-      </p>
-      <p className="font-sans text-xs text-secondary/75">{label}</p>
-    </div>
-  );
-}
 
 export function TestimonialsView(props: TestimonialsViewProps) {
   const total = props.testimonials.length;
@@ -97,34 +89,21 @@ export function TestimonialsView(props: TestimonialsViewProps) {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-5 rounded-[2rem] bg-secondary p-6 text-primary sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-heading text-4xl sm:text-5xl">Testimonios</h1>
-            <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-              Las historias con antes y después que se muestran en la web. El
-              orden de esta lista es el orden del carrusel.
-            </p>
-          </div>
+        <BusinessPageHeader
+          title="Testimonios"
+          description="Historias de antes y después que se ven en la web, en el orden de esta lista."
+          topic="testimonials"
+        >
           <button
             type="button"
+            data-tour="create"
             onClick={props.onCreate}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tertiary px-5 font-sans text-sm font-semibold text-secondary transition-colors hover:bg-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
+            className={HEADER_PRIMARY}
           >
-            <Plus className="size-4" strokeWidth={2} />
+            <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
             Nuevo testimonio
           </button>
-        </header>
-
-        {!props.isLoading && !props.isError && (
-          <div className="grid grid-cols-3 gap-3">
-            <Stat value={total} label="Testimonios" />
-            <Stat value={published} label="Publicados" />
-            <Stat
-              value={countMissingPhotos(props.testimonials)}
-              label="Con fotos por completar"
-            />
-          </div>
-        )}
+        </BusinessPageHeader>
 
         {showsSamples && total > 0 && (
           <p
