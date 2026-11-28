@@ -43,7 +43,7 @@ export function NumberStatus() {
           " Recomendamos limitarlo a quienes ya escribieron para cuidar el número."}
       </p>
       <Link
-        href="/admin/whatsapp"
+        href="/admin/whatsapp/connection"
         className="underline underline-offset-4 hover:text-secondary/70"
       >
         Ajustar en WhatsApp

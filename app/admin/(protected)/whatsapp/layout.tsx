@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { WhatsappShell } from "@/src/features/admin/whatsapp/components/whatsapp-shell";
 
 export default function WhatsappLayout({
@@ -5,5 +7,9 @@ export default function WhatsappLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <WhatsappShell>{children}</WhatsappShell>;
+  return (
+    <Suspense>
+      <WhatsappShell>{children}</WhatsappShell>
+    </Suspense>
+  );
 }

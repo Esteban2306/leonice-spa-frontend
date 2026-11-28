@@ -10,14 +10,10 @@ import {
 import Link from "@/src/features/admin/components/admin-link";
 import {
   ArrowLeft,
-  Bell,
-  BellOff,
-  CheckCheck,
   CircleSlash,
   ImageIcon,
   PlayCircle,
   SendHorizontal,
-  UserRound,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -34,16 +30,18 @@ import type {
 
 import { ErrorPanel } from "../components/error-panel";
 import { SECONDARY_BUTTON } from "../components/section-card";
-import { StatusPill } from "../components/status-pill";
+import { chatOwner, type AssistantAvailability } from "../lib/chat-status";
 import {
   AUTHOR_LABELS,
   formatDay,
   formatTime,
   formatWhatsappPhone,
-  isHandoff,
   isHiddenNumber,
 } from "../lib/whatsapp-format";
+import { ChatMenu } from "./chat-menu";
+import { ChatSummary } from "./chat-summary";
 import { PauseMenu } from "./pause-menu";
+import { BELOW_DESK } from "../lib/use-visible-viewport";
 import { BrandLoader } from "@/src/components/brand/brand-loader";
 
 const MAX_TEXT = 4000;
@@ -62,6 +60,7 @@ interface ConversationThreadProps {
   hasOlder: boolean;
   isLoadingOlder: boolean;
   canSend: boolean;
+  availability: AssistantAvailability;
   nowMs: number;
   actions: ConduitActions;
   onLoadOlder: () => void;
@@ -76,7 +75,7 @@ function Bubble({ message }: { message: ConversationMessage }) {
     <li className={cn("flex", inbound ? "justify-start" : "justify-end")}>
       <div
         className={cn(
-          "max-w-[85%] rounded-[1.25rem] px-4 py-2.5 font-sans text-sm shadow-[0_6px_16px_-14px_rgba(6,33,18,0.5)] sm:max-w-[70%]",
+          "max-w-[85%] rounded-[1.25rem] px-4 py-2.5 font-sans text-base leading-snug desk:text-[15px] shadow-[0_6px_16px_-14px_rgba(6,33,18,0.5)] sm:max-w-[70%]",
           inbound &&
             "rounded-bl-md border border-secondary/10 bg-white text-secondary",
           !inbound &&
@@ -93,7 +92,7 @@ function Bubble({ message }: { message: ConversationMessage }) {
         {!inbound && (
           <p
             className={cn(
-              "mb-1 font-sans text-[11px] font-semibold",
+              "mb-1 font-sans text-xs font-bold",
               author === "human" ? "text-quaternary" : "text-secondary/70",
             )}
           >
@@ -110,7 +109,7 @@ function Bubble({ message }: { message: ConversationMessage }) {
         )}
         <p
           className={cn(
-            "mt-1 text-right font-sans text-[11px]",
+            "mt-1 text-right font-sans text-xs tabular-nums",
             !inbound && author === "human"
               ? "text-primary/70"
               : "text-secondary/70",
@@ -131,6 +130,7 @@ export function ConversationThread({
   hasOlder,
   isLoadingOlder,
   canSend,
+  availability,
   nowMs,
   actions,
   onLoadOlder,
@@ -141,14 +141,26 @@ export function ConversationThread({
   const [pending, setPending] = useState<PendingReply[]>([]);
   const [confirmResume, setConfirmResume] = useState(false);
   const [confirmMute, setConfirmMute] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [muteReason, setMuteReason] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const lastIdRef = useRef<string | null>(null);
   const keyRef = useRef(0);
+  const atBottomRef = useRef(true);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // On a phone the chat covers the screen: move focus into it. Not into the
+  // text box, which would open the keyboard over the messages.
+  useEffect(() => {
+    if (window.matchMedia(BELOW_DESK).matches) titleRef.current?.focus();
+  }, []);
 
   const lastId = messages.at(-1)?.id ?? null;
   useLayoutEffect(() => {
-    if (lastId && lastId !== lastIdRef.current && listRef.current) {
+    // Someone reading older messages is not dragged to the new one.
+    const follow = lastIdRef.current === null || atBottomRef.current;
+    if (lastId && lastId !== lastIdRef.current && listRef.current && follow) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
     lastIdRef.current = lastId;
@@ -158,6 +170,24 @@ export function ConversationThread({
     if (pending.length && listRef.current)
       listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [pending.length]);
+
+  // The keyboard and the summary resize the list: stay on the last message.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (atBottomRef.current) list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const field = textRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    if (text) field.style.height = `${field.scrollHeight + 2}px`;
+  }, [text]);
 
   const send = async (body: string, retryKey?: number) => {
     const value = body.trim();
@@ -180,136 +210,119 @@ export function ConversationThread({
     if (
       event.key === "Enter" &&
       !event.shiftKey &&
-      !event.nativeEvent.isComposing
+      !event.nativeEvent.isComposing &&
+      // On a touch keyboard Enter writes a new line; the button sends.
+      !window.matchMedia("(pointer: coarse)").matches
     ) {
       event.preventDefault();
       void send(text);
     }
   };
 
-  const handoff =
-    conversation.botPaused && isHandoff(conversation.botPauseReason);
   const phoneDigits = conversation.phoneNumber.replace(/\D/g, "");
+  const { owner, text: ownerText } = chatOwner(
+    conversation,
+    availability,
+    nowMs,
+  );
+  const muteBusy = actions.busy.has(`mute:${conversation.phoneNumber}`);
+  const unmute = () => void actions.unmuteContact(conversation.phoneNumber);
 
   return (
     <section
       aria-label={`Conversación con ${formatWhatsappPhone(conversation.phoneNumber)}`}
-      className="flex min-h-0 flex-col overflow-hidden rounded-[2rem] border border-tertiary/30 bg-[#FCF6EB]"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#FCF6EB] desk:rounded-[2rem] desk:border desk:border-tertiary/30"
     >
-      <header className="flex flex-col gap-2.5 border-b border-tertiary/25 bg-secondary p-3 text-primary sm:gap-3 sm:p-5">
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Volver a la lista"
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-primary/20 hover:bg-primary/10 lg:hidden"
-          >
-            <ArrowLeft className="size-4" />
-          </button>
-          <div className="min-w-0 flex-1">
-            <p className="font-sans text-lg leading-tight font-semibold tabular-nums sm:text-xl">
-              {formatWhatsappPhone(conversation.phoneNumber)}
-            </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              {conversation.muted && (
-                <StatusPill tone="gray">
-                  Silenciado: el asistente nunca responde
-                </StatusPill>
-              )}
-              {handoff && <StatusPill tone="red">Pidió una persona</StatusPill>}
-              {conversation.muted ? null : conversation.botPaused ? (
-                <StatusPill tone="amber">
-                  Asistente en pausa
-                  {conversation.botPausedUntil
-                    ? ` hasta ${formatTime(conversation.botPausedUntil)}`
-                    : ""}
-                </StatusPill>
-              ) : (
-                <StatusPill tone="green">Asistente activo</StatusPill>
-              )}
-              {conversation.status === "COMPLETED" && (
-                <StatusPill tone="gray">Cerrada</StatusPill>
-              )}
-            </div>
-          </div>
-          {!isHiddenNumber(conversation.phoneNumber) && (
-            <Link
-              href={`/admin/clients?q=${phoneDigits.slice(-10)}`}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-primary/25 px-3 font-sans text-xs text-primary hover:bg-primary/10"
-            >
-              <UserRound className="size-3.5" />
-              Ver clienta
-            </Link>
-          )}
-        </div>
-        {conversation.summary && (
-          <p className="line-clamp-3 rounded-2xl bg-primary/10 px-3 py-2 font-sans text-sm text-primary/85 sm:line-clamp-none">
-            <span className="font-semibold text-quaternary">Resumen: </span>
-            {conversation.summary}
-          </p>
-        )}
-        {conversation.botPaused && conversation.botPauseReason && (
-          <p className="font-sans text-xs text-primary/70">
-            Motivo de la pausa: {conversation.botPauseReason}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-1.5 sm:gap-2">
-          {conversation.botPaused ? (
-            <button
-              type="button"
-              onClick={() => setConfirmResume(true)}
-              className={`${SECONDARY_BUTTON} h-9 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm`}
-            >
-              <PlayCircle className="size-4" strokeWidth={1.8} />
-              Reanudar asistente
-            </button>
-          ) : (
-            <PauseMenu
-              nowMs={nowMs}
-              onPause={(minutes, reason) =>
-                void actions.pause(conversation.id, minutes, reason)
-              }
-            />
-          )}
-          {conversation.muted ? (
-            <button
-              type="button"
-              disabled={actions.busy.has(`mute:${conversation.phoneNumber}`)}
-              onClick={() =>
-                void actions.unmuteContact(conversation.phoneNumber)
-              }
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 font-sans text-xs text-primary/85 hover:bg-primary/10 disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
-            >
-              <Bell className="size-4" strokeWidth={1.8} />
-              Volver a responder
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmMute(true)}
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 font-sans text-xs text-primary/85 hover:bg-primary/10 sm:h-10 sm:px-4 sm:text-sm"
-            >
-              <BellOff className="size-4" strokeWidth={1.8} />
-              No responder nunca
-            </button>
-          )}
-          {conversation.status !== "COMPLETED" && (
-            <button
-              type="button"
-              disabled={actions.busy.has(`close:${conversation.id}`)}
-              onClick={() => void actions.close(conversation.id)}
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 font-sans text-xs text-primary/85 hover:bg-primary/10 disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
-            >
-              <CheckCheck className="size-4" strokeWidth={1.8} />
-              Cerrar conversación
-            </button>
-          )}
-        </div>
+      <header className="flex items-center gap-2 bg-secondary px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-primary desk:px-5 desk:pt-4 desk:pb-4">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Volver a las conversaciones"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-primary/25 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary desk:hidden"
+        >
+          <ArrowLeft className="size-5" aria-hidden="true" />
+        </button>
+        <h2
+          ref={titleRef}
+          tabIndex={-1}
+          className="min-w-0 flex-1 truncate font-sans text-lg font-bold tabular-nums outline-none"
+        >
+          {formatWhatsappPhone(conversation.phoneNumber)}
+        </h2>
+        <ChatMenu
+          clientHref={
+            isHiddenNumber(conversation.phoneNumber)
+              ? null
+              : `/admin/clients?q=${phoneDigits.slice(-10)}`
+          }
+          muted={Boolean(conversation.muted)}
+          closed={conversation.status === "COMPLETED"}
+          muteBusy={muteBusy}
+          onMute={() => setConfirmMute(true)}
+          onUnmute={unmute}
+          onClose={() => setConfirmClose(true)}
+        />
       </header>
 
       <div
+        role="status"
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-tertiary/25 px-4 py-2.5",
+          owner === "assistant" ? "bg-quaternary/25" : "bg-primary",
+        )}
+      >
+        <p className="min-w-40 flex-1 font-sans text-sm text-secondary">
+          {ownerText}
+        </p>
+        {(owner === "assistant" || owner === "unknown") && (
+          <PauseMenu
+            nowMs={nowMs}
+            onPause={(minutes, reason) =>
+              void actions.pause(conversation.id, minutes, reason)
+            }
+          />
+        )}
+        {owner === "team" && (
+          <button
+            type="button"
+            onClick={() => setConfirmResume(true)}
+            className={`${SECONDARY_BUTTON} shrink-0 px-4`}
+          >
+            <PlayCircle
+              className="size-4"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+            Devolver al asistente
+          </button>
+        )}
+        {owner === "muted" && (
+          <button
+            type="button"
+            disabled={muteBusy}
+            onClick={unmute}
+            className={`${SECONDARY_BUTTON} shrink-0 px-4`}
+          >
+            Volver a responderle
+          </button>
+        )}
+      </div>
+
+      <ChatSummary
+        summary={conversation.summary}
+        pauseReason={
+          conversation.botPaused ? conversation.botPauseReason : null
+        }
+      />
+
+      <div
         ref={listRef}
-        className="min-h-0 flex-1 overflow-y-auto bg-primary/40 px-3 py-4 sm:px-5"
+        onScroll={(event) => {
+          const list = event.currentTarget;
+          atBottomRef.current =
+            list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+        }}
+        className="min-h-16 flex-1 overflow-y-auto overscroll-contain bg-primary/50 px-3 py-4 desk:px-5"
       >
         {hasOlder && (
           <div className="mb-3 flex justify-center">
@@ -317,7 +330,7 @@ export function ConversationThread({
               type="button"
               onClick={onLoadOlder}
               disabled={isLoadingOlder}
-              className="h-9 cursor-pointer rounded-full border border-secondary/15 bg-white px-4 font-sans text-xs text-secondary/80 hover:bg-quaternary/25 disabled:opacity-50"
+              className="h-11 cursor-pointer rounded-full border border-secondary/15 bg-white px-4 font-sans text-sm text-secondary hover:bg-quaternary/25 disabled:opacity-50"
             >
               {isLoadingOlder ? (
                 <span className="inline-flex items-center gap-2">
@@ -355,7 +368,7 @@ export function ConversationThread({
           })}
           {pending.map((reply) => (
             <li key={reply.key} className="flex justify-end">
-              <div className="max-w-[85%] rounded-[1.25rem] rounded-br-md bg-secondary/80 px-4 py-2.5 font-sans text-sm text-primary sm:max-w-[70%]">
+              <div className="max-w-[85%] rounded-[1.25rem] rounded-br-md bg-secondary/80 px-4 py-2.5 font-sans text-base text-primary sm:max-w-[70%]">
                 <p className="break-words whitespace-pre-wrap">{reply.text}</p>
                 {reply.state === "sending" ? (
                   <p className="mt-1 text-right text-[11px] text-primary/70">
@@ -365,7 +378,7 @@ export function ConversationThread({
                   <button
                     type="button"
                     onClick={() => void send(reply.text, reply.key)}
-                    className="mt-1 flex w-full cursor-pointer items-center justify-end gap-1 text-[11px] text-quaternary underline"
+                    className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-end gap-1 text-sm text-quaternary underline"
                   >
                     <CircleSlash className="size-3" />
                     No se envió · Reintentar
@@ -382,53 +395,75 @@ export function ConversationThread({
           event.preventDefault();
           void send(text);
         }}
-        className="flex flex-col gap-2 border-t border-tertiary/25 bg-[#FCF6EB] p-3 sm:p-4"
+        className="group flex flex-col gap-2 border-t border-tertiary/25 bg-[#FCF6EB] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] desk:px-4 desk:pb-4"
       >
         {!canSend && (
-          <p className="rounded-xl bg-red-50 px-3 py-2 font-sans text-xs text-red-800">
-            WhatsApp está desconectado: no se pueden enviar mensajes hasta
-            volver a vincular el número.
+          <p className="rounded-xl bg-red-50 px-3 py-2 font-sans text-sm text-red-800">
+            WhatsApp está desconectado y no se pueden enviar mensajes.{" "}
+            <Link
+              href="/admin/whatsapp/connection"
+              className="inline-block py-1 font-bold underline underline-offset-4"
+            >
+              Revisar conexión
+            </Link>
           </p>
         )}
         <div className="flex items-end gap-2">
           <label htmlFor="reply-text" className="sr-only">
-            Responder como equipo
+            Escribe tu respuesta
           </label>
           <textarea
+            ref={textRef}
             id="reply-text"
-            rows={2}
+            rows={1}
             value={text}
             maxLength={MAX_TEXT}
             disabled={!canSend}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Escribe como equipo del spa…"
-            className="max-h-40 min-h-12 flex-1 resize-none rounded-2xl border border-secondary/15 bg-white px-4 py-3 font-sans text-sm text-secondary outline-none placeholder:text-secondary/55 focus-visible:border-tertiary focus-visible:ring-2 focus-visible:ring-tertiary/40 disabled:bg-secondary/5"
+            placeholder="Escribe tu respuesta"
+            className="max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-3xl border border-secondary/20 bg-white px-4 py-3 font-sans text-base leading-snug text-secondary caret-secondary outline-none placeholder:text-secondary/65 focus-visible:border-tertiary focus-visible:ring-2 focus-visible:ring-tertiary/40 disabled:bg-secondary/5"
           />
           <button
             type="submit"
             disabled={!canSend || !text.trim()}
             aria-label="Enviar mensaje"
-            className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-primary transition-colors hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-40"
+            // Keeps the phone keyboard open after sending.
+            onPointerDown={(event) => event.preventDefault()}
+            className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-primary transition-colors hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <SendHorizontal className="size-5" strokeWidth={1.8} />
+            <SendHorizontal
+              className="size-5"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
           </button>
         </div>
-        <p className="hidden font-sans text-[11px] text-secondary/65 sm:block">
-          Enter envía · Shift + Enter salto de línea · Al responder, el
-          asistente se pausa en este chat. El asistente atiende 24/7; los
-          recordatorios salen de 8:00 a. m. a 9:00 p. m.
-        </p>
+        {owner === "assistant" && canSend && (
+          <p className="px-1 font-sans text-xs text-secondary/75 max-desk:group-focus-within:hidden">
+            Al responder, el asistente se calla un rato en este chat.
+          </p>
+        )}
       </form>
 
       <ActionDialog
         open={confirmResume}
         onOpenChange={setConfirmResume}
-        title="¿Reanudar el asistente?"
+        title="¿Devolver el chat al asistente?"
         description="Responderá los mensajes que la clienta escribió durante la pausa."
-        submitLabel="Reanudar"
-        submittingLabel="Reanudando…"
+        submitLabel="Devolver al asistente"
+        submittingLabel="Devolviendo…"
         onSubmit={() => actions.resume(conversation.id)}
+      />
+
+      <ActionDialog
+        open={confirmClose}
+        onOpenChange={setConfirmClose}
+        title="¿Marcar el chat como terminado?"
+        description="Sale de «Por responder» y queda guardado en «Terminadas». El asistente vuelve a atenderlo."
+        submitLabel="Marcar como terminada"
+        submittingLabel="Guardando…"
+        onSubmit={() => actions.close(conversation.id)}
       />
 
       <ActionDialog
@@ -475,7 +510,7 @@ function MessageWithDivider({
     <>
       {showDivider && (
         <li className="my-2 flex justify-center">
-          <span className="inline-block rounded-full bg-[#FCF6EB] px-3 py-1 font-sans text-[11px] text-secondary/70 first-letter:uppercase">
+          <span className="inline-block rounded-full bg-[#FCF6EB] px-3 py-1 font-sans text-xs text-secondary/70 first-letter:uppercase">
             {formatDay(message.createdAt)}
           </span>
         </li>
