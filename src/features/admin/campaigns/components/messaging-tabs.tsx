@@ -24,7 +24,7 @@ export function MessagingTabs({
           href={tab.href}
           aria-current={tab.id === active ? "page" : undefined}
           className={cn(
-            "inline-flex h-10 items-center rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary",
+            "inline-flex min-h-11 items-center rounded-full border px-4 font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary",
             tab.id === active
               ? "border-secondary bg-secondary text-primary"
               : "border-secondary/15 bg-white text-secondary/75 hover:bg-quaternary/20",

@@ -4,6 +4,10 @@ import { useState } from "react";
 
 import { ActionDialog } from "@/src/features/admin/components/reservation-actions/action-dialog";
 import {
+  StepDialog,
+  StepSummary,
+} from "@/src/features/admin/components/step-dialog";
+import {
   ChoicePills,
   Field,
   INPUT_CLASS,
@@ -15,6 +19,7 @@ import type {
 
 import {
   endOfBogotaDay,
+  formatPromotionWindow,
   startOfBogotaDay,
   toBogotaDateKey,
 } from "../lib/catalog";
@@ -167,42 +172,36 @@ export function PromotionDialog({
   const canSubmit =
     hasTarget && name.trim().length >= 2 && isValidDiscount && isValidRange;
 
-  return (
-    <ActionDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={promotion ? "Editar promoción" : "Nueva promoción"}
-      description="El descuento se aplica al precio publicado mientras la promoción esté vigente."
-      submitLabel={promotion ? "Guardar promoción" : "Crear promoción"}
-      submittingLabel="Guardando…"
-      canSubmit={canSubmit}
-      onSubmit={() => {
-        const common = {
-          name: name.trim(),
-          discountPercentage: percentage,
-          startsAt: startOfBogotaDay(from),
-          endsAt: endOfBogotaDay(to),
-        };
-        if (forProducts) {
-          if (!pickedProductCategory) return Promise.resolve(false);
-          return onSave({
-            ...common,
-            ...(pickedProduct
-              ? { productId: pickedProduct.id }
-              : { productCategoryId: pickedProductCategory.id }),
-          });
-        }
-        if (!target) return Promise.resolve(false);
-        const useTreatment =
-          (picksTarget || scope === "TREATMENT") && target.treatment;
-        return onSave({
-          ...common,
-          ...(useTreatment
-            ? { treatmentId: target.treatment?.id }
-            : { categoryId: target.category.id }),
-        });
-      }}
-    >
+  const title = promotion ? "Editar promoción" : "Nueva promoción";
+  const submitLabel = promotion ? "Guardar promoción" : "Crear promoción";
+  const save = () => {
+    const common = {
+      name: name.trim(),
+      discountPercentage: percentage,
+      startsAt: startOfBogotaDay(from),
+      endsAt: endOfBogotaDay(to),
+    };
+    if (forProducts) {
+      if (!pickedProductCategory) return Promise.resolve(false);
+      return onSave({
+        ...common,
+        ...(pickedProduct
+          ? { productId: pickedProduct.id }
+          : { productCategoryId: pickedProductCategory.id }),
+      });
+    }
+    if (!target) return Promise.resolve(false);
+    const useTreatment =
+      (picksTarget || scope === "TREATMENT") && target.treatment;
+    return onSave({
+      ...common,
+      ...(useTreatment
+        ? { treatmentId: target.treatment?.id }
+        : { categoryId: target.category.id }),
+    });
+  };
+  const targetFields = (
+    <>
       {offersProducts && (
         <Field label="Promoción para">
           <ChoicePills<Domain>
@@ -324,6 +323,10 @@ export function PromotionDialog({
           />
         </Field>
       )}
+    </>
+  );
+  const namingFields = (
+    <>
       <Field label="Nombre" htmlFor="promotion-name">
         <input
           id="promotion-name"
@@ -344,6 +347,10 @@ export function PromotionDialog({
           className={`${INPUT_CLASS} tabular-nums`}
         />
       </Field>
+    </>
+  );
+  const dateFields = (
+    <>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Desde" htmlFor="promotion-from">
           <input
@@ -370,6 +377,87 @@ export function PromotionDialog({
           La fecha final debe ser igual o posterior a la inicial.
         </p>
       )}
+    </>
+  );
+
+  // Creating goes step by step; changing one value is a single form.
+  if (picksTarget && !promotion) {
+    const targetText = forProducts
+      ? (pickedProduct?.name ??
+        `Todos los productos de ${pickedProductCategory?.name ?? ""}`)
+      : (pickedTreatment?.name ?? `Toda ${pickedCategory?.name ?? ""}`);
+    return (
+      <StepDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={title}
+        submitLabel={submitLabel}
+        submittingLabel="Guardando…"
+        onSubmit={save}
+        steps={[
+          {
+            title: "¿A qué le haces descuento?",
+            missing: hasTarget ? null : "Elige una categoría.",
+            content: targetFields,
+          },
+          {
+            title: "Nombre y descuento",
+            missing:
+              name.trim().length < 2
+                ? "Escribe un nombre."
+                : isValidDiscount
+                  ? null
+                  : "Escribe un descuento entre 1 y 100.",
+            content: namingFields,
+          },
+          {
+            title: "¿Cuándo vale?",
+            missing: isValidRange
+              ? null
+              : "Elige desde y hasta; la final no puede ser anterior.",
+            content: dateFields,
+          },
+          {
+            title: "Revisa antes de guardar",
+            missing: canSubmit ? null : "Faltan datos en un paso anterior.",
+            content: (
+              <StepSummary
+                rows={[
+                  { label: "Se aplica a", value: targetText },
+                  { label: "Nombre", value: name.trim() },
+                  { label: "Descuento", value: `${discount}%` },
+                  {
+                    label: "Fechas",
+                    value: isValidRange
+                      ? formatPromotionWindow(
+                          startOfBogotaDay(from),
+                          endOfBogotaDay(to),
+                        )
+                      : "",
+                  },
+                ]}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  }
+
+  return (
+    <ActionDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title}
+      description="El descuento se aplica al precio publicado mientras la promoción esté vigente."
+      submitLabel={submitLabel}
+      submittingLabel="Guardando…"
+      canSubmit={canSubmit}
+      onSubmit={save}
+    >
+      {targetFields}
+      {namingFields}
+      {dateFields}
     </ActionDialog>
   );
 }

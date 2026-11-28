@@ -1,3 +1,8 @@
+import {
+  BusinessPageHeader,
+  HEADER_PRIMARY,
+  HEADER_SECONDARY,
+} from "@/src/features/admin/components/business-page-header";
 import Link from "@/src/features/admin/components/admin-link";
 import { Clock, Plus } from "lucide-react";
 
@@ -22,39 +27,34 @@ interface CampaignsViewProps {
 }
 
 const ACTION =
-  "h-9 cursor-pointer rounded-full border border-tertiary/50 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/25 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary";
+  "min-h-11 cursor-pointer rounded-full border border-tertiary/50 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/25 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary";
 
 export function CampaignsView(props: CampaignsViewProps) {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-5 rounded-[2rem] bg-secondary p-6 text-primary sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-heading text-4xl sm:text-5xl">Campañas</h1>
-            <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-              Envía una promoción u otro mensaje solo a las clientas que eliges.
-              Los mensajes salen poco a poco, en horario y a ritmo humano, para
-              cuidar tu número de WhatsApp.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={props.onOpenSettings}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 px-5 font-sans text-sm text-primary transition-colors hover:bg-primary/10"
-            >
-              <Clock className="size-4" strokeWidth={1.8} />
-              Ajustes de envío
-            </button>
-            <Link
-              href="/admin/campaigns/new"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-5 font-sans text-sm font-semibold text-secondary transition-colors hover:bg-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
-            >
-              <Plus className="size-4" strokeWidth={2} />
-              Nueva campaña
-            </Link>
-          </div>
-        </header>
+        <BusinessPageHeader
+          title="Campañas"
+          description="Un mismo mensaje para las clientas que elijas, enviado poco a poco."
+          topic="campaigns"
+        >
+          <Link
+            href="/admin/campaigns/new"
+            data-tour="create"
+            className={HEADER_PRIMARY}
+          >
+            <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
+            Nueva campaña
+          </Link>
+          <button
+            type="button"
+            onClick={props.onOpenSettings}
+            className={HEADER_SECONDARY}
+          >
+            <Clock className="size-4" strokeWidth={1.8} aria-hidden="true" />
+            Horarios de envío
+          </button>
+        </BusinessPageHeader>
 
         <MessagingTabs active="campaigns" />
 

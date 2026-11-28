@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import {
   BellRing,
   CalendarClock,
@@ -14,6 +14,7 @@ import {
   Field,
   INPUT_CLASS,
 } from "@/src/features/admin/components/reservation-actions/form-controls";
+import { StepDialog } from "@/src/features/admin/components/step-dialog";
 import type {
   AdminNotificationRecipient,
   CreateNotificationRecipientRequest,
@@ -33,7 +34,10 @@ interface RecipientsCardProps {
   onRetry: () => void;
   onCreate: (data: CreateNotificationRecipientRequest) => Promise<boolean>;
   onRename: (recipientId: string, name: string) => Promise<boolean>;
-  onChangeEmail: (recipientId: string, email: string | null) => Promise<boolean>;
+  onChangeEmail: (
+    recipientId: string,
+    email: string | null,
+  ) => Promise<boolean>;
   onToggle: (recipientId: string, isActive: boolean) => Promise<boolean>;
 }
 
@@ -59,14 +63,14 @@ export function RecipientsCard({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [attempted, setAttempted] = useState(false);
+  const [adding, setAdding] = useState(false);
   const activeCount = recipients.filter((r) => r.isActive).length;
   const nameError =
-    (attempted || name.length > 0) && name.trim().length < 2
+    name.length > 0 && name.trim().length < 2
       ? "Escribe al menos 2 letras."
       : null;
   const phoneError =
-    (attempted || phone.trim().length > 0) && !isPlausiblePhone(phone)
+    phone.trim().length > 0 && !isPlausiblePhone(phone)
       ? "Revisa el número: incluye 10 dígitos o el indicativo."
       : null;
   const emailError =
@@ -78,25 +82,26 @@ export function RecipientsCard({
     isPlausiblePhone(phone) &&
     (email.trim().length === 0 || isPlausibleEmail(email));
 
-  const add = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setAttempted(true);
-    if (!isValid || isSaving) return;
+  const reset = () => {
+    setName("");
+    setPhone("");
+    setEmail("");
+  };
+
+  const add = async () => {
+    if (!isValid || isSaving) return false;
     const ok = await onCreate({
       name: name.trim(),
       phone: phone.trim(),
       ...(email.trim() ? { email: normalizeEmail(email) } : {}),
     });
-    if (ok) {
-      setName("");
-      setPhone("");
-      setEmail("");
-      setAttempted(false);
-    }
+    if (ok) reset();
+    return ok;
   };
 
   return (
     <section
+      data-tour="recipients"
       aria-labelledby="recipients-title"
       className="flex flex-col gap-5 rounded-[2rem] border border-tertiary/30 bg-[#FCF6EB] p-5 sm:p-6"
     >
@@ -131,7 +136,11 @@ export function RecipientsCard({
               key={label}
               className="inline-flex items-center gap-1.5 font-sans text-sm text-secondary"
             >
-              <Icon aria-hidden="true" className="size-4 text-tertiary" strokeWidth={1.8} />
+              <Icon
+                aria-hidden="true"
+                className="size-4 text-tertiary"
+                strokeWidth={1.8}
+              />
               {label}
             </li>
           ))}
@@ -191,70 +200,99 @@ export function RecipientsCard({
         </ul>
       )}
 
-      <form
-        noValidate
-        onSubmit={(event) => void add(event)}
-        className="flex flex-col gap-3 rounded-[1.5rem] border border-dashed border-tertiary/50 p-4"
+      <button
+        type="button"
+        data-tour="add-person"
+        onClick={() => setAdding(true)}
+        className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-6 font-sans text-base font-bold text-primary hover:bg-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary sm:self-start"
       >
-        <p className="font-sans text-sm font-semibold text-secondary">
-          Agregar un destinatario
-        </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Field label="Nombre" htmlFor="recipient-name" error={nameError}>
-            <input
-              id="recipient-name"
-              value={name}
-              maxLength={100}
-              placeholder="Ej. Recepción"
-              onChange={(event) => setName(event.target.value)}
-              className={INPUT_CLASS}
-            />
-          </Field>
-          <Field label="WhatsApp" htmlFor="recipient-phone" error={phoneError}>
-            <input
-              id="recipient-phone"
-              inputMode="tel"
-              autoComplete="tel"
-              value={phone}
-              maxLength={32}
-              placeholder="300 123 4567"
-              onChange={(event) => setPhone(event.target.value)}
-              className={`${INPUT_CLASS} tabular-nums`}
-            />
-          </Field>
-          <Field
-            label="Correo (opcional)"
-            htmlFor="recipient-email"
-            error={emailError}
-          >
-            <input
-              id="recipient-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              maxLength={254}
-              placeholder="recepcion@gmail.com"
-              onChange={(event) => setEmail(event.target.value)}
-              className={INPUT_CLASS}
-            />
-          </Field>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-sans text-xs text-secondary/70">
-            El número no se puede editar después: si cambia, agrega el nuevo y
-            pausa el anterior.
-          </p>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-secondary px-5 font-sans text-sm font-medium text-primary transition-colors hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Plus className="size-4" strokeWidth={2} />
-            Agregar
-          </button>
-        </div>
-      </form>
+        <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
+        Agregar persona
+      </button>
+
+      <StepDialog
+        open={adding}
+        onOpenChange={(next) => {
+          setAdding(next);
+          if (!next) reset();
+        }}
+        title="Agregar persona"
+        submitLabel="Agregar"
+        submittingLabel="Agregando…"
+        onSubmit={add}
+        steps={[
+          {
+            title: "¿Quién es y cuál es su WhatsApp?",
+            missing:
+              name.trim().length >= 2 && isPlausiblePhone(phone)
+                ? null
+                : "Escribe el nombre y un número de 10 dígitos.",
+            content: (
+              <>
+                <Field
+                  label="Nombre"
+                  htmlFor="recipient-name"
+                  error={nameError}
+                >
+                  <input
+                    id="recipient-name"
+                    value={name}
+                    maxLength={100}
+                    placeholder="Ej. Recepción"
+                    onChange={(event) => setName(event.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <Field
+                  label="WhatsApp"
+                  htmlFor="recipient-phone"
+                  error={phoneError}
+                >
+                  <input
+                    id="recipient-phone"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={phone}
+                    maxLength={32}
+                    placeholder="300 123 4567"
+                    onChange={(event) => setPhone(event.target.value)}
+                    className={`${INPUT_CLASS} tabular-nums`}
+                  />
+                </Field>
+                <p className="font-sans text-sm text-secondary/80">
+                  El número no se puede editar después: si cambia, agrega el
+                  nuevo y pausa el anterior.
+                </p>
+              </>
+            ),
+          },
+          {
+            title: "¿También por correo?",
+            missing: emailError,
+            content: (
+              <>
+                <Field
+                  label="Correo (opcional)"
+                  htmlFor="recipient-email"
+                  error={emailError}
+                >
+                  <input
+                    id="recipient-email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={email}
+                    maxLength={254}
+                    placeholder="recepcion@gmail.com"
+                    onChange={(event) => setEmail(event.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+              </>
+            ),
+          },
+        ]}
+      />
     </section>
   );
 }

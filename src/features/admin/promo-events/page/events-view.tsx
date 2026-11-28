@@ -1,4 +1,8 @@
 import {
+  BusinessPageHeader,
+  HEADER_PRIMARY,
+} from "@/src/features/admin/components/business-page-header";
+import {
   ChevronDown,
   Pencil,
   Plus,
@@ -43,7 +47,7 @@ const STATE_CLASS: Record<EventState, string> = {
 };
 
 const ICON_BUTTON =
-  "inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-tertiary/40 text-secondary transition-colors hover:bg-quaternary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-tertiary/40 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary disabled:cursor-not-allowed disabled:opacity-40";
 
 function EventCard(props: EventsViewProps & { event: PromoEvent }) {
   const { event } = props;
@@ -69,7 +73,7 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
             {formatEventRange(event)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2">
           <button
             type="button"
             aria-label={`Editar ${event.name}`}
@@ -77,6 +81,7 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
             className={ICON_BUTTON}
           >
             <Pencil className="size-4" strokeWidth={1.75} />
+            Editar
           </button>
           <button
             type="button"
@@ -89,6 +94,7 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
             className={ICON_BUTTON}
           >
             <Power className="size-4" strokeWidth={1.75} />
+            {event.isActive ? "Desactivar" : "Activar"}
           </button>
           <button
             type="button"
@@ -103,8 +109,14 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
             className={ICON_BUTTON}
           >
             <Trash2 className="size-4" strokeWidth={1.75} />
+            Eliminar
           </button>
         </div>
+        {!removable && (
+          <p className="w-full font-sans text-xs text-secondary/70">
+            Tiene boletas: no se puede eliminar, pero sí desactivar.
+          </p>
+        )}
       </div>
 
       <p className="font-sans text-sm text-secondary/85">{event.description}</p>
@@ -129,7 +141,7 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
               type="button"
               aria-expanded={expanded}
               onClick={() => props.onToggleExpand(event.id)}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-tertiary/40 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/25"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-tertiary/40 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/25"
             >
               {expanded ? "Ocultar boletas" : "Ver boletas"}
               <ChevronDown
@@ -141,7 +153,7 @@ function EventCard(props: EventsViewProps & { event: PromoEvent }) {
               type="button"
               disabled={!canDraw(event)}
               onClick={() => props.onDraw(event)}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-4 font-sans text-sm font-semibold text-primary transition-colors hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-secondary px-4 font-sans text-sm font-semibold text-primary transition-colors hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Trophy className="size-4" strokeWidth={1.75} />
               Sortear
@@ -163,24 +175,21 @@ export function EventsView(props: EventsViewProps) {
   return (
     <main className="min-h-full bg-primary">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 p-5 sm:p-6 lg:p-8">
-        <header className="flex flex-col gap-5 rounded-[2rem] bg-secondary p-6 text-primary sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="font-heading text-4xl sm:text-5xl">Eventos</h1>
-            <p className="mt-2 max-w-xl font-sans text-sm text-primary/70">
-              Rifas, aniversarios y actividades especiales. Mientras un evento
-              está vigente, el asistente de WhatsApp lo conoce; con boletas,
-              cada visita completada participa y el sorteo se hace aquí.
-            </p>
-          </div>
+        <BusinessPageHeader
+          title="Eventos"
+          description="Rifas y fechas especiales. El asistente de WhatsApp las explica mientras estén vigentes."
+          topic="events"
+        >
           <button
             type="button"
+            data-tour="create"
             onClick={props.onCreate}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tertiary px-5 font-sans text-sm font-semibold text-secondary transition-colors hover:bg-quaternary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
+            className={HEADER_PRIMARY}
           >
-            <Plus className="size-4" strokeWidth={2} />
+            <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
             Nuevo evento
           </button>
-        </header>
+        </BusinessPageHeader>
 
         {props.isError && (
           <div
@@ -198,9 +207,7 @@ export function EventsView(props: EventsViewProps) {
           </div>
         )}
 
-        {props.isLoading && (
-          <BrandLoader label="Cargando eventos…" />
-        )}
+        {props.isLoading && <BrandLoader label="Cargando eventos…" />}
 
         {!props.isLoading && !props.isError && props.events.length === 0 && (
           <p className="rounded-[1.5rem] border border-dashed border-tertiary/50 p-6 text-center font-sans text-sm text-secondary/75">

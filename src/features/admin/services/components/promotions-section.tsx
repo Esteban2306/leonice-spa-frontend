@@ -30,10 +30,15 @@ interface PromotionsSectionProps {
   onDelete?: (promotion: Promotion) => void;
   emptyLabel?: string;
   showCreate?: boolean;
+  /** Buttons with words under each promotion, instead of bare icons. */
+  labelled?: boolean;
 }
 
 const ICON_BUTTON =
   "grid size-8 cursor-pointer place-items-center rounded-full text-secondary/70 transition-colors hover:bg-quaternary/35 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary";
+
+const TEXT_BUTTON =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-tertiary/40 px-4 font-sans text-sm text-secondary transition-colors hover:bg-quaternary/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary";
 
 export function PromotionsSection({
   promotions,
@@ -45,6 +50,7 @@ export function PromotionsSection({
   onDelete,
   emptyLabel = "Sin promociones para este servicio ni para su categoría.",
   showCreate = true,
+  labelled = false,
 }: PromotionsSectionProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -63,13 +69,15 @@ export function PromotionsSection({
             return (
               <li
                 key={promotion.id}
-                className="flex items-center gap-3 rounded-2xl border border-tertiary/25 bg-white/70 p-3"
+                className={`flex items-center gap-3 rounded-2xl border border-tertiary/25 bg-white/70 p-3 ${labelled ? "flex-wrap" : ""}`}
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-quaternary/35 font-sans text-sm font-semibold text-secondary tabular-nums">
                   {Number(promotion.discountPercentage)}%
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-sans text-sm font-medium text-secondary">
+                  <p
+                    className={`font-sans text-sm font-medium text-secondary ${labelled ? "break-words" : "truncate"}`}
+                  >
                     {promotion.name}
                   </p>
                   <p className="font-sans text-xs text-secondary/70">
@@ -83,34 +91,45 @@ export function PromotionsSection({
                 <CatalogChip tone={STATE_TONE[state]}>
                   {PROMOTION_STATE_LABELS[state]}
                 </CatalogChip>
-                <button
-                  type="button"
-                  aria-label={`Editar ${promotion.name}`}
-                  onClick={() => onEdit(promotion)}
-                  className={ICON_BUTTON}
+                <div
+                  className={
+                    labelled
+                      ? "flex w-full flex-wrap gap-2 border-t border-tertiary/20 pt-2"
+                      : "contents"
+                  }
                 >
-                  <Pencil className="size-4" strokeWidth={1.7} />
-                </button>
-                {promotion.isActive && state !== "EXPIRED" && (
                   <button
                     type="button"
-                    aria-label={`Desactivar ${promotion.name}`}
-                    onClick={() => onDeactivate(promotion)}
-                    className={`${ICON_BUTTON} hover:bg-red-50 hover:text-red-700`}
+                    aria-label={`Editar ${promotion.name}`}
+                    onClick={() => onEdit(promotion)}
+                    className={labelled ? TEXT_BUTTON : ICON_BUTTON}
                   >
-                    <Power className="size-4" strokeWidth={1.7} />
+                    <Pencil className="size-4" strokeWidth={1.7} />
+                    {labelled && "Editar"}
                   </button>
-                )}
-                {onDelete && (
-                  <button
-                    type="button"
-                    aria-label={`Eliminar ${promotion.name}`}
-                    onClick={() => onDelete(promotion)}
-                    className={`${ICON_BUTTON} hover:bg-red-50 hover:text-red-700`}
-                  >
-                    <Trash2 className="size-4" strokeWidth={1.7} />
-                  </button>
-                )}
+                  {promotion.isActive && state !== "EXPIRED" && (
+                    <button
+                      type="button"
+                      aria-label={`Desactivar ${promotion.name}`}
+                      onClick={() => onDeactivate(promotion)}
+                      className={`${labelled ? TEXT_BUTTON : ICON_BUTTON} hover:bg-red-50 hover:text-red-700`}
+                    >
+                      <Power className="size-4" strokeWidth={1.7} />
+                      {labelled && "Desactivar"}
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button
+                      type="button"
+                      aria-label={`Eliminar ${promotion.name}`}
+                      onClick={() => onDelete(promotion)}
+                      className={`${labelled ? TEXT_BUTTON : ICON_BUTTON} hover:bg-red-50 hover:text-red-700`}
+                    >
+                      <Trash2 className="size-4" strokeWidth={1.7} />
+                      {labelled && "Eliminar"}
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}
