@@ -12,26 +12,17 @@ import {
   searchTreatments,
   treatmentDuration,
 } from "../../lib/booking";
-import {
-  ErrorBox,
-  OptionButton,
-  SECONDARY_BUTTON,
-  WIZARD_INPUT,
-} from "./wizard-parts";
+import { MAX_SERVICES } from "../../lib/booking-wizard";
+import { ErrorBox, OptionButton, WIZARD_INPUT } from "./wizard-parts";
 
 interface ServiceStepProps {
   categories: readonly Category[];
   treatments: readonly Treatment[];
-  selection: Readonly<Record<string, string>>;
+  selection: readonly string[];
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
-  onSelect: (
-    categoryId: string,
-    treatmentId: string,
-    keepOthers: boolean,
-  ) => void;
-  onRemove: (categoryId: string) => void;
+  onToggle: (treatmentId: string) => void;
 }
 
 export function ServiceStep({
@@ -41,14 +32,13 @@ export function ServiceStep({
   isLoading,
   isError,
   onRetry,
-  onSelect,
-  onRemove,
+  onToggle,
 }: ServiceStepProps) {
-  const selectedIds = Object.values(selection);
   const [categoryId, setCategoryId] = useState<string | null>(
-    Object.keys(selection)[0] ?? null,
+    () =>
+      treatments.find((treatment) => treatment.id === selection[0])
+        ?.categoryId ?? null,
   );
-  const [isAdding, setIsAdding] = useState(selectedIds.length > 1);
   const [query, setQuery] = useState("");
 
   if (isError) {
@@ -70,34 +60,13 @@ export function ServiceStep({
   const visible = isSearching
     ? searchTreatments(active, categories, query)
     : active.filter((treatment) => treatment.categoryId === currentId);
-  const canAddAnother =
-    !isAdding && selectedIds.length > 0 && categories.length > 1;
+  const isFull = selection.length >= MAX_SERVICES;
 
   return (
     <>
-      {(selectedIds.length > 1 || (isSearching && selectedIds.length > 0)) && (
-        <ul className="flex flex-col gap-2" aria-label="Servicios elegidos">
-          {Object.entries(selection).map(([selectedCategory, treatmentId]) => {
-            const name = treatments.find((t) => t.id === treatmentId)?.name;
-            return (
-              <li
-                key={selectedCategory}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-quaternary/40 py-1 pl-4 pr-1 font-sans text-base text-secondary"
-              >
-                {name}
-                <button
-                  type="button"
-                  onClick={() => onRemove(selectedCategory)}
-                  aria-label={`Quitar ${name ?? "servicio"}`}
-                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-secondary/10"
-                >
-                  <X className="size-5" aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <p className="font-sans text-base text-secondary/80">
+        Puedes tocar varios: se hacen a la misma hora.
+      </p>
 
       <div className="relative">
         <Search
@@ -168,39 +137,41 @@ export function ServiceStep({
               ]
                 .filter(Boolean)
                 .join(" · ")}
-              selected={selection[treatment.categoryId] === treatment.id}
+              selected={selection.includes(treatment.id)}
               onClick={() => {
                 setCategoryId(treatment.categoryId);
-                if (selection[treatment.categoryId] === treatment.id) {
-                  onRemove(treatment.categoryId);
-                } else {
-                  onSelect(treatment.categoryId, treatment.id, isAdding);
-                }
+                onToggle(treatment.id);
               }}
             />
           );
         })}
       </div>
-
-      {canAddAnother && (
-        <button
-          type="button"
-          onClick={() => {
-            setIsAdding(true);
-            setQuery("");
-            setCategoryId(
-              categories.find((category) => !selection[category.id])?.id ??
-                currentId,
+      {selection.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Servicios elegidos">
+          {selection.map((treatmentId) => {
+            const name = treatments.find((t) => t.id === treatmentId)?.name;
+            return (
+              <li
+                key={treatmentId}
+                className="flex items-center justify-between gap-2 rounded-2xl bg-quaternary/40 py-1 pl-4 pr-1 font-sans text-base text-secondary"
+              >
+                {name}
+                <button
+                  type="button"
+                  onClick={() => onToggle(treatmentId)}
+                  aria-label={`Quitar ${name ?? "servicio"}`}
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-secondary/10"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
+              </li>
             );
-          }}
-          className={SECONDARY_BUTTON}
-        >
-          Agregar otro servicio a la misma hora
-        </button>
+          })}
+        </ul>
       )}
-      {isAdding && (
-        <p className="font-sans text-sm text-secondary/80">
-          Se hacen al mismo tiempo, uno por categoría.
+      {isFull && (
+        <p role="status" className="font-sans text-sm text-secondary/80">
+          Llegaste al máximo de {MAX_SERVICES} servicios por cita.
         </p>
       )}
     </>

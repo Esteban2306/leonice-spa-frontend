@@ -14,6 +14,7 @@ interface DayStepProps {
   onSelect: (dayKey: string) => void;
   onEarlier: (() => void) | null;
   onLater: (() => void) | null;
+  hasSeveralServices: boolean;
 }
 
 export function DayStep({
@@ -26,6 +27,7 @@ export function DayStep({
   onSelect,
   onEarlier,
   onLater,
+  hasSeveralServices,
 }: DayStepProps) {
   if (isError) {
     return (
@@ -53,6 +55,8 @@ export function DayStep({
         {open.length === 0 && (
           <p className="font-sans text-base text-secondary/80">
             No hay días libres en estas fechas.
+            {hasSeveralServices &&
+              " Puede que los servicios no quepan a la misma hora: quita uno y agéndalo aparte."}
           </p>
         )}
         {open.map((day) => (

@@ -61,7 +61,11 @@ export function BookingWizard({ openedInApp }: { openedInApp: boolean }) {
     ) : needsContinue ? (
       <ContinueFooter
         missing={missing}
-        label="Continuar"
+        label={
+          step === "servicio" && wizard.services.length > 1
+            ? `Continuar con ${wizard.services.length} servicios`
+            : "Continuar"
+        }
         onContinue={() => wizard.advance()}
       />
     ) : undefined;
@@ -77,7 +81,9 @@ export function BookingWizard({ openedInApp }: { openedInApp: boolean }) {
   const content = wizard.created ? (
     <SuccessStep
       summary={wizard.created.summary}
+      clientName={wizard.created.client.name}
       onSeeAgenda={() => wizard.leave(wizard.created?.href)}
+      onBookAgain={wizard.bookAgain}
       onAnother={wizard.restart}
     />
   ) : wizard.isPresetLoading ? (
@@ -120,16 +126,8 @@ export function BookingWizard({ openedInApp }: { openedInApp: boolean }) {
           isLoading={wizard.isCatalogLoading}
           isError={wizard.isCatalogError}
           onRetry={wizard.retryCatalog}
-          onSelect={(categoryId, treatmentId, keepOthers) =>
-            dispatch({
-              type: "selectService",
-              categoryId,
-              treatmentId,
-              keepOthers,
-            })
-          }
-          onRemove={(categoryId) =>
-            dispatch({ type: "removeService", categoryId })
+          onToggle={(treatmentId) =>
+            dispatch({ type: "toggleService", treatmentId })
           }
         />
       )}
@@ -145,6 +143,7 @@ export function BookingWizard({ openedInApp }: { openedInApp: boolean }) {
           onSelect={(dayKey) => wizard.advance({ type: "selectDay", dayKey })}
           onEarlier={wizard.showEarlier}
           onLater={wizard.showLater}
+          hasSeveralServices={wizard.services.length > 1}
         />
       )}
 

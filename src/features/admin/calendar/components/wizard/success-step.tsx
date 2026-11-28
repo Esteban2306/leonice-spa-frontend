@@ -5,13 +5,17 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./wizard-parts";
 
 interface SuccessStepProps {
   summary: string;
+  clientName: string;
   onSeeAgenda: () => void;
+  onBookAgain: () => void;
   onAnother: () => void;
 }
 
 export function SuccessStep({
   summary,
+  clientName,
   onSeeAgenda,
+  onBookAgain,
   onAnother,
 }: SuccessStepProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -35,8 +39,15 @@ export function SuccessStep({
         <button type="button" onClick={onSeeAgenda} className={PRIMARY_BUTTON}>
           Ver en la agenda
         </button>
+        <button
+          type="button"
+          onClick={onBookAgain}
+          className={SECONDARY_BUTTON}
+        >
+          Otra cita para {clientName.trim().split(/\s+/)[0]}
+        </button>
         <button type="button" onClick={onAnother} className={SECONDARY_BUTTON}>
-          Agendar otra cita
+          Agendar para otra persona
         </button>
       </div>
     </div>

@@ -17,6 +17,7 @@ import { useAvailabilityCalendar } from "@/src/features/admin/hooks/use-reservat
 import { useTreatments } from "@/src/features/admin/hooks/use-treatments";
 
 import { toAgreedPrices, toBookingService } from "../lib/booking";
+import type { BookingClient } from "../types/calendar.types";
 import {
   BOOKING_CLIENT_PARAM,
   BOOKING_STEP_PARAM,
@@ -58,7 +59,9 @@ export function useBookingWizard(openedInApp: boolean) {
   const [created, setCreated] = useState<{
     summary: string;
     href: string;
+    client: BookingClient;
   } | null>(null);
+  const [isRebooking, setIsRebooking] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
   const presetQuery = useClient(presetClientId ?? "");
@@ -92,7 +95,7 @@ export function useBookingWizard(openedInApp: boolean) {
   const categories = categoriesQuery.data ?? [];
   const treatments = treatmentsQuery.data ?? [];
 
-  const services = Object.values(draft.selection).flatMap((treatmentId) => {
+  const services = draft.selection.flatMap((treatmentId) => {
     const treatment = treatments.find((t) => t.id === treatmentId);
     if (!treatment) return [];
     const category = categories.find((c) => c.id === treatment.categoryId);
@@ -102,7 +105,7 @@ export function useBookingWizard(openedInApp: boolean) {
   // Fuera del paso del día, la ventana es la que contiene el día elegido.
   const visiblePage =
     step !== "dia" && draft.dayKey ? windowPageOf(today, draft.dayKey) : page;
-  const treatmentIds = Object.values(draft.selection);
+  const treatmentIds = draft.selection;
   const availabilityQuery = useAvailabilityCalendar(
     treatmentIds.length > 0
       ? {
@@ -222,6 +225,10 @@ export function useBookingWizard(openedInApp: boolean) {
     setCreated({
       summary: result.summary,
       href: `/admin/calendar?${params.toString()}`,
+      // La fecha de nacimiento ya quedó guardada: la siguiente cita no la pide.
+      client: draft.picked
+        ? { ...draft.picked, missingBirthDate: false }
+        : { id: null, name: draft.name.trim(), phone: draft.phone },
     });
   };
 
@@ -243,17 +250,52 @@ export function useBookingWizard(openedInApp: boolean) {
 
   const clearClient = () => {
     setPresetClientId(null);
+    setIsRebooking(false);
     dispatch({ type: "clearClient" });
   };
 
-  const restart = () => {
+  /** Vuelve a la primera entrada del agendado: así "atrás" no recorre la cita ya creada. */
+  const rewind = (then: () => void) => {
+    const pushed = trail.current.length;
+    if (pushed === 0) return then();
+    window.addEventListener(
+      "popstate",
+      () =>
+        setTimeout(() => {
+          trail.current = [];
+          then();
+        }),
+      { once: true },
+    );
+    window.history.go(-pushed);
+  };
+
+  const startOver = () => {
     dispatch({ type: "reset" });
-    setPresetClientId(null);
     setClientQuery("");
     setPage(0);
     setIsEditingFromReview(false);
     setCreated(null);
-    router.replace(openBookingHref(pathname, search), { scroll: false });
+  };
+
+  const restart = () =>
+    rewind(() => {
+      startOver();
+      setPresetClientId(null);
+      setIsRebooking(false);
+      router.replace(openBookingHref(pathname, search), { scroll: false });
+    });
+
+  /** Otra cita para la misma persona: conserva a quién y empieza en el servicio. */
+  const bookAgain = () => {
+    if (!created) return;
+    const { client } = created;
+    rewind(() => {
+      startOver();
+      setIsRebooking(true);
+      dispatch({ type: "pickClient", client });
+      router.replace(hrefFor("servicio"), { scroll: false });
+    });
   };
 
   return {
@@ -262,12 +304,12 @@ export function useBookingWizard(openedInApp: boolean) {
     dispatch,
     step,
     isPresetLoading,
-    // La persona que ya venía elegida desde su ficha no cuenta como algo escrito.
+    // La persona que ya venía elegida (desde su ficha o de la cita anterior) no cuenta como algo escrito.
     hasData:
       draft.isNewClient ||
       draft.birthDate !== "" ||
-      Object.keys(draft.selection).length > 0 ||
-      (draft.picked !== null && !presetClientId),
+      draft.selection.length > 0 ||
+      (draft.picked !== null && !presetClientId && !isRebooking),
     clearClient,
     leave,
     clientSearch: {
@@ -308,5 +350,6 @@ export function useBookingWizard(openedInApp: boolean) {
     back,
     submit,
     restart,
+    bookAgain,
   };
 }

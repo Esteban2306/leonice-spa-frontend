@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   EMPTY_DRAFT,
+  MAX_SERVICES,
   availabilityWindow,
   formatDayChoice,
   missingFor,
@@ -18,17 +19,12 @@ const run = (...actions: WizardAction[]): WizardDraft =>
 
 const ana = { id: "1", name: "Ana", phone: "3000000000" };
 
-const service = (categoryId: string, treatmentId: string, keepOthers = false) =>
-  ({
-    type: "selectService",
-    categoryId,
-    treatmentId,
-    keepOthers,
-  }) as const;
+const service = (treatmentId: string) =>
+  ({ type: "toggleService", treatmentId }) as const;
 
 const complete = run(
   { type: "pickClient", client: ana },
-  service("capilar", "a"),
+  service("a"),
   { type: "selectDay", dayKey: "2026-11-28" },
   { type: "selectSlot", iso: "2026-11-28T15:00:00.000Z" },
 );
@@ -43,27 +39,26 @@ describe("pasos del agendado", () => {
     expect(resolveStep("cliente", complete)).toBe("cliente");
   });
 
-  it("al cambiar de servicio se borran día y hora, pero no la persona", () => {
-    const changed = wizardReducer(complete, service("capilar", "b"));
+  it("al cambiar los servicios se borran día y hora, pero no la persona", () => {
+    const changed = wizardReducer(complete, service("b"));
     expect(changed.dayKey).toBeNull();
     expect(changed.slotIso).toBeNull();
     expect(changed.picked).toEqual(ana);
   });
 
-  it("al quitar un servicio se borra su precio acordado", () => {
+  it("al quitar un servicio se borra solo su precio acordado", () => {
     const priced = wizardReducer(complete, {
       type: "setPrice",
       treatmentId: "a",
       value: "150.000",
     });
-    expect(wizardReducer(priced, service("capilar", "b")).prices).toEqual({});
-    expect(
-      wizardReducer(priced, service("coreano", "c", true)).prices,
-    ).toEqual({ a: "150.000" });
+    expect(wizardReducer(priced, service("b")).prices).toEqual({
+      a: "150.000",
+    });
+    expect(wizardReducer(priced, service("a")).prices).toEqual({});
   });
 
-  it("volver a tocar el mismo servicio o día conserva lo elegido", () => {
-    expect(wizardReducer(complete, service("capilar", "a"))).toEqual(complete);
+  it("volver a tocar el mismo día conserva lo elegido", () => {
     expect(
       wizardReducer(complete, { type: "selectDay", dayKey: "2026-11-28" }),
     ).toEqual(complete);
@@ -77,17 +72,17 @@ describe("pasos del agendado", () => {
     expect(changed.slotIso).toBeNull();
   });
 
-  it("un combo guarda un servicio por categoría", () => {
-    const combo = run(
-      service("capilar", "a"),
-      service("coreano", "b", true),
-      service("coreano", "c", true),
+  it("deja elegir varios servicios, sean de la categoría que sean", () => {
+    const several = run(service("a"), service("b"), service("c"));
+    expect(several.selection).toEqual(["a", "b", "c"]);
+    expect(wizardReducer(several, service("b")).selection).toEqual(["a", "c"]);
+  });
+
+  it("no pasa del tope de servicios por reserva", () => {
+    const ids = Array.from({ length: MAX_SERVICES + 1 }, (_, i) =>
+      service(String(i)),
     );
-    expect(combo.selection).toEqual({ capilar: "a", coreano: "c" });
-    expect(
-      wizardReducer(combo, { type: "removeService", categoryId: "capilar" })
-        .selection,
-    ).toEqual({ coreano: "c" });
+    expect(run(...ids).selection).toHaveLength(MAX_SERVICES);
   });
 });
 

@@ -16,6 +16,8 @@ export const WIZARD_STEPS = [
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export const AVAILABILITY_WINDOW_DAYS = 42;
+/** Tope de servicios por reserva que acepta la API. */
+export const MAX_SERVICES = 10;
 
 const MIN_PHONE_DIGITS = 10;
 const MIN_NAME_LENGTH = 2;
@@ -27,8 +29,8 @@ export interface WizardDraft {
   phone: string;
   name: string;
   birthDate: string;
-  /** Un servicio por categoría: categoryId -> treatmentId. */
-  selection: Readonly<Record<string, string>>;
+  /** Servicios elegidos, en el orden en que se tocaron. Se hacen a la misma hora. */
+  selection: readonly string[];
   dayKey: string | null;
   slotIso: string | null;
   prices: Readonly<Record<string, string>>;
@@ -40,7 +42,7 @@ export const EMPTY_DRAFT: WizardDraft = {
   phone: "",
   name: "",
   birthDate: "",
-  selection: {},
+  selection: [],
   dayKey: null,
   slotIso: null,
   prices: {},
@@ -51,13 +53,7 @@ export type WizardAction =
   | { type: "clearClient" }
   | { type: "startNewClient"; search: string }
   | { type: "setField"; field: "phone" | "name" | "birthDate"; value: string }
-  | {
-      type: "selectService";
-      categoryId: string;
-      treatmentId: string;
-      keepOthers: boolean;
-    }
-  | { type: "removeService"; categoryId: string }
+  | { type: "toggleService"; treatmentId: string }
   | { type: "selectDay"; dayKey: string }
   | { type: "selectSlot"; iso: string }
   | { type: "setPrice"; treatmentId: string; value: string }
@@ -66,13 +62,10 @@ export type WizardAction =
 // La disponibilidad depende de los servicios: al cambiarlos, día y hora ya no valen.
 function withSelection(
   draft: WizardDraft,
-  selection: Record<string, string>,
+  selection: readonly string[],
 ): WizardDraft {
-  const before = Object.values(draft.selection).sort().join(",");
-  const after = Object.values(selection).sort().join(",");
-  if (before === after) return draft;
   // El servidor rechaza precios de servicios que ya no van en la reserva.
-  const chosen = new Set(Object.values(selection));
+  const chosen = new Set(selection);
   const prices = Object.fromEntries(
     Object.entries(draft.prices).filter(([id]) => chosen.has(id)),
   );
@@ -106,22 +99,18 @@ export function wizardReducer(
     }
     case "setField":
       return { ...draft, [action.field]: action.value };
-    case "selectService": {
-      const others = action.keepOthers ? draft.selection : {};
-      return withSelection(draft, {
-        ...others,
-        [action.categoryId]: action.treatmentId,
-      });
+    case "toggleService": {
+      const { treatmentId } = action;
+      if (draft.selection.includes(treatmentId)) {
+        return withSelection(
+          draft,
+          draft.selection.filter((id) => id !== treatmentId),
+        );
+      }
+      return draft.selection.length >= MAX_SERVICES
+        ? draft
+        : withSelection(draft, [...draft.selection, treatmentId]);
     }
-    case "removeService":
-      return withSelection(
-        draft,
-        Object.fromEntries(
-          Object.entries(draft.selection).filter(
-            ([categoryId]) => categoryId !== action.categoryId,
-          ),
-        ),
-      );
     case "selectDay":
       return draft.dayKey === action.dayKey
         ? draft
@@ -161,14 +150,15 @@ function hasPriceOutOfRange(draft: WizardDraft): boolean {
 }
 
 /** Qué falta para dar por completo un paso; null cuando ya está listo. */
-export function missingFor(step: WizardStep, draft: WizardDraft): string | null {
+export function missingFor(
+  step: WizardStep,
+  draft: WizardDraft,
+): string | null {
   switch (step) {
     case "cliente":
       return missingForClient(draft);
     case "servicio":
-      return Object.keys(draft.selection).length === 0
-        ? "Toca un servicio."
-        : null;
+      return draft.selection.length === 0 ? "Toca un servicio." : null;
     case "dia":
       return draft.dayKey ? null : "Toca un día.";
     case "hora":
