@@ -23,6 +23,7 @@ interface ApiTreatment {
   category: { id: string; name: string; slug?: string } | null;
   activePromotion: { name: string; discountPercentage: string | number } | null;
   effectiveBasePriceMin?: number | null;
+  imageUrl?: string | null;
 }
 
 const TIMEOUT_MS = 4000;
@@ -65,7 +66,7 @@ function toLanding(treatment: ApiTreatment): LandingTreatment | null {
         : null,
     requiresAssessment: treatment.requiresPriorAssessment,
     copy: copyFor(treatment),
-    image: null,
+    image: allowedImageUrl(treatment.imageUrl),
   };
 }
 

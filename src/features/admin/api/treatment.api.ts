@@ -62,6 +62,23 @@ export const treatmentsApi = {
     );
   },
 
+  uploadImage(treatmentId: string, file: File) {
+    const form = new FormData();
+    form.append("image", file);
+    return httpClient.request<Treatment>(
+      `/treatments/${treatmentId}/image`,
+      "POST",
+      form,
+    );
+  },
+
+  removeImage(treatmentId: string) {
+    return httpClient.request<Treatment>(
+      `/treatments/${treatmentId}/image`,
+      "DELETE",
+    );
+  },
+
   getHairLengthPricing(treatmentId: string) {
     return httpClient.request<HairLengthPricingRow[]>(
       `/treatments/${treatmentId}/hair-length-pricing`,

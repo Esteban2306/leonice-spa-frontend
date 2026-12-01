@@ -319,6 +319,14 @@ export const ADMIN_ACTION_MESSAGES = {
     success: "Video quitado.",
     error: "No se pudo quitar el video",
   },
+  uploadTreatmentImage: {
+    success: "Foto guardada. La página pública puede tardar hasta una hora en mostrarla.",
+    error: "No se pudo subir la foto",
+  },
+  removeTreatmentImage: {
+    success: "Foto quitada.",
+    error: "No se pudo quitar la foto",
+  },
   createCapacityPool: {
     success: "Capacidad agregada a la estación.",
     error: "No se pudo crear la capacidad",

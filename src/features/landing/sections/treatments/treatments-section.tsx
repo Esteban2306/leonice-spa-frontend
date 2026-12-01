@@ -23,6 +23,7 @@ import {
   useIsomorphicLayoutEffect,
 } from "@/src/features/landing/motion/gsap";
 import { SectionAtmosphere } from "@/src/features/landing/components/section-atmosphere";
+import { MAX_DELIVERY_WIDTH, cloudinaryDelivery } from "@/src/lib/images/cloudinary-loader";
 
 
 function describe(treatment: LandingTreatment) {
@@ -57,7 +58,7 @@ export function TreatmentsSection({ catalog }: { catalog: LandingCatalog }) {
           requiresPriorAssessment: treatment.requiresAssessment,
         }),
       ) ?? `#${SECTION_IDS.contact}`,
-    image: treatment.image ?? undefined,
+    image: treatment.image ? cloudinaryDelivery(treatment.image, MAX_DELIVERY_WIDTH) : undefined,
     alt: treatment.name,
     hint: `Foto de ${treatment.name}`,
   }));

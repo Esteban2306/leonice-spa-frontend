@@ -35,6 +35,7 @@ import { HairPricingEditor } from "./hair-pricing-editor";
 import { PromotionsSection } from "./promotions-section";
 import { TreatmentFields } from "./treatment-fields";
 import { TreatmentContentEditor } from "./treatment-content-editor";
+import { TreatmentPhotoSlot } from "./treatment-photo-slot";
 import { TreatmentVideoSlot } from "./treatment-video-slot";
 
 export type DrawerFocus = "details" | "hair";
@@ -47,6 +48,7 @@ interface TreatmentDrawerProps {
   isPromotionsLoading: boolean;
   isSaving: boolean;
   isVideoUploading: boolean;
+  isImageUploading: boolean;
   nowMs: number;
   onClose: () => void;
   onSave: (
@@ -60,6 +62,8 @@ interface TreatmentDrawerProps {
   ) => Promise<boolean>;
   onUploadVideo: (treatmentId: string, file: File) => Promise<boolean>;
   onRemoveVideo: (treatmentId: string) => Promise<boolean>;
+  onUploadImage: (treatmentId: string, file: File) => Promise<boolean>;
+  onRemoveImage: (treatmentId: string) => Promise<boolean>;
   onCreatePromotion: (treatment: AdminTreatment) => void;
   onEditPromotion: (promotion: Promotion) => void;
   onDeactivatePromotion: (promotion: Promotion) => void;
@@ -113,12 +117,15 @@ function DrawerBody({
   isPromotionsLoading,
   isSaving,
   isVideoUploading,
+  isImageUploading,
   nowMs,
   onSave,
   onToggleActive,
   onSaveHairPricing,
   onUploadVideo,
   onRemoveVideo,
+  onUploadImage,
+  onRemoveImage,
   onCreatePromotion,
   onEditPromotion,
   onDeactivatePromotion,
@@ -246,15 +253,24 @@ function DrawerBody({
           />
         </Section>
 
-        <Section id="drawer-video" title="Video del procedimiento">
-          <TreatmentVideoSlot
-            treatmentName={treatment.name}
-            videoUrl={treatment.videoUrl ?? null}
-            posterUrl={treatment.posterUrl ?? null}
-            isUploading={isVideoUploading}
-            onUpload={(file) => void onUploadVideo(treatment.id, file)}
-            onRemove={() => void onRemoveVideo(treatment.id)}
-          />
+        <Section id="drawer-media" title="Foto y video del procedimiento">
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+            <TreatmentPhotoSlot
+              treatmentName={treatment.name}
+              imageUrl={treatment.imageUrl ?? null}
+              isUploading={isImageUploading}
+              onUpload={(file) => void onUploadImage(treatment.id, file)}
+              onRemove={() => void onRemoveImage(treatment.id)}
+            />
+            <TreatmentVideoSlot
+              treatmentName={treatment.name}
+              videoUrl={treatment.videoUrl ?? null}
+              posterUrl={treatment.posterUrl ?? null}
+              isUploading={isVideoUploading}
+              onUpload={(file) => void onUploadVideo(treatment.id, file)}
+              onRemove={() => void onRemoveVideo(treatment.id)}
+            />
+          </div>
         </Section>
 
         <Section id="drawer-hair" title="Precios por cabello">
