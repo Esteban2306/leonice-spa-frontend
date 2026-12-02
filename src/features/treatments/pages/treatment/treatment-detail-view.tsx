@@ -37,7 +37,7 @@ export function TreatmentDetailView({ treatment }: { treatment: ShowcaseTreatmen
         recommendedFrequency={treatment.recommendedFrequency}
       />
       <CareSection aftercare={treatment.aftercare} considerations={treatment.considerations} />
-      <RecommendedProducts products={treatment.recommendedProducts ?? []} />
+      <RecommendedProducts products={treatment.recommendedProducts ?? []} treatmentName={treatment.name} />
       <BookingBand
         title={`Tu momento para ${treatment.name.toLowerCase()}`}
         lead={
