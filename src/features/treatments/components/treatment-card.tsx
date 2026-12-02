@@ -49,6 +49,7 @@ export function TreatmentCard({
           <TreatmentVideo
             videoUrl={treatment.videoUrl}
             posterUrl={treatment.posterUrl}
+            coverUrl={treatment.imageUrl}
             title={treatment.name}
             mode="card"
             playing={active}
