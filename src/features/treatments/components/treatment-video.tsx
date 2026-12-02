@@ -320,7 +320,7 @@ function VideoPending({
   );
 }
 
-const MAX_SEQUENCE_STEPS = 6;
+const MAX_SEQUENCE_STEPS = 8;
 const STEP_SECONDS = 1.4;
 
 /** Los pasos del procedimiento se iluminan uno a uno, en bucle; se ven con o sin video. */
