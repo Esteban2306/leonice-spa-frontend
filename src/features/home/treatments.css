@@ -1,0 +1,611 @@
+/* La hebra de luz: verde profundo, cabello dorado y una vela donde se elige.
+   Solo se animan translate, scale y opacity. */
+.th-section {
+  --gap: 32vw;
+  --bend: 12px;
+  /* Cuántas «unidades de curva» baja la cuenta más lejana visible (1², 2² o 3²). */
+  --rows: 1;
+  position: relative;
+  overflow: hidden;
+  background: #062112;
+  padding-block: 5rem;
+  color: #fdf8f1;
+}
+
+/* ---------- Escenario ----------
+   Verde liso con profundidad de laca: un halo cálido tras la cresta, dos brillos esmeralda
+   muy amplios, un reflejo bajo la ficha y grano fino. Todo estático salvo la lámpara. */
+.th-section {
+  isolation: isolate;
+}
+
+.th-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* En su propia capa: al moverse las cuentas, el fondo no se vuelve a pintar. */
+.th-spot,
+.th-grain {
+  will-change: transform;
+  position: absolute;
+  inset: 0;
+  /* Arriba y abajo queda el verde liso, para unir sin cortes con las secciones vecinas. */
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
+}
+
+.th-spot {
+  background:
+    radial-gradient(34% 26% at 50% 34%, rgb(255 208 134 / 0.17), rgb(255 196 112 / 0.06) 55%, transparent 100%),
+    radial-gradient(58% 46% at 8% 24%, rgb(46 130 82 / 0.26), transparent 100%),
+    radial-gradient(58% 46% at 94% 66%, rgb(46 130 82 / 0.22), transparent 100%),
+    radial-gradient(52% 16% at 50% 82%, rgb(224 188 135 / 0.1), transparent 100%),
+    linear-gradient(118deg, transparent 28%, rgb(190 230 200 / 0.045) 44%, transparent 58%);
+}
+
+.th-grain {
+  background: url("/hero/grano.png") repeat;
+}
+
+.th-scene .hp-lamp {
+  opacity: 0.2;
+}
+
+.th-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+
+.th-title {
+  max-width: 18ch;
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.th-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.th-times > span {
+  width: 100%;
+  color: #e0bc87;
+  font-size: 0.9rem;
+}
+
+.th-times button {
+  min-height: 2.75rem;
+  cursor: pointer;
+  border: 1px solid rgb(224 188 135 / 0.3);
+  border-radius: 999px;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition:
+    background-color 0.3s ease-out,
+    color 0.3s ease-out,
+    border-color 0.3s ease-out;
+}
+
+.th-times button:hover {
+  border-color: #e0bc87;
+}
+
+.th-times button[aria-pressed="true"] {
+  border-color: #ffd58c;
+  background: #e6c185;
+  box-shadow: 0 8px 24px -8px rgb(255 182 72 / 0.8);
+  color: #062112;
+}
+
+.th-times button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+/* ---------- La hebra ---------- */
+.th-strand {
+  /* La cresta deja aire para el halo completo. */
+  --crest: 5rem;
+  position: relative;
+  height: calc(var(--crest) + var(--bend) * var(--rows) + 5.5rem);
+  margin-top: 0.5rem;
+  cursor: grab;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.th-hair {
+  position: absolute;
+  top: var(--crest);
+  left: 50%;
+  width: calc(var(--gap) * 8);
+  height: calc(var(--bend) * 16);
+  translate: -50% 0;
+  overflow: visible;
+  stroke: #bf9250;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.th-hair path:nth-child(2) {
+  stroke-width: 0.6;
+  opacity: 0.6;
+}
+
+.th-bead {
+  position: absolute;
+  top: var(--crest);
+  left: 50%;
+  display: flex;
+  width: calc(var(--gap) * 0.92);
+  flex-direction: column;
+  align-items: center;
+  margin-left: calc(var(--gap) * -0.46);
+  cursor: pointer;
+  translate: calc(var(--gap) * var(--o)) calc(var(--bend) * var(--o) * var(--o));
+}
+
+/* La cuenta de luz queda centrada justo sobre la hebra. */
+.th-light {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dd 20%, #e6b465 70%);
+}
+
+.th-light::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5rem;
+  height: 5rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 190 96 / 0.6), rgb(255 170 70 / 0.18) 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.th-bead[aria-current] .th-light {
+  scale: 1.9;
+}
+
+.th-bead[aria-current] .th-light::after {
+  opacity: 1;
+}
+
+.th-name {
+  margin-top: 1.4rem;
+  color: #f2ebdb;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* El nombre elegido se lee en grande en la ficha. */
+.th-bead[aria-current] .th-name {
+  opacity: 0;
+}
+
+.th-bead[data-far="2"],
+.th-bead[data-far="3"],
+.th-bead[data-far="4"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.th-bead:hover .th-light {
+  scale: 1.5;
+}
+
+.th-bead[aria-current]:hover .th-light {
+  scale: 1.9;
+}
+
+.th-bead:focus-visible {
+  outline: 2px solid #ffd58c;
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+
+.th-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #e0bc87;
+  font-size: 0.85rem;
+}
+
+.th-pager button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+  place-items: center;
+  border: 1px solid rgb(224 188 135 / 0.35);
+  border-radius: 50%;
+}
+
+.th-pager button:hover:not(:disabled) {
+  background: rgb(224 188 135 / 0.16);
+}
+
+.th-pager button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+/* ---------- Vista rápida ---------- */
+.th-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  max-width: 62rem;
+  min-height: 27rem;
+  gap: 2rem;
+  margin: 2rem auto 0;
+  padding: 2rem 1.5rem 0;
+}
+
+/* La luz cae desde la cuenta encendida sobre su ficha. */
+.th-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem -10% 0;
+  /* Se apaga antes de tocar sus bordes, para que no se vea ningún corte. */
+  background: radial-gradient(46% 42% at 50% 42%, rgb(255 190 96 / 0.17), rgb(255 180 80 / 0.06) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+/* La foto del procedimiento, exhibida con un filo dorado fino. */
+.th-photo {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(62vw, 15rem);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: #0b2c1a;
+  box-shadow:
+    0 0 0 1px rgb(224 188 135 / 0.55),
+    0 0 36px 2px rgb(255 190 100 / 0.22),
+    0 26px 34px -20px rgb(0 0 0 / 0.8);
+}
+
+.th-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  background: radial-gradient(110% 75% at 50% 8%, #2f5c40, #123523 60%, #0b2c1a);
+  color: #f2ebdb;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.th-card h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.th-card-story > p {
+  max-width: 46ch;
+  margin-top: 0.9rem;
+  color: rgb(242 235 219 / 0.9);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.th-card-story > .th-fits-lead {
+  margin-top: 1.4rem;
+  color: #e0bc87;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.th-card-story li {
+  position: relative;
+  max-width: 46ch;
+  margin-top: 0.4rem;
+  padding-left: 1.25rem;
+  color: rgb(242 235 219 / 0.9);
+  line-height: 1.5;
+}
+
+.th-card-story li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e6b465;
+}
+
+.th-card-deal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.th-price {
+  display: flex;
+  flex-direction: column;
+}
+
+.th-price span {
+  color: #e0bc87;
+  font-size: 0.9rem;
+}
+
+.th-price strong {
+  font-family: var(--font-heading);
+  font-size: clamp(2.8rem, 5vw, 4.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  -webkit-text-stroke: 0.015em currentColor;
+}
+
+.th-price em {
+  color: #ffd58c;
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Medidor: cada tramo es media hora. */
+.th-clock > span {
+  display: flex;
+  gap: 4px;
+}
+
+.th-clock i {
+  height: 6px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgb(242 235 219 / 0.14);
+}
+
+.th-clock i[data-on] {
+  background: #e6b465;
+  box-shadow: 0 0 10px 1px rgb(255 182 72 / 0.55);
+}
+
+.th-clock p {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.th-detail {
+  align-self: center;
+  color: #f2ebdb;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: #bf9250;
+  text-underline-offset: 5px;
+}
+
+.th-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-inline: 1.25rem;
+}
+
+.th-foot details {
+  width: 100%;
+  max-width: 62rem;
+  text-align: center;
+}
+
+.th-foot summary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  border: 1px solid rgb(224 188 135 / 0.45);
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.th-foot summary:hover {
+  background: rgb(224 188 135 / 0.16);
+}
+
+.th-foot details ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  column-gap: 2rem;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.th-foot details a {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgb(224 188 135 / 0.2);
+  color: #f2ebdb;
+}
+
+.th-foot details a:hover {
+  color: #ffd58c;
+}
+
+@media (min-width: 40rem) {
+  .th-section {
+    --gap: 22vw;
+    --bend: 14px;
+    --rows: 4;
+  }
+
+  .th-bead[data-far="2"] {
+    opacity: 0.6;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .th-section {
+    --gap: min(13.5vw, 13rem);
+    --bend: 15px;
+    --rows: 9;
+    padding-block: 7rem;
+  }
+
+  .th-times > span {
+    width: auto;
+    margin-right: 0.6rem;
+  }
+
+  .th-bead[data-far="2"] {
+    opacity: 0.8;
+  }
+
+  .th-bead[data-far="3"] {
+    opacity: 0.45;
+    pointer-events: auto;
+  }
+
+  .th-card {
+    max-width: 76rem;
+    min-height: 22rem;
+    grid-template-columns: 17rem minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .th-photo {
+    width: 100%;
+  }
+
+  .th-card-deal {
+    border-left: 1px solid rgb(224 188 135 / 0.25);
+    padding-left: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .th-bead {
+    transition:
+      translate 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.5s ease-out;
+  }
+
+  /* Giro de presentación: cada paso dura lo que tarda en llegar el siguiente. */
+  .th-strand[data-spin] .th-bead {
+    transition:
+      translate var(--spin, 40ms) linear,
+      opacity var(--spin, 40ms) linear;
+  }
+
+  .th-strand[data-spin] :is(.th-light, .th-light::after, .th-name) {
+    transition-duration: var(--spin, 40ms);
+  }
+
+  .th-strand[data-spin] .th-hair {
+    animation: th-flash 0.9s ease-out both;
+  }
+
+  .th-light {
+    transition: scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .th-light::after,
+  .th-name {
+    transition: opacity 0.5s ease-out;
+  }
+
+  .th-card > :is(div, figure) {
+    animation: th-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .th-card > div + div {
+    animation-delay: 0.08s;
+  }
+
+  .th-clock i[data-on] {
+    animation: th-lit 0.5s ease-out both;
+  }
+
+  .th-clock i:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+
+  .th-clock i:nth-child(3) {
+    animation-delay: 0.14s;
+  }
+
+  .th-clock i:nth-child(4) {
+    animation-delay: 0.21s;
+  }
+
+  .th-clock i:nth-child(5) {
+    animation-delay: 0.28s;
+  }
+
+  .th-clock i:nth-child(6) {
+    animation-delay: 0.35s;
+  }
+}
+
+@keyframes th-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+    scale: 1 1.12;
+  }
+}
+
+@keyframes th-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes th-lit {
+  from {
+    opacity: 0.15;
+  }
+}

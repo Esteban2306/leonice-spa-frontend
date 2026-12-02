@@ -8,11 +8,12 @@ import {
 } from "./admin-navigation";
 
 describe("menú del panel", () => {
-  it("tiene cinco grupos", () => {
+  it("tiene seis grupos", () => {
     expect(ADMIN_NAVIGATION.map((item) => item.name)).toEqual([
       "Inicio",
       "Agenda",
       "Clientes",
+      "Pedidos",
       "Mensajes",
       "Mi negocio",
     ]);
@@ -26,6 +27,12 @@ describe("menú del panel", () => {
     expect(isActiveAdminRoute("/admin/whatsapp/business", BUSINESS_HREF)).toBe(
       false,
     );
+  });
+
+  it("Pedidos ya no es parte de Mi negocio y tiene su propia marca", () => {
+    expect(BUSINESS_SECTIONS.map((section) => section.name)).not.toContain("Pedidos");
+    expect(isActiveAdminRoute("/admin/orders", BUSINESS_HREF)).toBe(false);
+    expect(isActiveAdminRoute("/admin/orders", "/admin/orders")).toBe(true);
   });
 
   it("Inicio solo se marca en el inicio", () => {

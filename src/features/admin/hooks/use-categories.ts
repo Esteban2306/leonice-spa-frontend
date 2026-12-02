@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { categoriesApi } from "../api/categoties.api";
+import { categoriesApi } from "../api/categories.api";
 import { invalidateCatalogDomain } from "./invalidate-catalog-domain";
 import { adminQueryKeys } from "./query-keys";
 

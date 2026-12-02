@@ -67,3 +67,9 @@ CLAUDE.local.md
 .claude/settings.local.json
 *.bak-*
 claude/session-report-*.html
+
+# Skills, agents and internal AI context (local only)
+.agents/
+.claude/
+.codex/
+.mcp.json

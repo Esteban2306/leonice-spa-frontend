@@ -45,6 +45,11 @@ export const ADMIN_NAVIGATION: readonly AdminNavigationItem[] = [
     icon: UsersRound,
   },
   {
+    name: "Pedidos",
+    href: "/admin/orders",
+    icon: ShoppingBag,
+  },
+  {
     name: "Mensajes",
     href: WHATSAPP_HREF,
     icon: MessageCircle,
@@ -68,12 +73,6 @@ export const BUSINESS_SECTIONS: readonly AdminBusinessSection[] = [
     href: "/admin/products",
     icon: Package,
     description: "Lo que se vende en la tienda",
-  },
-  {
-    name: "Pedidos",
-    href: "/admin/orders",
-    icon: ShoppingBag,
-    description: "Compras de productos",
   },
   {
     name: "Promociones",

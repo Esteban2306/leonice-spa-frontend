@@ -17,8 +17,6 @@ const eslintConfig = defineConfig([
     "claude/**",
     ".open-next/**",
     ".wrangler/**",
-    "src/components/ui/AccordionGallery.jsx",
-    "src/components/ui/CircularCarousel.jsx",
   ]),
 ]);
 
