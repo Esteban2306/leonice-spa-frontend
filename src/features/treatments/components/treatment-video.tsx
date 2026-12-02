@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
 
+import { allowedImageUrl } from "@/src/features/landing/lib/allowed-image";
+import { cloudinaryDelivery } from "@/src/lib/images/cloudinary-loader";
 import { useLazyVideo } from "@/src/lib/images/use-lazy-video";
 
 type VideoMode = "cover" | "card";
@@ -10,6 +12,8 @@ type VideoMode = "cover" | "card";
 interface TreatmentVideoProps {
   videoUrl: string | null;
   posterUrl: string | null;
+  /** Foto que se ve en reposo en las tarjetas; el video entra al pasar el mouse. */
+  coverUrl?: string | null;
   title: string;
   mode?: VideoMode;
   stepTitles?: string[];
@@ -18,6 +22,8 @@ interface TreatmentVideoProps {
   className?: string;
 }
 
+// Una tarjeta mide como mucho ~22rem de ancho: 800px cubre pantallas de doble densidad.
+const COVER_WIDTH = 800;
 const VISIBLE_RATIO = 0.55;
 const CARD_VISIBLE_RATIO = 0.6;
 
@@ -45,6 +51,7 @@ function stopAtCover(video: HTMLVideoElement) {
 export function TreatmentVideo({
   videoUrl,
   posterUrl,
+  coverUrl,
   title,
   mode = "cover",
   stepTitles = [],
@@ -52,6 +59,10 @@ export function TreatmentVideo({
   playing,
   className = "",
 }: TreatmentVideoProps) {
+  const cover = mode === "card" ? allowedImageUrl(coverUrl) : null;
+  if (!videoUrl && cover) {
+    return <CoverOnly src={cloudinaryDelivery(cover, COVER_WIDTH)} title={title} className={className} />;
+  }
   if (!videoUrl) {
     return (
       <VideoPending
@@ -67,6 +78,7 @@ export function TreatmentVideo({
     <VideoPlayer
       videoUrl={videoUrl}
       posterUrl={posterUrl}
+      coverSrc={cover ? cloudinaryDelivery(cover, COVER_WIDTH) : null}
       title={title}
       mode={mode}
       playing={playing}
@@ -78,6 +90,7 @@ export function TreatmentVideo({
 function VideoPlayer({
   videoUrl,
   posterUrl,
+  coverSrc,
   title,
   mode,
   playing,
@@ -85,6 +98,7 @@ function VideoPlayer({
 }: {
   videoUrl: string;
   posterUrl: string | null;
+  coverSrc: string | null;
   title: string;
   mode: VideoMode;
   playing?: boolean;
@@ -169,7 +183,7 @@ function VideoPlayer({
       <video
         ref={videoRef}
         src={delivery.src}
-        poster={delivery.poster}
+        poster={coverSrc ?? delivery.poster}
         muted
         loop
         playsInline
@@ -187,10 +201,10 @@ function VideoPlayer({
         }}
         className="absolute inset-0 size-full object-cover"
       />
-      {mode === "card" && delivery.poster && (
+      {mode === "card" && (coverSrc ?? delivery.poster) && (
         <div
           aria-hidden="true"
-          style={{ backgroundImage: `url("${delivery.poster}")` }}
+          style={{ backgroundImage: `url("${coverSrc ?? delivery.poster}")` }}
           className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-300 ${
             showsFrames ? "opacity-0" : "opacity-100"
           }`}
@@ -220,6 +234,17 @@ function VideoPlayer({
         </div>
       )}
     </div>
+  );
+}
+
+function CoverOnly({ src, title, className }: { src: string; title: string; className: string }) {
+  return (
+    <div
+      role="img"
+      aria-label={`Foto del procedimiento de ${title}`}
+      style={{ backgroundImage: `url("${src}")` }}
+      className={`overflow-hidden bg-[#0B2C1A] bg-cover bg-center ${positioned(className)}`}
+    />
   );
 }
 

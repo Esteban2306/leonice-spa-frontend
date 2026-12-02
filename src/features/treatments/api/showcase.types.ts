@@ -23,6 +23,8 @@ export interface ShowcaseTreatmentCard {
   durationMaxMinutes: number | null;
   videoUrl: string | null;
   posterUrl: string | null;
+  /** Foto de portada subida desde el panel; las respuestas anteriores no la traen. */
+  imageUrl?: string | null;
   benefits: string[];
   stepCount: number;
 }
