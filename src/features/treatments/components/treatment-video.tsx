@@ -81,6 +81,7 @@ export function TreatmentVideo({
       coverSrc={cover ? cloudinaryDelivery(cover, COVER_WIDTH) : null}
       title={title}
       mode={mode}
+      stepTitles={stepTitles}
       playing={playing}
       className={className}
     />
@@ -93,6 +94,7 @@ function VideoPlayer({
   coverSrc,
   title,
   mode,
+  stepTitles,
   playing,
   className,
 }: {
@@ -101,6 +103,7 @@ function VideoPlayer({
   coverSrc: string | null;
   title: string;
   mode: VideoMode;
+  stepTitles: string[];
   playing?: boolean;
   className: string;
 }) {
@@ -214,6 +217,18 @@ function VideoPlayer({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#062112]/70 to-transparent"
       />
+      {mode === "cover" && stepTitles.length > 0 && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#062112]/85 via-[#062112]/45 to-transparent"
+          />
+          <StepSequence
+            steps={stepTitles}
+            className="pointer-events-none absolute bottom-[4.5rem] left-4 right-4"
+          />
+        </>
+      )}
       {mode === "cover" && (
         <div className="absolute inset-x-4 bottom-4 flex items-center gap-2">
           <VideoControl label={isPlaying ? "Pausar video" : "Reproducir video"} onClick={toggle}>
@@ -282,7 +297,6 @@ function VideoPending({
   stepCount: number;
   className: string;
 }) {
-  const steps = stepTitles.slice(0, 6);
   return (
     <div
       role="img"
@@ -300,21 +314,33 @@ function VideoPending({
             {stepCount} {stepCount === 1 ? "paso" : "pasos"} de cuidado
           </span>
         )}
-        {mode === "cover" && steps.length > 0 && (
-          <ol className="flex flex-col gap-1.5">
-            {steps.map((step, index) => (
-              <li
-                key={step}
-                className="video-pending-step flex items-baseline gap-3 font-sans text-sm text-[#F2EBDB]/80"
-                style={{ animationDelay: `${index * 1.4}s`, animationDuration: `${steps.length * 1.4}s` }}
-              >
-                <span className="w-5 shrink-0 text-right font-bold tabular-nums text-[#E0BC87]">{index + 1}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-        )}
+        {mode === "cover" && stepTitles.length > 0 && <StepSequence steps={stepTitles} />}
       </div>
     </div>
+  );
+}
+
+const MAX_SEQUENCE_STEPS = 6;
+const STEP_SECONDS = 1.4;
+
+/** Los pasos del procedimiento se iluminan uno a uno, en bucle; se ven con o sin video. */
+function StepSequence({ steps, className = "" }: { steps: string[]; className?: string }) {
+  const visible = steps.slice(0, MAX_SEQUENCE_STEPS);
+  return (
+    <ol className={`flex flex-col gap-1.5 ${className}`}>
+      {visible.map((step, index) => (
+        <li
+          key={`${index}-${step}`}
+          className="video-pending-step flex items-baseline gap-3 font-sans text-sm text-[#F2EBDB]/90 [text-shadow:0_1px_6px_rgb(6_33_18/0.7)]"
+          style={{
+            animationDelay: `${index * STEP_SECONDS}s`,
+            animationDuration: `${visible.length * STEP_SECONDS}s`,
+          }}
+        >
+          <span className="w-5 shrink-0 text-right font-bold tabular-nums text-[#E0BC87]">{index + 1}</span>
+          {step}
+        </li>
+      ))}
+    </ol>
   );
 }
