@@ -21,7 +21,7 @@ export function AdminMobileDock() {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-[359px]:px-1.5 desk:hidden"
     >
       {/* Almost solid where the browser cannot blur what is behind. */}
-      <ul className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/70 bg-[#FDF8F1]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(6,33,18,0.45),0_0_0_1px_rgba(6,33,18,0.08)] supports-[backdrop-filter]:bg-[#FDF8F1]/70 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 max-[359px]:p-1">
+      <ul className="pointer-events-auto mx-auto grid max-w-lg grid-cols-6 rounded-full border border-white/70 bg-[#FDF8F1]/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(6,33,18,0.45),0_0_0_1px_rgba(6,33,18,0.08)] supports-[backdrop-filter]:bg-[#FDF8F1]/70 supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150 max-[359px]:p-1">
         {ADMIN_NAVIGATION.map((item) => {
           const Icon = item.icon;
           const active = isActiveAdminRoute(pathname, item.href);
@@ -34,7 +34,7 @@ export function AdminMobileDock() {
                 aria-current={
                   pathname === item.href ? "page" : active ? "true" : undefined
                 }
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-center font-sans text-xs leading-tight whitespace-nowrap transition-colors max-[359px]:text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary motion-reduce:transition-none ${
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-center font-sans text-xs leading-tight whitespace-nowrap transition-colors max-[399px]:text-[11px] max-[359px]:text-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary motion-reduce:transition-none ${
                   active
                     ? "bg-secondary font-bold text-primary"
                     : "text-secondary hover:bg-secondary/8"

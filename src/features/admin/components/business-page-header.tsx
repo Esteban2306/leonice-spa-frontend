@@ -23,19 +23,21 @@ export function BusinessPageHeader({
   title: string;
   description: string;
   topic: TutorialTopic;
-  back?: { href: string; label: string };
+  back?: { href: string; label: string } | null;
   children?: ReactNode;
 }) {
   return (
     <header className="flex flex-col gap-4 rounded-[2rem] bg-secondary p-5 text-primary sm:p-7">
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          href={back.href}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 font-sans text-sm text-primary/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {back.label}
-        </Link>
+      <div className={`flex items-center gap-3 ${back ? "justify-between" : "justify-end"}`}>
+        {back && (
+          <Link
+            href={back.href}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full pr-3 font-sans text-sm text-primary/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quaternary"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {back.label}
+          </Link>
+        )}
         <HelpButton topic={topic} />
       </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

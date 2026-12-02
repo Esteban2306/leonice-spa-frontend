@@ -346,6 +346,7 @@ export function OrdersView(props: OrdersViewProps) {
           title="Pedidos"
           description="Lo que las clientas piden por WhatsApp. Primero verificas el pago y luego marcas la entrega."
           topic="orders"
+          back={null}
         />
 
         <div
