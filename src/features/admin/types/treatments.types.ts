@@ -46,6 +46,7 @@ export interface Treatment {
   effectiveBasePriceMax?: number | null;
   videoUrl?: string | null;
   posterUrl?: string | null;
+  imageUrl?: string | null;
   tagline?: string | null;
   summary?: string | null;
   idealFor?: string[];

@@ -15,10 +15,12 @@ import {
 import { useSingleFlight } from "./use-single-flight";
 import {
   useCreateTreatment,
+  useRemoveTreatmentImage,
   useRemoveTreatmentVideo,
   useSetTreatmentHairColorSurcharges,
   useSetTreatmentHairLengthPricing,
   useUpdateTreatment,
+  useUploadTreatmentImage,
   useUploadTreatmentVideo,
 } from "./use-treatments";
 
@@ -62,6 +64,9 @@ export interface CatalogActions {
   uploadTreatmentVideo: (id: string, file: File) => Promise<boolean>;
   removeTreatmentVideo: (id: string) => Promise<boolean>;
   isVideoUploading: boolean;
+  uploadTreatmentImage: (id: string, file: File) => Promise<boolean>;
+  removeTreatmentImage: (id: string) => Promise<boolean>;
+  isImageUploading: boolean;
   createCapacityPool: (data: CreateCapacityPoolRequest) => Promise<boolean>;
   updateCapacityPool: (
     id: string,
@@ -89,6 +94,8 @@ export function useCatalogActions(): CatalogActions {
   const setColors = useSetTreatmentHairColorSurcharges();
   const uploadVideo = useUploadTreatmentVideo();
   const removeVideo = useRemoveTreatmentVideo();
+  const uploadImage = useUploadTreatmentImage();
+  const removeImage = useRemoveTreatmentImage();
   const createPool = useCreateCapacityPool();
   const updatePool = useUpdateCapacityPool();
   const createPromotion = useCreatePromotion();
@@ -104,6 +111,8 @@ export function useCatalogActions(): CatalogActions {
   const { mutateAsync: setColorsAsync } = setColors;
   const { mutateAsync: uploadVideoAsync } = uploadVideo;
   const { mutateAsync: removeVideoAsync } = removeVideo;
+  const { mutateAsync: uploadImageAsync } = uploadImage;
+  const { mutateAsync: removeImageAsync } = removeImage;
   const { mutateAsync: createPoolAsync } = createPool;
   const { mutateAsync: updatePoolAsync } = updatePool;
   const { mutateAsync: createPromotionAsync } = createPromotion;
@@ -191,6 +200,20 @@ export function useCatalogActions(): CatalogActions {
           );
           return outcome.ok;
         }),
+      uploadTreatmentImage: (id: string, file: File) =>
+        singleFlight(`treatment:image:${id}`, async () => {
+          const outcome = await runAdminAction("uploadTreatmentImage", () =>
+            uploadImageAsync({ treatmentId: id, file }),
+          );
+          return outcome.ok;
+        }),
+      removeTreatmentImage: (id: string) =>
+        singleFlight(`treatment:image:${id}`, async () => {
+          const outcome = await runAdminAction("removeTreatmentImage", () =>
+            removeImageAsync(id),
+          );
+          return outcome.ok;
+        }),
       createCapacityPool: (data: CreateCapacityPoolRequest) =>
         singleFlight(`pool:create:${data.categoryId}`, async () => {
           const outcome = await runAdminAction("createCapacityPool", () =>
@@ -252,6 +275,8 @@ export function useCatalogActions(): CatalogActions {
       setColorsAsync,
       uploadVideoAsync,
       removeVideoAsync,
+      uploadImageAsync,
+      removeImageAsync,
       createPoolAsync,
       updatePoolAsync,
       createPromotionAsync,
@@ -264,6 +289,7 @@ export function useCatalogActions(): CatalogActions {
   return {
     ...actions,
     isVideoUploading: uploadVideo.isPending || removeVideo.isPending,
+    isImageUploading: uploadImage.isPending || removeImage.isPending,
     isSaving:
       createCategory.isPending ||
       updateCategory.isPending ||

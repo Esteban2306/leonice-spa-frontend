@@ -148,3 +148,52 @@ describe("getLandingCatalog: el alisado va primero", () => {
     expect(category.fromThousands).toBe(150);
   });
 });
+
+describe("getLandingCatalog: foto del tratamiento", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test/api/v1");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  const imageFor = async (imageUrl?: string | null) => {
+    vi.stubGlobal(
+      "fetch",
+      respond([
+        {
+          id: "t1",
+          name: "Alisado",
+          isActive: true,
+          requiresPriorAssessment: false,
+          basePriceMin: "200",
+          basePriceMax: "200",
+          baseDurationMinMinutes: 120,
+          baseDurationMaxMinutes: 120,
+          category: { id: "c1", name: "Spa Capilar" },
+          activePromotion: null,
+          imageUrl,
+        },
+      ]),
+    );
+    const catalog = await getLandingCatalog();
+    expect(catalog.source).toBe("api");
+    return catalog.all[0].image;
+  };
+
+  it("usa la foto subida desde el panel", async () => {
+    const url = "https://res.cloudinary.com/exyhq5ry/image/upload/v1/leonice-spa/treatments/image-t1.jpg";
+
+    expect(await imageFor(url)).toBe(url);
+  });
+
+  it("descarta fotos de un origen no permitido", async () => {
+    expect(await imageFor("https://example.com/foto.jpg")).toBeNull();
+  });
+
+  it("queda sin foto si el backend no envía el campo", async () => {
+    expect(await imageFor()).toBeNull();
+  });
+});

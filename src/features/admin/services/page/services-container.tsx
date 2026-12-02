@@ -375,6 +375,7 @@ export function ServicesContainer() {
         isPromotionsLoading={drawerPromotionsQuery.isLoading}
         isSaving={actions.isSaving}
         isVideoUploading={actions.isVideoUploading}
+        isImageUploading={actions.isImageUploading}
         nowMs={nowMs}
         onClose={() => replaceParams({ servicio: null })}
         onSave={actions.updateTreatment}
@@ -382,6 +383,8 @@ export function ServicesContainer() {
         onSaveHairPricing={actions.saveHairPricing}
         onUploadVideo={actions.uploadTreatmentVideo}
         onRemoveVideo={actions.removeTreatmentVideo}
+        onUploadImage={actions.uploadTreatmentImage}
+        onRemoveImage={actions.removeTreatmentImage}
         onCreatePromotion={(treatment) =>
           openPromotion(promotionTargetFor(treatment), null)
         }

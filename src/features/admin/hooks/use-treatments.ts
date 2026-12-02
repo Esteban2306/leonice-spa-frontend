@@ -169,3 +169,24 @@ export function useRemoveTreatmentVideo() {
     onSuccess: () => invalidateCatalogDomain(queryClient),
   });
 }
+
+export function useUploadTreatmentImage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["admin", "treatments", "upload-image"],
+    mutationFn: ({ treatmentId, file }: { treatmentId: string; file: File }) =>
+      treatmentsApi.uploadImage(treatmentId, file),
+    onSuccess: () => invalidateCatalogDomain(queryClient),
+  });
+}
+
+export function useRemoveTreatmentImage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ["admin", "treatments", "remove-image"],
+    mutationFn: (treatmentId: string) => treatmentsApi.removeImage(treatmentId),
+    onSuccess: () => invalidateCatalogDomain(queryClient),
+  });
+}
