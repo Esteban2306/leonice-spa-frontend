@@ -1,0 +1,306 @@
+/* La visita: un tapiz de rosetones con la estrella de la marca, por el que la luz se propaga
+   en ondas. El texto descansa en una tarjeta de papel. Solo se animan opacity y transform. */
+.vs-section {
+  --ink: #062112;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(2.5rem, 6vh, 4.5rem);
+  overflow: hidden;
+  background: #e0bc87;
+  padding: 6rem 1.25rem;
+  color: var(--ink);
+}
+
+.vs-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  /* Arriba y abajo queda el color liso, para unirse sin cortes con las secciones vecinas. */
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.vs-pattern {
+  position: absolute;
+  inset: 0;
+  background: url("/patterns/roseton.svg") center / 168px 168px;
+}
+
+.vs-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(140vw, 90rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(255 240 208 / 0.75), rgb(255 240 208 / 0));
+}
+
+.vs-glint {
+  position: absolute;
+  width: 5.5rem;
+  height: 5.5rem;
+  translate: -50% -50%;
+  background:
+    url("/patterns/destello.svg") center / 1.75rem no-repeat,
+    radial-gradient(closest-side, rgb(255 244 214 / 0.95), rgb(255 226 160 / 0.4) 45%, rgb(255 226 160 / 0));
+  opacity: 0.12;
+}
+
+.vs-title {
+  display: flex;
+  width: 100%;
+  max-width: 72rem;
+  flex-direction: column;
+  margin-inline: auto;
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 6.2vw, 5.8rem);
+  font-weight: 400;
+  line-height: 1.08;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+
+/* El renglón del medio, más grande y corrido: es la idea de la frase. */
+.vs-plan {
+  position: relative;
+  align-self: center;
+  font-size: 1.75em;
+  line-height: 1.05;
+  -webkit-text-stroke: 0.018em currentColor;
+}
+
+.vs-plan svg {
+  position: absolute;
+  right: -4%;
+  bottom: -0.12em;
+  left: -2%;
+  width: 106%;
+  height: 0.3em;
+  overflow: visible;
+  fill: none;
+  stroke: #8a6428;
+  stroke-width: 1.6;
+}
+
+.vs-plan path {
+  vector-effect: non-scaling-stroke;
+}
+
+.vs-plan path + path {
+  stroke-width: 0.9;
+  opacity: 0.7;
+}
+
+.vs-title > span:last-child {
+  align-self: flex-end;
+}
+
+.vs-card {
+  display: grid;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  border-radius: 1.5rem;
+  background: rgb(253 248 241 / 0.93);
+  box-shadow:
+    inset 0 0 0 0.5rem rgb(253 248 241 / 0.93),
+    inset 0 0 0 calc(0.5rem + 1px) rgb(138 100 40 / 0.35),
+    0 34px 50px -30px rgb(60 40 12 / 0.55);
+  padding: 1rem;
+}
+
+.vs-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+}
+
+.vs-column + .vs-column {
+  border-top: 1px solid rgb(6 33 18 / 0.14);
+}
+
+.vs-column h3 {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: #5c4521;
+}
+
+.vs-column address {
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.vs-column address span {
+  display: block;
+  margin-bottom: 0.35rem;
+  /* Los números van en la letra del cuerpo, fina y grande: en la de títulos el 1 parece una I. */
+  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  font-weight: 300;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.vs-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+
+.vs-links :is(a, button) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #bf9250;
+  text-underline-offset: 5px;
+}
+
+.vs-column dl {
+  width: 100%;
+}
+
+/* El horario, como la carta de un spa: día, línea de puntos y hora. */
+.vs-hour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  padding-block: 0.55rem;
+}
+
+.vs-hour dt {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+
+.vs-hour > span {
+  min-width: 1.5rem;
+  flex: 1;
+  border-bottom: 2px dotted rgb(138 100 40 / 0.45);
+}
+
+.vs-hour dd {
+  font-size: 0.85rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-phone {
+  font-size: clamp(1.55rem, 2.1vw, 2rem);
+  font-weight: 300;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vs-map {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-column: 1 / -1;
+  height: 18rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #ede3d0;
+}
+
+/* Mientras carga o si el mapa está bloqueado, queda el enlace. */
+.vs-map a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #bf9250;
+  text-underline-offset: 5px;
+}
+
+.vs-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (min-width: 64rem) {
+  .vs-section {
+    padding-inline: 2rem;
+  }
+
+  .vs-card {
+    grid-template-columns: 1.05fr 1.15fr 1fr;
+  }
+
+  .vs-column + .vs-column {
+    border-top: 0;
+    border-left: 1px solid rgb(6 33 18 / 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vs-plan path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0.05, 0.2, 1);
+  }
+
+  .vs-plan path + path {
+    transition-delay: 0.25s;
+  }
+
+  .vs-section[data-shown] .vs-plan path {
+    stroke-dashoffset: 0;
+  }
+
+  .vs-section[data-live] .vs-glint {
+    animation: vs-wave 7s ease-in-out var(--wave) infinite backwards;
+  }
+
+  .vs-section[data-live] .vs-halo {
+    animation: vs-breathe 7s ease-in-out infinite;
+  }
+}
+
+/* En pantallas angostas los destellos de los lados no se ven: no se animan. */
+@media (max-width: 40rem) {
+  .vs-glint[data-side] {
+    display: none;
+  }
+}
+
+@keyframes vs-wave {
+  0%,
+  34%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.7);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes vs-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}

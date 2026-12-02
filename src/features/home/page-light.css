@@ -1,0 +1,41 @@
+/* La lámpara de toda la página: muy tenue, por encima del contenido y por debajo de la barra. */
+.pl-lamp {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 226 170 / 0.17), rgb(255 204 128 / 0.07) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.45s ease-out;
+}
+
+/* Reacción de lo cercano. --near va de 0 a 1. No se toca ningún color, sombra de caja ni posición. */
+[data-lit="text"] {
+  text-shadow:
+    0 0 calc(var(--near) * 6px) rgb(255 214 140 / calc(var(--near) * 0.6)),
+    0 0 calc(var(--near) * 20px) rgb(255 198 108 / calc(var(--near) * 0.75));
+}
+
+/* El titular del hero conserva sus sombras y suma el halo. */
+.hp-title[data-lit="text"] {
+  text-shadow:
+    0 2px 3px rgb(58 36 8 / 0.22),
+    0 14px 34px rgb(58 36 8 / 0.2),
+    0 0 calc(var(--near) * 22px) rgb(255 206 120 / calc(var(--near) * 0.8));
+}
+
+/* El filo respeta el foco del teclado, que tiene el suyo. */
+[data-lit="surface"]:not(:focus-visible, :has(.tf-range:focus-visible)) {
+  outline: 1px solid rgb(226 180 104 / var(--near));
+  outline-offset: 2px;
+}
+
+[data-lit="surface"] img {
+  text-shadow: none;
+}

@@ -1,0 +1,66 @@
+/* Rendimiento de la portada de prueba. Se carga después de las demás hojas. */
+
+/* Fuera de pantalla: nada se anima y las luces y fondos no ocupan memoria gráfica. */
+main section[data-off] *,
+main section[data-off] *::before,
+main section[data-off] *::after {
+  animation-play-state: paused !important;
+}
+
+main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, .vs-scene) {
+  visibility: hidden;
+}
+
+/* El desenfoque de la barra se recalcula en cada cuadro de scroll: con la mitad de radio basta. */
+.landing:has(.hp-room) header .sun-glass {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Móvil y pantallas táctiles: mismo aspecto con menos trabajo para el equipo. */
+@media (max-width: 64rem), (hover: none) {
+  /* Sin desenfoque: fondos casi opacos en la barra y en la barra de acciones de abajo. */
+  .landing:has(.hp-room) header .sun-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(253 248 241 / 0.94);
+  }
+
+  .landing:has(.hp-room) [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* La lámpara que baja con el scroll y el grano casi no se ven en una pantalla pequeña. */
+  .landing .hp-lamp,
+  .th-grain {
+    display: none;
+  }
+
+  .th-spot {
+    will-change: auto;
+  }
+
+  /* Segunda sección: el cambio de imagen es un fundido (lo compone la tarjeta gráfica) en vez
+     de una máscara que repinta fotos y video en cada cuadro. La luz diagonal sigue cruzando. */
+  .rt-layer {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: calc(var(--in) - var(--out));
+  }
+
+  /* Las llamas quedan encendidas sin titilar, y el tapiz lleva menos destellos a la vez. */
+  .landing .hp-room .hp-light {
+    animation: none;
+  }
+
+  .vs-glint:nth-of-type(odd) {
+    display: none;
+  }
+
+  /* Las tarjetas de producto que aún no han entrado de lado no se pintan. */
+  [data-flight-stage] li:nth-child(n + 3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 20rem auto 34rem;
+  }
+}

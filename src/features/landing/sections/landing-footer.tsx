@@ -17,11 +17,10 @@ import { SectionAtmosphere } from "@/src/features/landing/components/section-atm
 import { DATA_POLICY_PATH } from "@/src/features/legal/data-policy";
 import type { OpeningHoursRow } from "@/src/features/landing/lib/opening-hours";
 
+// Los mismos enlaces y el mismo orden que la barra de navegación.
 const LINKS: { label: string; target: string; page?: string }[] = [
   { label: "Inicio", target: SECTION_IDS.home },
-  { label: "Por qué Leonice", target: SECTION_IDS.why },
   { label: "Tratamientos", target: SECTION_IDS.treatments, page: TREATMENTS_PAGE },
-  { label: "Historias", target: SECTION_IDS.stories },
   { label: "Productos", target: SECTION_IDS.products, page: PRODUCTS_PAGE },
   { label: "Contacto", target: SECTION_IDS.contact },
 ];
