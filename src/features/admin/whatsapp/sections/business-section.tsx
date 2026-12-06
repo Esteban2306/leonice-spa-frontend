@@ -97,6 +97,45 @@ const FIELDS: ReadonlyArray<{
 
 const OWNER_PHONE_PATTERN = /^\+?[0-9][0-9 ]{6,28}$/;
 
+function AgendaPhoneField({
+  id,
+  label,
+  hint,
+  value,
+  invalid,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: string;
+  invalid: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field
+      label={label}
+      htmlFor={id}
+      hint={
+        invalid
+          ? "Solo dígitos, espacios y un + inicial (entre 7 y 30 caracteres)."
+          : hint
+      }
+    >
+      <input
+        id={id}
+        inputMode="tel"
+        value={value}
+        maxLength={30}
+        aria-invalid={invalid}
+        placeholder="+57 300 123 4567"
+        onChange={(e) => onChange(e.target.value)}
+        className={`${INPUT_CLASS} max-w-xs tabular-nums`}
+      />
+    </Field>
+  );
+}
+
 function toPesosInput(thousands: number | null): string {
   return thousands === null ? "" : formatPesosInput(String(thousands * 1000));
 }
@@ -132,6 +171,12 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const [ownerPhone, setOwnerPhone] = useState(
     settings.ownerContactPhone ?? "",
   );
+  const [nailsPhone, setNailsPhone] = useState(
+    settings.nailsContactPhone ?? "",
+  );
+  const [lashBrowPhone, setLashBrowPhone] = useState(
+    settings.lashBrowContactPhone ?? "",
+  );
   const [depositReminder, setDepositReminder] = useState(
     settings.depositReminderEnabled ?? true,
   );
@@ -141,6 +186,13 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const ownerPhoneValue = ownerPhone.trim() || null;
   const ownerPhoneInvalid =
     ownerPhoneValue !== null && !OWNER_PHONE_PATTERN.test(ownerPhoneValue);
+  const nailsPhoneValue = nailsPhone.trim() || null;
+  const nailsPhoneInvalid =
+    nailsPhoneValue !== null && !OWNER_PHONE_PATTERN.test(nailsPhoneValue);
+  const lashBrowPhoneValue = lashBrowPhone.trim() || null;
+  const lashBrowPhoneInvalid =
+    lashBrowPhoneValue !== null &&
+    !OWNER_PHONE_PATTERN.test(lashBrowPhoneValue);
   const [texts, setTexts] = useState<Record<TextKey, string>>({
     depositInstructions: settings.depositInstructions ?? "",
     productDeliveryInfo: settings.productDeliveryInfo ?? "",
@@ -162,6 +214,8 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const payload: UpdateBusinessSettingsRequest = {
     depositAmount: depositThousands,
     ownerContactPhone: ownerPhoneValue,
+    nailsContactPhone: nailsPhoneValue,
+    lashBrowContactPhone: lashBrowPhoneValue,
     depositReminderEnabled: depositReminder,
     leadFollowUpEnabled: leadFollowUp,
     ...Object.fromEntries(
@@ -171,6 +225,8 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const dirty =
     payload.depositAmount !== settings.depositAmount ||
     ownerPhoneValue !== (settings.ownerContactPhone ?? null) ||
+    nailsPhoneValue !== (settings.nailsContactPhone ?? null) ||
+    lashBrowPhoneValue !== (settings.lashBrowContactPhone ?? null) ||
     depositReminder !== (settings.depositReminderEnabled ?? true) ||
     leadFollowUp !== (settings.leadFollowUpEnabled ?? false) ||
     FIELDS.some(
@@ -258,6 +314,27 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
         </Field>
         <fieldset className="flex flex-col gap-3 rounded-2xl border border-secondary/10 bg-white/50 p-4">
           <legend className="px-1 font-sans text-sm font-medium text-secondary">
+            Agendas en otro número
+          </legend>
+          <AgendaPhoneField
+            id="b-nails-phone"
+            label="WhatsApp de uñas"
+            hint="Quien pregunte por uñas recibe un enlace que abre ese chat con el mensaje ya escrito. Vacío: el asistente las atiende aquí."
+            value={nailsPhone}
+            invalid={nailsPhoneInvalid}
+            onChange={setNailsPhone}
+          />
+          <AgendaPhoneField
+            id="b-lash-brow-phone"
+            label="WhatsApp de cejas y pestañas"
+            hint="Igual para cejas y pestañas. Vacío: el asistente las atiende aquí."
+            value={lashBrowPhone}
+            invalid={lashBrowPhoneInvalid}
+            onChange={setLashBrowPhone}
+          />
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-2xl border border-secondary/10 bg-white/50 p-4">
+          <legend className="px-1 font-sans text-sm font-medium text-secondary">
             Mensajes automáticos a clientas
           </legend>
           <AutoMessageSwitch
@@ -280,6 +357,8 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
             !dirty ||
             depositInvalid ||
             ownerPhoneInvalid ||
+            nailsPhoneInvalid ||
+            lashBrowPhoneInvalid ||
             actions.busy.has("business")
           }
           onClick={() => void actions.saveBusinessSettings(payload)}
@@ -323,6 +402,16 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
           {ownerPhoneValue && !ownerPhoneInvalid && (
             <PreviewBlock title="Si preguntan por Leo">
               {`Ahora las citas se atienden por aquí. Para otro tema puedes escribirle a Leo al ${ownerPhoneValue}.`}
+            </PreviewBlock>
+          )}
+          {nailsPhoneValue && !nailsPhoneInvalid && (
+            <PreviewBlock title="Si preguntan por uñas">
+              {`Las uñas se agendan en otro número: un enlace abre el chat con ${nailsPhoneValue} y el mensaje ya escrito.`}
+            </PreviewBlock>
+          )}
+          {lashBrowPhoneValue && !lashBrowPhoneInvalid && (
+            <PreviewBlock title="Si preguntan por cejas o pestañas">
+              {`Cejas y pestañas se agendan en otro número: un enlace abre el chat con ${lashBrowPhoneValue} y el mensaje ya escrito.`}
             </PreviewBlock>
           )}
           {texts.address.trim() && (
