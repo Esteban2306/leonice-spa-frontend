@@ -90,6 +90,7 @@ export interface UpdateBotRequest {
   humanTakeoverMinutes?: number;
   maxHistoryMessages?: number;
   maxMessageAgeMinutes?: number;
+  conversationTimeoutMinutes?: number;
   imageAnalysisEnabled?: boolean;
 }
 
