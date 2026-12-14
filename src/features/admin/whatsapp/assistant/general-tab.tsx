@@ -61,6 +61,9 @@ export function GeneralTab({
   const [takeover, setTakeover] = useState(String(bot.humanTakeoverMinutes));
   const [history, setHistory] = useState(String(bot.maxHistoryMessages));
   const [maxAge, setMaxAge] = useState(String(bot.maxMessageAgeMinutes));
+  const [timeout, setTimeoutMin] = useState(
+    String(bot.conversationTimeoutMinutes ?? 60),
+  );
   const [images, setImages] = useState(bot.imageAnalysisEnabled);
   const on = bot.status === "ACTIVE";
 
@@ -69,6 +72,7 @@ export function GeneralTab({
     [takeover, 1, 1440],
     [history, 1, 50],
     [maxAge, 1, 10080],
+    [timeout, 5, 10080],
   ] as const;
   const valid = ranges.every(
     ([v, min, max]) => v !== "" && Number(v) >= min && Number(v) <= max,
@@ -78,6 +82,7 @@ export function GeneralTab({
     Number(takeover) !== bot.humanTakeoverMinutes ||
     Number(history) !== bot.maxHistoryMessages ||
     Number(maxAge) !== bot.maxMessageAgeMinutes ||
+    Number(timeout) !== (bot.conversationTimeoutMinutes ?? 60) ||
     images !== bot.imageAnalysisEnabled;
 
   return (
@@ -142,6 +147,15 @@ export function GeneralTab({
             max={10080}
             onChange={setMaxAge}
           />
+          <NumberField
+            id="bot-conversation-timeout"
+            label="Reiniciar conversación tras silencio de la clienta (min)"
+            hint="Si la clienta vuelve a escribir después de este tiempo, el asistente saluda y empieza de cero. 480 = 8 horas."
+            value={timeout}
+            min={5}
+            max={10080}
+            onChange={setTimeoutMin}
+          />
         </div>
         {Number(history) < 12 && history !== "" && (
           <p className="font-sans text-xs text-amber-900">
@@ -166,6 +180,7 @@ export function GeneralTab({
               humanTakeoverMinutes: Number(takeover),
               maxHistoryMessages: Number(history),
               maxMessageAgeMinutes: Number(maxAge),
+              conversationTimeoutMinutes: Number(timeout),
               imageAnalysisEnabled: images,
             })
           }
