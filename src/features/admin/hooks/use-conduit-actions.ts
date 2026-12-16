@@ -306,6 +306,13 @@ export function useConduitActions() {
           () => conduitApi.requeue(messageId),
           refresh([...K.all(), "dead-letters"], [...K.all(), "messages"]),
         ),
+      discardDeadLetter: (messageId: string) =>
+        run(
+          `discard:${messageId}`,
+          "conduitDiscardDeadLetter",
+          () => conduitApi.discardDeadLetter(messageId),
+          refresh([...K.all(), "dead-letters"], [...K.all(), "messages"]),
+        ),
       retryOutbox: (id: string) =>
         run(
           `outbox:${id}`,

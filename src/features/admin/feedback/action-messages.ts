@@ -231,6 +231,10 @@ export const ADMIN_ACTION_MESSAGES = {
     success: "Mensaje enviado de nuevo a la cola.",
     error: "No se pudo reintentar el mensaje",
   },
+  conduitDiscardDeadLetter: {
+    success: "Mensaje descartado: no se enviará.",
+    error: "No se pudo descartar el mensaje",
+  },
   conduitRetryOutbox: {
     success: "Evento reenviado a la cola.",
     error: "No se pudo reintentar el evento",
