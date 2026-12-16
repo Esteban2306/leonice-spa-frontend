@@ -191,6 +191,11 @@ export const conduitApi = {
       `${BASE}/dead-letters/${messageId}/requeue`,
       "POST",
     ),
+  discardDeadLetter: (messageId: string) =>
+    httpClient.request<unknown>(
+      `${BASE}/dead-letters/${messageId}/discard`,
+      "POST",
+    ),
   outbox: (params: {
     status?: OutboxEvent["status"];
     page?: number;

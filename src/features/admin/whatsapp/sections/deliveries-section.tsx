@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, RotateCcw, XCircle } from "lucide-react";
+import { Ban, ChevronDown, RotateCcw, XCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { cn } from "@/lib/utils";
@@ -341,13 +341,14 @@ function MessagesView({ actions }: { actions: ConduitActions }) {
 function DeadLettersView({ actions }: { actions: ConduitActions }) {
   const [page, setPage] = useState(1);
   const [confirming, setConfirming] = useState<DeadLetter | null>(null);
+  const [discarding, setDiscarding] = useState<DeadLetter | null>(null);
   const deadLetters = useDeadLetters({ requeued: false, page, limit: 20 });
   const data = deadLetters.data?.data ?? [];
 
   return (
     <SectionCard
       title="Mensajes fallidos"
-      description="Mensajes que no se pudieron entregar tras todos los reintentos. Reintentar los vuelve a pasar por la política anti-bloqueo."
+      description="Mensajes que no se pudieron entregar tras todos los reintentos. Reintentar los vuelve a pasar por la política anti-bloqueo; Descartar los saca de la lista y nunca se envían."
     >
       {deadLetters.isError ? (
         <ErrorPanel
@@ -399,19 +400,36 @@ function DeadLettersView({ actions }: { actions: ConduitActions }) {
                     {formatDateTime(item.createdAt)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className={`${SECONDARY_BUTTON} h-10`}
-                  disabled={actions.busy.has(`requeue:${item.messageId}`)}
-                  onClick={() =>
-                    item.lastErrorCode === "UNKNOWN_OUTCOME"
-                      ? setConfirming(item)
-                      : void actions.requeue(item.messageId)
-                  }
-                >
-                  <RotateCcw className="size-4" />
-                  Reintentar
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={`${SECONDARY_BUTTON} h-10`}
+                    disabled={
+                      actions.busy.has(`requeue:${item.messageId}`) ||
+                      actions.busy.has(`discard:${item.messageId}`)
+                    }
+                    onClick={() =>
+                      item.lastErrorCode === "UNKNOWN_OUTCOME"
+                        ? setConfirming(item)
+                        : void actions.requeue(item.messageId)
+                    }
+                  >
+                    <RotateCcw className="size-4" />
+                    Reintentar
+                  </button>
+                  <button
+                    type="button"
+                    className={`${SECONDARY_BUTTON} h-10`}
+                    disabled={
+                      actions.busy.has(`requeue:${item.messageId}`) ||
+                      actions.busy.has(`discard:${item.messageId}`)
+                    }
+                    onClick={() => setDiscarding(item)}
+                  >
+                    <Ban className="size-4" />
+                    Descartar
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -434,6 +452,20 @@ function DeadLettersView({ actions }: { actions: ConduitActions }) {
         onSubmit={() =>
           confirming
             ? actions.requeue(confirming.messageId)
+            : Promise.resolve(false)
+        }
+      />
+      <ActionDialog
+        open={discarding !== null}
+        onOpenChange={(open) => !open && setDiscarding(null)}
+        tone="danger"
+        title="¿Descartar este mensaje?"
+        description="Sale de la lista de fallidos y no se enviará nunca, ni siquiera cuando la línea de WhatsApp vuelva a conectarse. No se puede deshacer."
+        submitLabel="Descartar"
+        submittingLabel="Descartando…"
+        onSubmit={() =>
+          discarding
+            ? actions.discardDeadLetter(discarding.messageId)
             : Promise.resolve(false)
         }
       />
