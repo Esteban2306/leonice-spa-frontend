@@ -48,6 +48,8 @@ export interface CalendarApiReservation {
   scheduledEnd: string;
   finalPrice: string;
   finalDurationMinutes: number;
+  /** Cita pendiente de abono cuyo cupo ya se liberó: se ve pero no ocupa lugar. */
+  isGhost?: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
   cancellationSource: CancellationSource | null;

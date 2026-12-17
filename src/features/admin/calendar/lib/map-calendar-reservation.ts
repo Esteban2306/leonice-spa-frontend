@@ -41,6 +41,7 @@ export function mapCalendarReservation(
     verification: reservation.deposit?.verification ?? null,
     isProofUnderReview: reservation.isProofUnderReview,
     paymentRecorded: reservation.paymentRecorded,
+    isGhost: reservation.isGhost ?? false,
     depositExpiresAt: reservation.depositExpiresAt,
     checkedInAt: reservation.checkedInAt,
     cancellationSource: reservation.cancellationSource,

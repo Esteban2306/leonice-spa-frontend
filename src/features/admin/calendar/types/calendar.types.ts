@@ -37,6 +37,8 @@ export interface CalendarReservation {
   isProofUnderReview: boolean;
   /** La cita ya tiene su cobro registrado (efectivo/transferencia). */
   paymentRecorded?: boolean;
+  /** Cupo liberado: espera comprobante pero otra persona puede tomar ese horario. */
+  isGhost?: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
   cancellationSource: CancellationSource | null;

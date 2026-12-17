@@ -197,3 +197,27 @@ describe("citas agendadas sin aprobación de abono", () => {
     expect(stage({ status: "COMPLETADA" }).primary).toBeNull();
   });
 });
+
+describe("cita fantasma (cupo liberado por falta de comprobante)", () => {
+  it("avisa que falta el comprobante y ofrece guardar la cita", () => {
+    const result = stage({ status: "PENDIENTE_DEPOSITO", isGhost: true });
+    expect(result.label).toBe("Falta comprobante");
+    expect(result.primary).toBe("save-ghost");
+    expect(result.next).toMatch(/cupo se liberó/);
+  });
+
+  it("si ya mandó el comprobante, se revisa como siempre (no es solo fantasma)", () => {
+    const result = stage({
+      status: "PENDIENTE_DEPOSITO",
+      isGhost: true,
+      proofUrl: "https://x/y.png",
+      isProofUnderReview: true,
+    });
+    expect(result.primary).toBe("approve-proof");
+  });
+
+  it("una cita pendiente que no es fantasma sigue pidiendo el pago", () => {
+    const result = stage({ status: "PENDIENTE_DEPOSITO", isGhost: false });
+    expect(result.primary).toBe("register-payment");
+  });
+});

@@ -15,7 +15,8 @@ export type StageAction =
   | "check-in-late"
   | "complete"
   | "register-charge"
-  | "revive";
+  | "revive"
+  | "save-ghost";
 
 export type StageTone = "attention" | "ready" | "active" | "done" | "lost";
 
@@ -37,6 +38,7 @@ export const STAGE_ACTION_LABELS: Readonly<Record<StageAction, string>> = {
   complete: "Terminar cita",
   "register-charge": "Registrar cobro",
   revive: "Reactivar cita",
+  "save-ghost": "Guardar cita",
 };
 
 interface StageContext {
@@ -120,6 +122,14 @@ export function describeStage(
           tone: "attention",
           next: "Mira la imagen y, si el dinero llegó, aprueba el pago.",
           primary: "approve-proof",
+        };
+      }
+      if (reservation.isGhost) {
+        return {
+          label: "Falta comprobante",
+          tone: "attention",
+          next: "El cupo se liberó porque no llegó el comprobante. Si lo envía y el horario sigue libre, se confirma sola. También puedes guardarle la cita tú.",
+          primary: "save-ghost",
         };
       }
       const due = reservation.depositExpiresAt

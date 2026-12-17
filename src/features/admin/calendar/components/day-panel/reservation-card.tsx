@@ -5,6 +5,7 @@ import { CalendarClock, Ellipsis, MessageCircle } from "lucide-react";
 
 import { AssessmentCallout } from "@/src/features/admin/components/hair-assessment/assessment-callout";
 import { HairAssessmentDialog } from "@/src/features/admin/components/hair-assessment/hair-assessment-dialog";
+import { SaveGhostDialog } from "@/src/features/admin/components/reservation-actions/save-ghost-dialog";
 import { ApproveDepositDialog } from "@/src/features/admin/components/reservation-actions/approve-deposit-dialog";
 import { CancelReservationDialog } from "@/src/features/admin/components/reservation-actions/cancel-reservation-dialog";
 import { CompleteReservationDialog } from "@/src/features/admin/components/reservation-actions/complete-reservation-dialog";
@@ -21,6 +22,7 @@ import {
   type StageAction,
 } from "../../lib/reservation-stage";
 import type { CalendarReservation } from "../../types/calendar.types";
+import { GhostBadge } from "../ghost-badge";
 import { PRIMARY_ACTION, SECONDARY_ACTION } from "./panel-buttons";
 import type { DayPanelHandlers } from "./panel-handlers";
 import {
@@ -102,6 +104,7 @@ export function ReservationCard({
     complete: () => setDialog("complete"),
     "register-charge": () => setDialog("complete"),
     revive: () => void actions.revive(reservation.id),
+    "save-ghost": () => setDialog("save"),
   };
 
   return (
@@ -110,10 +113,11 @@ export function ReservationCard({
       aria-label={`Cita de las ${reservation.start}`}
       className={`flex flex-col gap-3 rounded-2xl border bg-[#FBF8F0] p-4 ${
         isSelected ? "border-2 border-secondary" : "border-secondary/20"
-      }`}
+      } ${reservation.isGhost ? "opacity-70" : ""}`}
     >
       <div className="flex flex-col gap-1">
         <StatusBadge stage={stage} />
+        {reservation.isGhost && <GhostBadge />}
         <p className="whitespace-nowrap font-sans text-lg font-bold text-secondary">
           {reservation.start} – {reservation.end}
         </p>
@@ -267,6 +271,22 @@ export function ReservationCard({
           hasProof={reservation.proofUrl !== null}
           belongsToGroup={belongsToCombo}
           onApprove={actions.approveDeposit}
+        />
+      )}
+      {dialog === "save" && (
+        <SaveGhostDialog
+          open
+          onOpenChange={closeDialog}
+          reservationId={reservation.id}
+          clientName={reservation.clientName}
+          onSave={(reservationId) =>
+            actions.approveDeposit({
+              reservationId,
+              coverage: "ANTICIPO",
+              scope: "SINGLE",
+              force: true,
+            })
+          }
         />
       )}
       {dialog === "reject" && (
