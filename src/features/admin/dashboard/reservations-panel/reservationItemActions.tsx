@@ -45,8 +45,8 @@ export function ReservationItemActions({
     <div className="flex flex-col gap-2.5">
       {item.status === "PENDIENTE_DEPOSITO" && (
         <p className={NOTE}>
-          Esta cita viene del flujo anterior y espera el abono. Ábrela en el
-          calendario para ver el comprobante.
+          Esta cita aún no está confirmada: espera un comprobante válido. Ábrela
+          en el calendario para ver el comprobante y revisarlo.
         </p>
       )}
 

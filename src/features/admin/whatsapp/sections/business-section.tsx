@@ -289,7 +289,7 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
           </legend>
           <AutoMessageSwitch
             label="Pedir aprobación del comprobante"
-            description="Apagado: la cita queda agendada al reservar y el comprobante solo se consulta dentro de la cita. Encendido: la cita espera que apruebes el abono."
+            description="Apagado: la cita se confirma sola cuando el comprobante es válido (monto igual o mayor al anticipo, de máximo 3 días y a la cuenta correcta); si no lo es, queda para tu revisión. Las citas que creas desde el panel quedan confirmadas sin abono. Encendido: tú apruebas cada abono."
             checked={approvalRequired}
             onChange={setApprovalRequired}
           />
