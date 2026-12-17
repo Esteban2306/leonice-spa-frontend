@@ -28,6 +28,13 @@ import {
   type ReservationDialog,
 } from "./reservation-actions-sheet";
 import { MoneySummary, StatusBadge } from "./stage-summary";
+import { summarizeVerification } from "../../lib/deposit-verification";
+
+const VERIFICATION_TONE = {
+  ok: "border-emerald-300 bg-emerald-50 text-emerald-900",
+  warn: "border-amber-300 bg-amber-50 text-amber-900",
+  neutral: "border-secondary/20 bg-secondary/5 text-secondary/80",
+} as const;
 
 interface ReservationCardProps extends DayPanelHandlers {
   reservation: CalendarReservation;
@@ -55,6 +62,7 @@ export function ReservationCard({
   const cardRef = useRef<HTMLElement>(null);
 
   const stage = describeStage(reservation, { todayKey, nowMs });
+  const verification = summarizeVerification(reservation.verification);
   const isUpcoming = new Date(reservation.startsAt).getTime() > nowMs;
   const isBusy = actions.busyReservationId === reservation.id;
   // Si ya no es el siguiente paso, la valoración pendiente se avisa aparte.
@@ -137,6 +145,19 @@ export function ReservationCard({
           <span className="font-sans text-sm text-secondary/80">
             Toca la imagen para ver el comprobante.
           </span>
+        </div>
+      )}
+
+      {reservation.status === "PENDIENTE_DEPOSITO" && verification && (
+        <div
+          className={`rounded-lg border px-3 py-2 font-sans text-sm ${VERIFICATION_TONE[verification.tone]}`}
+        >
+          <p className="font-medium">{verification.title}</p>
+          {verification.details.map((line) => (
+            <p key={line} className="opacity-90">
+              {line}
+            </p>
+          ))}
         </div>
       )}
 

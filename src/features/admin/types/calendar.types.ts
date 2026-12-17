@@ -13,12 +13,29 @@ export interface FindCalendarParams {
   to?: string;
 }
 
+export type DepositVerificationStatus =
+  | "VERIFIED"
+  | "NEEDS_REVIEW"
+  | "UNVERIFIED"
+  | "ABSENT"
+  | "INVALID_PASSPORT";
+
+export interface DepositVerification {
+  status: DepositVerificationStatus;
+  reasonCodes: string[];
+  readAmount: number | null;
+  readDestination: string | null;
+  readReference: string | null;
+  readDate: string | null;
+}
+
 export interface CalendarApiDeposit {
   id: string;
   status: DepositStatus;
   coverage: DepositCoverage | null;
   imageUrl: string | null;
   amount: string | null;
+  verification?: DepositVerification | null;
 }
 
 export interface CalendarApiReservation {

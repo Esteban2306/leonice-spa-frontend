@@ -1,3 +1,4 @@
+import type { DepositVerification } from "@/src/features/admin/types/calendar.types";
 import type { ReservationAssessment } from "@/src/features/admin/types/reservations.types";
 import type {
   CancellationSource,
@@ -32,6 +33,7 @@ export interface CalendarReservation {
   depositStatus: DepositStatus | null;
   depositAmount: number | null;
   proofUrl: string | null;
+  verification?: DepositVerification | null;
   isProofUnderReview: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
