@@ -166,14 +166,14 @@ describe("citas agendadas sin aprobación de abono", () => {
       proofUrl: "x",
       depositStatus: "PENDIENTE",
     });
-    expect(result.label).toBe("Agendada");
+    expect(result.label).toBe("Confirmada");
     expect(result.primary).toBe("check-in");
     expect(result.next).toMatch(/comprobante está en la cita/);
   });
 
-  it("sin comprobante lo dice sin pedir aprobar nada", () => {
+  it("una cita confirmada sin comprobante (creada desde el panel) no lo reclama", () => {
     const result = stage({ ...today, status: "CONFIRMADA" });
-    expect(result.next).toMatch(/Aún no hay comprobante/);
+    expect(result.next).not.toMatch(/comprobante/);
     expect(result.primary).toBe("check-in");
   });
 

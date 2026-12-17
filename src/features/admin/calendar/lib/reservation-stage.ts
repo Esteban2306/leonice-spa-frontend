@@ -71,8 +71,7 @@ function receiptHint(reservation: CalendarReservation): string {
   if (reservation.proofUrl) {
     return " El comprobante está en la cita: míralo al cobrar.";
   }
-  if (reservation.depositStatus === "CONFIRMADO") return "";
-  return " Aún no hay comprobante del abono.";
+  return "";
 }
 
 export function needsAssessment(reservation: CalendarReservation): boolean {
@@ -145,7 +144,7 @@ export function describeStage(
       const hint = receiptHint(reservation);
       if (isToday) {
         return {
-          label: "Agendada",
+          label: "Confirmada",
           tone: "ready",
           next: `Cuando llegue, toca «Ya llegó».${hint}`,
           primary: "check-in",
@@ -160,7 +159,7 @@ export function describeStage(
         };
       }
       return {
-        label: "Agendada",
+        label: "Confirmada",
         tone: "ready",
         next: `Nada por ahora. El ${shortDay.format(new Date(reservation.startsAt))}, cuando llegue, aquí aparece «Ya llegó».${hint}`,
         primary: null,
