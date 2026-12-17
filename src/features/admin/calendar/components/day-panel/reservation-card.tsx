@@ -30,6 +30,13 @@ import {
 import { MoneySummary, StatusBadge } from "./stage-summary";
 import { summarizeVerification } from "../../lib/deposit-verification";
 
+const PROOF_VISIBLE_STATUSES: ReadonlySet<string> = new Set([
+  "PENDIENTE_DEPOSITO",
+  "CONFIRMADA",
+  "CITA_EN_CURSO",
+  "COMPLETADA",
+]);
+
 const VERIFICATION_TONE = {
   ok: "border-emerald-300 bg-emerald-50 text-emerald-900",
   warn: "border-amber-300 bg-amber-50 text-amber-900",
@@ -79,6 +86,13 @@ export function ReservationCard({
     if (isSelected) cardRef.current?.scrollIntoView({ block: "nearest" });
   }, [isSelected]);
 
+  const showsProof = PROOF_VISIBLE_STATUSES.has(reservation.status);
+  const canConfirmReceipt =
+    showsProof &&
+    reservation.status !== "PENDIENTE_DEPOSITO" &&
+    reservation.proofUrl !== null &&
+    reservation.depositStatus === "PENDIENTE";
+
   const run: Record<StageAction, () => void> = {
     assess: () => setDialog("assess"),
     "register-payment": () => setDialog("approve"),
@@ -86,6 +100,7 @@ export function ReservationCard({
     "check-in": () => void actions.checkIn(reservation.id),
     "check-in-late": () => void actions.checkIn(reservation.id),
     complete: () => setDialog("complete"),
+    "register-charge": () => setDialog("complete"),
     revive: () => void actions.revive(reservation.id),
   };
 
@@ -136,7 +151,7 @@ export function ReservationCard({
         />
       )}
 
-      {reservation.status === "PENDIENTE_DEPOSITO" && reservation.proofUrl && (
+      {showsProof && reservation.proofUrl && (
         <div className="flex items-center gap-3">
           <DepositProofViewer
             proofUrl={reservation.proofUrl}
@@ -148,7 +163,7 @@ export function ReservationCard({
         </div>
       )}
 
-      {reservation.status === "PENDIENTE_DEPOSITO" && verification && (
+      {showsProof && verification && (
         <div
           className={`rounded-lg border px-3 py-2 font-sans text-sm ${VERIFICATION_TONE[verification.tone]}`}
         >
@@ -159,6 +174,17 @@ export function ReservationCard({
             </p>
           ))}
         </div>
+      )}
+
+      {canConfirmReceipt && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => setDialog("approve")}
+          className={SECONDARY_ACTION}
+        >
+          Confirmar abono recibido
+        </button>
       )}
 
       {stage.primary && (

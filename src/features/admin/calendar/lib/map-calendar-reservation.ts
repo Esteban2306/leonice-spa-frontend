@@ -40,6 +40,7 @@ export function mapCalendarReservation(
     proofUrl: reservation.deposit?.imageUrl ?? null,
     verification: reservation.deposit?.verification ?? null,
     isProofUnderReview: reservation.isProofUnderReview,
+    paymentRecorded: reservation.paymentRecorded,
     depositExpiresAt: reservation.depositExpiresAt,
     checkedInAt: reservation.checkedInAt,
     cancellationSource: reservation.cancellationSource,

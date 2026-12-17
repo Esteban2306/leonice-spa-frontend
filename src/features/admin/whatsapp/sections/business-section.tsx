@@ -138,6 +138,12 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const [leadFollowUp, setLeadFollowUp] = useState(
     settings.leadFollowUpEnabled ?? false,
   );
+  const [approvalRequired, setApprovalRequired] = useState(
+    settings.depositApprovalRequired ?? true,
+  );
+  const [autoComplete, setAutoComplete] = useState(
+    settings.autoCompleteEnabled ?? false,
+  );
   const ownerPhoneValue = ownerPhone.trim() || null;
   const ownerPhoneInvalid =
     ownerPhoneValue !== null && !OWNER_PHONE_PATTERN.test(ownerPhoneValue);
@@ -164,6 +170,8 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
     ownerContactPhone: ownerPhoneValue,
     depositReminderEnabled: depositReminder,
     leadFollowUpEnabled: leadFollowUp,
+    depositApprovalRequired: approvalRequired,
+    autoCompleteEnabled: autoComplete,
     ...Object.fromEntries(
       FIELDS.map(({ key }) => [key, texts[key].trim() || null]),
     ),
@@ -173,6 +181,8 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
     ownerPhoneValue !== (settings.ownerContactPhone ?? null) ||
     depositReminder !== (settings.depositReminderEnabled ?? true) ||
     leadFollowUp !== (settings.leadFollowUpEnabled ?? false) ||
+    approvalRequired !== (settings.depositApprovalRequired ?? true) ||
+    autoComplete !== (settings.autoCompleteEnabled ?? false) ||
     FIELDS.some(
       ({ key }) => (payload[key] ?? null) !== (settings[key] ?? null),
     );
@@ -271,6 +281,23 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
             description="Un solo mensaje al día siguiente, a las 10:30 a. m. Nunca a números silenciados."
             checked={leadFollowUp}
             onChange={setLeadFollowUp}
+          />
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-2xl border border-secondary/10 bg-white/50 p-4">
+          <legend className="px-1 font-sans text-sm font-medium text-secondary">
+            Flujo de las citas
+          </legend>
+          <AutoMessageSwitch
+            label="Pedir aprobación del comprobante"
+            description="Apagado: la cita queda agendada al reservar y el comprobante solo se consulta dentro de la cita. Encendido: la cita espera que apruebes el abono."
+            checked={approvalRequired}
+            onChange={setApprovalRequired}
+          />
+          <AutoMessageSwitch
+            label="Completar sola la cita con llegada registrada"
+            description="Cuando marcas «Ya llegó», la cita se cierra sola 30 minutos después de su hora de fin. El cobro lo registras tú desde la cita."
+            checked={autoComplete}
+            onChange={setAutoComplete}
           />
         </fieldset>
         <button

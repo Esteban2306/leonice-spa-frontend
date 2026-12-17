@@ -35,6 +35,8 @@ export interface CalendarReservation {
   proofUrl: string | null;
   verification?: DepositVerification | null;
   isProofUnderReview: boolean;
+  /** La cita ya tiene su cobro registrado (efectivo/transferencia). */
+  paymentRecorded?: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
   cancellationSource: CancellationSource | null;

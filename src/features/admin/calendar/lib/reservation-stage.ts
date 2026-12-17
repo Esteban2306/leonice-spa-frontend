@@ -14,6 +14,7 @@ export type StageAction =
   | "check-in"
   | "check-in-late"
   | "complete"
+  | "register-charge"
   | "revive";
 
 export type StageTone = "attention" | "ready" | "active" | "done" | "lost";
@@ -34,6 +35,7 @@ export const STAGE_ACTION_LABELS: Readonly<Record<StageAction, string>> = {
   "check-in": "Ya llegó",
   "check-in-late": "Llegó tarde",
   complete: "Terminar cita",
+  "register-charge": "Registrar cobro",
   revive: "Reactivar cita",
 };
 
@@ -62,6 +64,15 @@ export function describeDeadline(iso: string, nowMs: number): string {
     return `vence mañana ${time}`;
   }
   return `vence ${shortDay.format(deadline)} ${time}`;
+}
+
+/** Qué decirle a quien atiende sobre el comprobante, sin pedirle aprobarlo. */
+function receiptHint(reservation: CalendarReservation): string {
+  if (reservation.proofUrl) {
+    return " El comprobante está en la cita: míralo al cobrar.";
+  }
+  if (reservation.depositStatus === "CONFIRMADO") return "";
+  return " Aún no hay comprobante del abono.";
 }
 
 export function needsAssessment(reservation: CalendarReservation): boolean {
@@ -131,11 +142,12 @@ export function describeStage(
       };
     }
     case "CONFIRMADA": {
+      const hint = receiptHint(reservation);
       if (isToday) {
         return {
-          label: "Confirmada",
+          label: "Agendada",
           tone: "ready",
-          next: "Cuando llegue, toca «Ya llegó».",
+          next: `Cuando llegue, toca «Ya llegó».${hint}`,
           primary: "check-in",
         };
       }
@@ -148,9 +160,9 @@ export function describeStage(
         };
       }
       return {
-        label: "Confirmada",
+        label: "Agendada",
         tone: "ready",
-        next: `Nada por ahora. El ${shortDay.format(new Date(reservation.startsAt))}, cuando llegue, aquí aparece «Ya llegó».`,
+        next: `Nada por ahora. El ${shortDay.format(new Date(reservation.startsAt))}, cuando llegue, aquí aparece «Ya llegó».${hint}`,
         primary: null,
       };
     }
@@ -162,6 +174,14 @@ export function describeStage(
         primary: "complete",
       };
     case "COMPLETADA":
+      if (reservation.paymentRecorded === false) {
+        return {
+          label: "Por cobrar",
+          tone: "attention",
+          next: "La cita terminó. Registra el cobro para cerrarla.",
+          primary: "register-charge",
+        };
+      }
       return {
         label: "Terminada",
         tone: "done",

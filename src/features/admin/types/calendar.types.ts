@@ -54,6 +54,7 @@ export interface CalendarApiReservation {
   cancellationReason: string | null;
   cancelledAt: string | null;
   isProofUnderReview: boolean;
+  paymentRecorded?: boolean;
   client: { id: string; name: string; phone: string };
   treatment: { id: string; name: string };
   category: { id: string; name: string };

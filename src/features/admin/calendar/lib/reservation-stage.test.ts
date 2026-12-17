@@ -157,3 +157,43 @@ describe("plazo del pago", () => {
     );
   });
 });
+
+describe("citas agendadas sin aprobación de abono", () => {
+  it("una cita de hoy agendada pide registrar la llegada y avisa si hay comprobante", () => {
+    const result = stage({
+      ...today,
+      status: "CONFIRMADA",
+      proofUrl: "x",
+      depositStatus: "PENDIENTE",
+    });
+    expect(result.label).toBe("Agendada");
+    expect(result.primary).toBe("check-in");
+    expect(result.next).toMatch(/comprobante está en la cita/);
+  });
+
+  it("sin comprobante lo dice sin pedir aprobar nada", () => {
+    const result = stage({ ...today, status: "CONFIRMADA" });
+    expect(result.next).toMatch(/Aún no hay comprobante/);
+    expect(result.primary).toBe("check-in");
+  });
+
+  it("con el abono ya confirmado no repite el aviso", () => {
+    const result = stage({
+      ...today,
+      status: "CONFIRMADA",
+      depositStatus: "CONFIRMADO",
+    });
+    expect(result.next).not.toMatch(/comprobante/i);
+  });
+
+  it("una cita completada sin cobro queda por cobrar", () => {
+    const result = stage({ status: "COMPLETADA", paymentRecorded: false });
+    expect(result.label).toBe("Por cobrar");
+    expect(result.primary).toBe("register-charge");
+  });
+
+  it("una cita completada con cobro, o sin dato del cobro, no pide nada", () => {
+    expect(stage({ status: "COMPLETADA", paymentRecorded: true }).primary).toBeNull();
+    expect(stage({ status: "COMPLETADA" }).primary).toBeNull();
+  });
+});

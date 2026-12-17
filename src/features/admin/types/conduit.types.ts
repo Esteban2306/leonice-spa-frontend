@@ -371,6 +371,8 @@ export interface BusinessSettings {
   ownerContactPhone: string | null;
   depositReminderEnabled?: boolean;
   leadFollowUpEnabled?: boolean;
+  depositApprovalRequired?: boolean;
+  autoCompleteEnabled?: boolean;
   updatedAt: string | null;
 }
 
