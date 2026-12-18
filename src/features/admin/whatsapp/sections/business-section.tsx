@@ -307,7 +307,7 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
           </legend>
           <AutoMessageSwitch
             label="Recordar el anticipo"
-            description="30 minutos antes de que venza el plazo, si todavía no envió el comprobante. Una sola vez por cita."
+            description="Una sola vez por cita, mientras falte el comprobante: si la cita está cerca, 30 minutos antes de que empiece; si hay tiempo, al pasar las horas del cupo apartado."
             checked={depositReminder}
             onChange={setDepositReminder}
           />
