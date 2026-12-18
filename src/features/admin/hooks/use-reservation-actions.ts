@@ -20,6 +20,7 @@ export interface ApproveDepositInput {
   coverage: DepositCoverage;
   amountPesos?: number;
   scope: ApproveDepositScope;
+  force?: boolean;
 }
 
 export interface CompleteReservationInput {
@@ -97,6 +98,7 @@ export function useReservationActions(): ReservationActions {
                     ? undefined
                     : pesosToThousands(input.amountPesos),
                 scope: input.scope,
+                force: input.force,
               },
             }),
           )

@@ -5,6 +5,7 @@ import { CalendarClock, Ellipsis, MessageCircle } from "lucide-react";
 
 import { AssessmentCallout } from "@/src/features/admin/components/hair-assessment/assessment-callout";
 import { HairAssessmentDialog } from "@/src/features/admin/components/hair-assessment/hair-assessment-dialog";
+import { SaveGhostDialog } from "@/src/features/admin/components/reservation-actions/save-ghost-dialog";
 import { ApproveDepositDialog } from "@/src/features/admin/components/reservation-actions/approve-deposit-dialog";
 import { CancelReservationDialog } from "@/src/features/admin/components/reservation-actions/cancel-reservation-dialog";
 import { CompleteReservationDialog } from "@/src/features/admin/components/reservation-actions/complete-reservation-dialog";
@@ -21,6 +22,7 @@ import {
   type StageAction,
 } from "../../lib/reservation-stage";
 import type { CalendarReservation } from "../../types/calendar.types";
+import { GhostBadge } from "../ghost-badge";
 import { PRIMARY_ACTION, SECONDARY_ACTION } from "./panel-buttons";
 import type { DayPanelHandlers } from "./panel-handlers";
 import {
@@ -28,6 +30,20 @@ import {
   type ReservationDialog,
 } from "./reservation-actions-sheet";
 import { MoneySummary, StatusBadge } from "./stage-summary";
+import { summarizeVerification } from "../../lib/deposit-verification";
+
+const PROOF_VISIBLE_STATUSES: ReadonlySet<string> = new Set([
+  "PENDIENTE_DEPOSITO",
+  "CONFIRMADA",
+  "CITA_EN_CURSO",
+  "COMPLETADA",
+]);
+
+const VERIFICATION_TONE = {
+  ok: "border-emerald-300 bg-emerald-50 text-emerald-900",
+  warn: "border-amber-300 bg-amber-50 text-amber-900",
+  neutral: "border-secondary/20 bg-secondary/5 text-secondary/80",
+} as const;
 
 interface ReservationCardProps extends DayPanelHandlers {
   reservation: CalendarReservation;
@@ -55,6 +71,7 @@ export function ReservationCard({
   const cardRef = useRef<HTMLElement>(null);
 
   const stage = describeStage(reservation, { todayKey, nowMs });
+  const verification = summarizeVerification(reservation.verification);
   const isUpcoming = new Date(reservation.startsAt).getTime() > nowMs;
   const isBusy = actions.busyReservationId === reservation.id;
   // Si ya no es el siguiente paso, la valoración pendiente se avisa aparte.
@@ -71,6 +88,13 @@ export function ReservationCard({
     if (isSelected) cardRef.current?.scrollIntoView({ block: "nearest" });
   }, [isSelected]);
 
+  const showsProof = PROOF_VISIBLE_STATUSES.has(reservation.status);
+  const canConfirmReceipt =
+    showsProof &&
+    reservation.status !== "PENDIENTE_DEPOSITO" &&
+    reservation.proofUrl !== null &&
+    reservation.depositStatus === "PENDIENTE";
+
   const run: Record<StageAction, () => void> = {
     assess: () => setDialog("assess"),
     "register-payment": () => setDialog("approve"),
@@ -78,7 +102,9 @@ export function ReservationCard({
     "check-in": () => void actions.checkIn(reservation.id),
     "check-in-late": () => void actions.checkIn(reservation.id),
     complete: () => setDialog("complete"),
+    "register-charge": () => setDialog("complete"),
     revive: () => void actions.revive(reservation.id),
+    "save-ghost": () => setDialog("save"),
   };
 
   return (
@@ -87,10 +113,11 @@ export function ReservationCard({
       aria-label={`Cita de las ${reservation.start}`}
       className={`flex flex-col gap-3 rounded-2xl border bg-[#FBF8F0] p-4 ${
         isSelected ? "border-2 border-secondary" : "border-secondary/20"
-      }`}
+      } ${reservation.isGhost ? "opacity-70" : ""}`}
     >
       <div className="flex flex-col gap-1">
         <StatusBadge stage={stage} />
+        {reservation.isGhost && <GhostBadge />}
         <p className="whitespace-nowrap font-sans text-lg font-bold text-secondary">
           {reservation.start} – {reservation.end}
         </p>
@@ -128,7 +155,7 @@ export function ReservationCard({
         />
       )}
 
-      {reservation.status === "PENDIENTE_DEPOSITO" && reservation.proofUrl && (
+      {showsProof && reservation.proofUrl && (
         <div className="flex items-center gap-3">
           <DepositProofViewer
             proofUrl={reservation.proofUrl}
@@ -138,6 +165,30 @@ export function ReservationCard({
             Toca la imagen para ver el comprobante.
           </span>
         </div>
+      )}
+
+      {showsProof && verification && (
+        <div
+          className={`rounded-lg border px-3 py-2 font-sans text-sm ${VERIFICATION_TONE[verification.tone]}`}
+        >
+          <p className="font-medium">{verification.title}</p>
+          {verification.details.map((line) => (
+            <p key={line} className="opacity-90">
+              {line}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {canConfirmReceipt && (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => setDialog("approve")}
+          className={SECONDARY_ACTION}
+        >
+          Confirmar abono recibido
+        </button>
       )}
 
       {stage.primary && (
@@ -220,6 +271,22 @@ export function ReservationCard({
           hasProof={reservation.proofUrl !== null}
           belongsToGroup={belongsToCombo}
           onApprove={actions.approveDeposit}
+        />
+      )}
+      {dialog === "save" && (
+        <SaveGhostDialog
+          open
+          onOpenChange={closeDialog}
+          reservationId={reservation.id}
+          clientName={reservation.clientName}
+          onSave={(reservationId) =>
+            actions.approveDeposit({
+              reservationId,
+              coverage: "ANTICIPO",
+              scope: "SINGLE",
+              force: true,
+            })
+          }
         />
       )}
       {dialog === "reject" && (

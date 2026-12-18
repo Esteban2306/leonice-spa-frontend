@@ -374,6 +374,12 @@ export interface BusinessSettings {
   lashBrowContactPhone?: string | null;
   depositReminderEnabled?: boolean;
   leadFollowUpEnabled?: boolean;
+  depositApprovalRequired?: boolean;
+  autoCompleteEnabled?: boolean;
+  slotHoldEnabled?: boolean;
+  slotHoldHours?: number;
+  pendingCancelHours?: number;
+  maxPendingPerClient?: number | null;
   updatedAt: string | null;
 }
 

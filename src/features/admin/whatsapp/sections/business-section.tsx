@@ -183,6 +183,38 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
   const [leadFollowUp, setLeadFollowUp] = useState(
     settings.leadFollowUpEnabled ?? false,
   );
+  const [approvalRequired, setApprovalRequired] = useState(
+    settings.depositApprovalRequired ?? true,
+  );
+  const [autoComplete, setAutoComplete] = useState(
+    settings.autoCompleteEnabled ?? false,
+  );
+  const [slotHold, setSlotHold] = useState(settings.slotHoldEnabled ?? false);
+  const [holdHours, setHoldHours] = useState(
+    String(settings.slotHoldHours ?? 12),
+  );
+  const [cancelHours, setCancelHours] = useState(
+    String(settings.pendingCancelHours ?? 36),
+  );
+  const [maxPending, setMaxPending] = useState(
+    settings.maxPendingPerClient ? String(settings.maxPendingPerClient) : "",
+  );
+  const holdHoursValue = Number(holdHours);
+  const cancelHoursValue = Number(cancelHours);
+  const maxPendingValue = maxPending.trim() === "" ? null : Number(maxPending);
+  const hoursInvalid =
+    !Number.isInteger(holdHoursValue) ||
+    !Number.isInteger(cancelHoursValue) ||
+    holdHoursValue < 1 ||
+    holdHoursValue > 72 ||
+    cancelHoursValue < 1 ||
+    cancelHoursValue > 168 ||
+    cancelHoursValue <= holdHoursValue;
+  const maxPendingInvalid =
+    maxPendingValue !== null &&
+    (!Number.isInteger(maxPendingValue) ||
+      maxPendingValue < 1 ||
+      maxPendingValue > 20);
   const ownerPhoneValue = ownerPhone.trim() || null;
   const ownerPhoneInvalid =
     ownerPhoneValue !== null && !OWNER_PHONE_PATTERN.test(ownerPhoneValue);
@@ -218,6 +250,13 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
     lashBrowContactPhone: lashBrowPhoneValue,
     depositReminderEnabled: depositReminder,
     leadFollowUpEnabled: leadFollowUp,
+    depositApprovalRequired: approvalRequired,
+    autoCompleteEnabled: autoComplete,
+    slotHoldEnabled: slotHold,
+    ...(hoursInvalid
+      ? {}
+      : { slotHoldHours: holdHoursValue, pendingCancelHours: cancelHoursValue }),
+    maxPendingPerClient: maxPendingInvalid ? undefined : maxPendingValue,
     ...Object.fromEntries(
       FIELDS.map(({ key }) => [key, texts[key].trim() || null]),
     ),
@@ -229,6 +268,12 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
     lashBrowPhoneValue !== (settings.lashBrowContactPhone ?? null) ||
     depositReminder !== (settings.depositReminderEnabled ?? true) ||
     leadFollowUp !== (settings.leadFollowUpEnabled ?? false) ||
+    approvalRequired !== (settings.depositApprovalRequired ?? true) ||
+    autoComplete !== (settings.autoCompleteEnabled ?? false) ||
+    slotHold !== (settings.slotHoldEnabled ?? false) ||
+    holdHoursValue !== (settings.slotHoldHours ?? 12) ||
+    cancelHoursValue !== (settings.pendingCancelHours ?? 36) ||
+    maxPendingValue !== (settings.maxPendingPerClient ?? null) ||
     FIELDS.some(
       ({ key }) => (payload[key] ?? null) !== (settings[key] ?? null),
     );
@@ -339,7 +384,7 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
           </legend>
           <AutoMessageSwitch
             label="Recordar el anticipo"
-            description="30 minutos antes de que venza el plazo, si todavía no envió el comprobante. Una sola vez por cita."
+            description="Una sola vez por cita, mientras falte el comprobante: si la cita está cerca, 30 minutos antes de que empiece; si hay tiempo, al pasar las horas del cupo apartado."
             checked={depositReminder}
             onChange={setDepositReminder}
           />
@@ -350,12 +395,97 @@ function BusinessForm({ settings }: { settings: BusinessSettings }) {
             onChange={setLeadFollowUp}
           />
         </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-2xl border border-secondary/10 bg-white/50 p-4">
+          <legend className="px-1 font-sans text-sm font-medium text-secondary">
+            Flujo de las citas
+          </legend>
+          <AutoMessageSwitch
+            label="Pedir aprobación del comprobante"
+            description="Apagado: la cita se confirma sola cuando el comprobante es válido (monto igual o mayor al anticipo, de máximo 3 días y a la cuenta correcta); si no lo es, queda para tu revisión. Las citas que creas desde el panel quedan confirmadas sin abono. Encendido: tú apruebas cada abono."
+            checked={approvalRequired}
+            onChange={setApprovalRequired}
+          />
+          <AutoMessageSwitch
+            label="Completar sola la cita con llegada registrada"
+            description="Cuando marcas «Ya llegó», la cita se cierra sola 30 minutos después de su hora de fin. El cobro lo registras tú desde la cita."
+            checked={autoComplete}
+            onChange={setAutoComplete}
+          />
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-2xl border border-secondary/10 bg-white/50 p-4">
+          <legend className="px-1 font-sans text-sm font-medium text-secondary">
+            Tiempo para enviar el abono
+          </legend>
+          <AutoMessageSwitch
+            label="Liberar el cupo si no llega el comprobante"
+            description="La cita del bot o la web aparta su horario unas horas. Pasadas, queda como fantasma (se ve, pero otra persona puede tomar ese horario) y, si nunca llega el comprobante, se cancela. El bot le explica esta regla a la clienta."
+            checked={slotHold}
+            onChange={setSlotHold}
+          />
+          {slotHold && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field
+                label="Horas que aparta el cupo"
+                htmlFor="b-hold-hours"
+                hint="Después pasa a fantasma."
+              >
+                <input
+                  id="b-hold-hours"
+                  inputMode="numeric"
+                  value={holdHours}
+                  aria-invalid={hoursInvalid}
+                  onChange={(e) => setHoldHours(e.target.value)}
+                  className={`${INPUT_CLASS} max-w-[8rem] tabular-nums`}
+                />
+              </Field>
+              <Field
+                label="Horas en total para enviar el comprobante"
+                htmlFor="b-cancel-hours"
+                hint={
+                  hoursInvalid
+                    ? "Debe ser mayor que las horas del cupo."
+                    : "Pasadas, la cita se cancela."
+                }
+              >
+                <input
+                  id="b-cancel-hours"
+                  inputMode="numeric"
+                  value={cancelHours}
+                  aria-invalid={hoursInvalid}
+                  onChange={(e) => setCancelHours(e.target.value)}
+                  className={`${INPUT_CLASS} max-w-[8rem] tabular-nums`}
+                />
+              </Field>
+            </div>
+          )}
+          <Field
+            label="Máximo de citas sin abono por clienta"
+            htmlFor="b-max-pending"
+            hint={
+              maxPendingInvalid
+                ? "Usa un número entre 1 y 20."
+                : "Solo para citas del bot o la web. Vacío = sin tope. Recomendado: 2."
+            }
+          >
+            <input
+              id="b-max-pending"
+              inputMode="numeric"
+              value={maxPending}
+              aria-invalid={maxPendingInvalid}
+              placeholder="2"
+              onChange={(e) => setMaxPending(e.target.value)}
+              className={`${INPUT_CLASS} max-w-[8rem] tabular-nums`}
+            />
+          </Field>
+        </fieldset>
         <button
           type="button"
           className={`${PRIMARY_BUTTON} w-fit`}
           disabled={
             !dirty ||
             depositInvalid ||
+            hoursInvalid ||
+            maxPendingInvalid ||
             ownerPhoneInvalid ||
             nailsPhoneInvalid ||
             lashBrowPhoneInvalid ||

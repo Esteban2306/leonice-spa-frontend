@@ -48,10 +48,10 @@ export function DashboardMetrics({
 
       <DashboardMetricCard
         icon={Clock3}
-        label="Reservas pendientes"
+        label="Citas por atender"
         value={data.pendingReservations.value}
         isLoading={isLoading}
-        description="Pendientes de depósito"
+        description="Agendadas para hoy"
       />
 
       <DashboardMetricCard
