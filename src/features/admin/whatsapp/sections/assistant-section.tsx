@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   useConduitBot,
   useConduitModels,
+  useConduitOverview,
   useConduitPromptSettings,
   useConduitTools,
   useHairPhotoStatus,
@@ -24,6 +25,7 @@ import { PromptsTab } from "../assistant/prompts-tab";
 import { ToolsTab } from "../assistant/tools-tab";
 import { VerificationTab } from "../assistant/verification-tab";
 import { ErrorPanel } from "../components/error-panel";
+import { PromptStatusAlert } from "../components/prompt-status-alert";
 import { SkeletonRows } from "../components/section-card";
 
 const TABS = [
@@ -69,6 +71,7 @@ export function AssistantSection() {
   const actions = useConduitActions();
   const verificationActions = useVerificationActions();
 
+  const overview = useConduitOverview();
   const bot = useConduitBot();
   const settings = useConduitPromptSettings();
   const models = useConduitModels();
@@ -87,6 +90,7 @@ export function AssistantSection() {
 
   return (
     <div className="flex flex-col gap-5">
+      <PromptStatusAlert status={overview.data?.promptStatus} />
       <div
         role="tablist"
         aria-label="Configuración del asistente"
