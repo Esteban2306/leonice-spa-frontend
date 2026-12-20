@@ -113,6 +113,17 @@ export interface SystemPause {
   pausedAt: string | null;
 }
 
+/** Datos del negocio que no llegan completos al asistente. Solo nombres. */
+export interface PromptStatus {
+  externalData: {
+    total: number;
+    maxVariables: number;
+    maxValueChars: number;
+    droppedKeys: string[];
+    clippedKeys: string[];
+  };
+}
+
 export interface ConduitOverview {
   reachable: boolean;
   health: ConduitServiceHealth | null;
@@ -126,6 +137,8 @@ export interface ConduitOverview {
   };
   templates: TemplateUsage[];
   systemPause: SystemPause | null;
+  /** Ausente o null si el servidor todavía no lo informa. */
+  promptStatus?: PromptStatus | null;
 }
 
 export interface Paginated<T> {
