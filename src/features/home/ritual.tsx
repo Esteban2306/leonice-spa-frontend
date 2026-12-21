@@ -14,8 +14,8 @@ import "./ritual.css";
 
 // Solo lo que se puede sostener: se omiten certificaciones y fotos de antes y después.
 const STEPS = [
-  { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-lente.webp", alt: "Cabellos ampliados en la pantalla de la microcámara", caption: "Lo que ve la microcámara" } },
-  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", alt: "Espejos iluminados de la cabina del spa", caption: "Nuestra cabina en Granada" } },
+  { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-lente.webp", alt: "Microcámara revisando el cabello de cerca", caption: "La microcámara, de cerca" } },
+  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", alt: "Espejo iluminado de la cabina del spa", caption: "Nuestra cabina en Granada" } },
   { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
   { id: "productos", word: "Cuidamos", title: "El cuidado sigue en tu casa", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y para llevar.", detail: null },
 ];
@@ -121,7 +121,7 @@ function Detail({ index, products, playing }: RitualProps & { index: number; pla
   if (!detail) {
     return (
       <div className="rt-picks">
-        <p>En tu cuidado usamos, entre otros:</p>
+        <p>Para seguir en casa:</p>
         <ul>
           {products.slice(0, 3).map((product) => (
             <li key={product.id}>

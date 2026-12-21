@@ -51,11 +51,11 @@
   line-height: 1;
   white-space: nowrap;
   opacity: 0;
-  translate: -20% 0;
+  translate: -46% 0;
 }
 
 .rt-words span[data-done] {
-  translate: -80% 0;
+  translate: -54% 0;
 }
 
 .rt-words span[data-active] {
@@ -65,8 +65,8 @@
 
 .rt-ghost {
   position: relative;
+  width: min(100%, 20rem);
   height: var(--media);
-  aspect-ratio: 9 / 16;
   flex: none;
   border-radius: 1.5rem;
   /* El filo encendido del hero, a la escala de la foto. */
@@ -381,6 +381,8 @@
 
   .rt-ghost {
     grid-area: 1 / 2;
+    width: auto;
+    aspect-ratio: 9 / 16;
   }
 
   .rt-side {
@@ -395,15 +397,13 @@
   .rt-aside {
     grid-area: 1 / 1;
     opacity: 0;
-    translate: 0 40px;
-    rotate: 4deg;
+    translate: 0 20px;
     visibility: hidden;
   }
 
   .rt-aside[data-active] {
     opacity: 1;
     translate: 0 0;
-    rotate: 0deg;
     visibility: visible;
   }
 
@@ -434,6 +434,8 @@
 
   .rt-ghost {
     grid-area: 1 / 1 / 3 / 2;
+    width: auto;
+    aspect-ratio: 9 / 16;
   }
 
   .rt-copy {
@@ -460,23 +462,21 @@
 
   .rt-text[data-active] {
     transition:
-      translate 0.8s var(--ease-enter) 0.15s,
-      opacity 0.5s ease-out 0.15s;
+      translate 0.7s var(--ease-enter) 0.08s,
+      opacity 0.45s ease-out 0.08s;
   }
 
   .rt-aside {
     transition:
-      translate 0.8s var(--ease-enter),
-      rotate 0.8s var(--ease-enter),
+      translate 0.6s var(--ease-enter),
       opacity 0.35s ease-out,
       visibility 0s 0.35s;
   }
 
   .rt-aside[data-active] {
     transition:
-      translate 0.9s var(--ease-enter) 0.25s,
-      rotate 0.9s var(--ease-enter) 0.25s,
-      opacity 0.5s ease-out 0.25s;
+      translate 0.6s var(--ease-enter) 0.16s,
+      opacity 0.4s ease-out 0.16s;
   }
 }
 
