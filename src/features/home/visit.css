@@ -253,7 +253,7 @@
   .vs-plan path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0.05, 0.2, 1);
+    transition: stroke-dashoffset 1.8s var(--ease-move);
   }
 
   .vs-plan path + path {

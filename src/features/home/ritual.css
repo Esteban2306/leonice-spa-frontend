@@ -154,7 +154,7 @@
   position: absolute;
   inset: 0;
   border-radius: 0.75rem;
-  transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 0.4s var(--ease-enter);
 }
 
 .rt-bottle > a:hover {
@@ -349,7 +349,7 @@
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      grid-template-rows 0.55s var(--ease-enter),
       opacity 0.4s ease-out;
   }
 
@@ -473,7 +473,7 @@
   .rt-title-soul {
     transition:
       opacity 0.7s ease-out,
-      translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      translate 0.9s var(--ease-enter);
   }
 
   .rt-title-focus {
@@ -487,7 +487,7 @@
   /* El enfoque se cierra sobre las palabras. */
   .rt-reticle {
     transition:
-      scale 0.9s cubic-bezier(0.65, 0, 0.25, 1) 0.45s,
+      scale 0.9s var(--ease-move) 0.45s,
       opacity 0.4s ease-out 0.45s;
   }
 
@@ -496,7 +496,7 @@
   }
 
   .rt-strand path {
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.7s;
+    transition: stroke-dashoffset 1.8s var(--ease-move) 0.7s;
   }
 
   .rt-strand path:nth-of-type(2) {

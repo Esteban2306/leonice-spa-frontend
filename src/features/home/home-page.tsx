@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type JSX } from "react";
 
 import { SkipLink } from "@/src/components/ui/skip-link";
 import type { LandingCatalog, LandingProduct, StoryItem } from "@/src/features/landing/content/landing-content";
@@ -14,6 +14,8 @@ import { HomeProducts } from "./products";
 import { HomePromise } from "./promise";
 import { HomeRitual } from "./ritual";
 import { SectionBlend } from "./section-fade";
+import { publishedStories, seamBetween, type SectionKey } from "./seams";
+import { SectionSeam } from "./section-seam";
 import { HomeTransformations } from "./transformations";
 import { HomeTreatments } from "./treatments";
 import { cloudinaryVideoPoster } from "@/src/lib/images/cloudinary-loader";
@@ -26,6 +28,7 @@ import { SectionScenes } from "./section-scenes";
 import "@/src/features/landing/landing.css";
 import "@/src/features/landing/sunlight.css";
 import "./home.css";
+import "./spine.css";
 import "./performance.css";
 
 export function HomePage({
@@ -73,7 +76,10 @@ export function HomePage({
       return still ? [[video.id, still]] : [];
     }),
   );
-  // Cada color es el fondo de su sección; con él se arma la luz que la une a la anterior.
+  const looks = publishedStories(stories);
+  // Sin historias, la promesa pasa a piedra clara para no juntar dos verdes.
+  const tone = looks.length > 0 ? "forest" : "stone";
+  // Cada color es el fondo de su sección; con él se arma la unión con la anterior.
   const sections = [
     { key: "ritual", color: "#FDF8F1", node: <HomeRitual products={ritualProducts} /> },
     featuredProducts.length > 0 && {
@@ -82,23 +88,26 @@ export function HomePage({
       node: <HomeProducts products={featuredProducts} total={products.length} brands={productBrands(products)} />,
     },
     catalog.all.length > 0 && { key: "treatments", color: "#062112", node: <HomeTreatments catalog={catalog} fits={fits} stills={stills} /> },
-    { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={stories} /> },
-    { key: "promise", color: "#0B2C1A", node: <HomePromise /> },
+    looks.length > 0 && { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={looks} /> },
+    { key: `promise-${tone}`, color: tone === "forest" ? "#0B2C1A" : "#EDE3D0", node: <HomePromise tone={tone} /> },
     { key: "visit", color: "#E0BC87", node: <HomeVisit hours={hours} /> },
-  ].filter((section) => section !== false);
+  ].filter((section): section is { key: SectionKey; color: string; node: JSX.Element } => section !== false);
   return (
     <div className="landing relative isolate">
       <SkipLink />
       <LandingNavbar categories={catalog.categories} products={products} />
       <main id="contenido" tabIndex={-1} className="outline-none">
         <HomeHero panels={panels} />
-        {sections.map((section, index) => (
-          <Fragment key={section.key}>
-            {/* El hero ya termina en el color de la primera sección. */}
-            {index > 0 && <SectionBlend from={sections[index - 1].color} to={section.color} />}
-            {section.node}
-          </Fragment>
-        ))}
+        {sections.map((section, index) => {
+          // La primera llega desde el hero, que ya termina en su mismo color.
+          const previous = sections[index - 1] ?? { key: "hero" as const, color: section.color };
+          return (
+            <Fragment key={section.key}>
+              <SectionSeam kind={seamBetween(previous.key, section.key)} from={previous.color} to={section.color} />
+              {section.node}
+            </Fragment>
+          );
+        })}
         {/* La última sección también se disuelve en el pie. */}
         <SectionBlend from={sections[sections.length - 1].color} to="#062112" />
       </main>

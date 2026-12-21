@@ -1,0 +1,149 @@
+/* Uniones entre secciones. Sin animación (o sin soporte de scroll) se ven completas y encendidas. */
+.seam {
+  position: relative;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--from);
+  /* Un píxel de solape a cada lado evita líneas por redondeo. */
+  margin-block: -1px;
+  view-timeline: --seam block;
+}
+
+.seam[data-seam="arch"],
+.seam[data-seam="bowl"] {
+  height: clamp(6rem, 15vw, 14rem);
+}
+
+.seam-rise,
+.seam-rise svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.seam-rise {
+  transform-origin: bottom;
+}
+
+.seam-fill {
+  fill: var(--to);
+}
+
+.seam-edge {
+  overflow: visible;
+  fill: none;
+  stroke: var(--filo-bright);
+  stroke-width: 1.5px;
+  /* El filo se apaga hacia los extremos: es luz, no un borde. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 32%, #000 68%, transparent 98%);
+  mask-image: linear-gradient(90deg, transparent 2%, #000 32%, #000 68%, transparent 98%);
+  filter: drop-shadow(0 0 6px rgb(255 204 128 / 0.6));
+}
+
+.seam-mark {
+  position: absolute;
+  display: block;
+}
+
+/* Portada → ritual: el hilo baja. */
+.seam[data-seam="thread"] {
+  height: clamp(4rem, 12vh, 7rem);
+}
+
+.seam[data-seam="thread"] .seam-mark {
+  inset: 0 auto 0 50%;
+  width: 1px;
+  transform-origin: top;
+  background: linear-gradient(transparent, var(--filo) 55%, transparent);
+}
+
+/* Ritual → productos: una repisa de luz. */
+.seam[data-seam="shelf"] {
+  height: clamp(4rem, 8vw, 6rem);
+  /* Cada mitad toma el color de su vecina; la línea tapa el corte. */
+  background: linear-gradient(var(--from) 50%, var(--to) 50%);
+}
+
+.seam[data-seam="shelf"] .seam-mark {
+  top: 50%;
+  left: 7%;
+  width: 86%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--filo) 25%, var(--filo) 75%, transparent);
+  box-shadow: 0 6px 18px rgb(255 204 128 / 0.55);
+}
+
+/* → Visita: el marco de lo que llega sube con su filo encendido. */
+.seam[data-seam="frame"] {
+  height: clamp(5rem, 11vw, 9rem);
+}
+
+.seam[data-seam="frame"] .seam-mark {
+  inset: 35% 0 0;
+  background: var(--to);
+  border-top: 1px solid #fffaec;
+  border-radius: clamp(14px, 2.4vw, 32px) clamp(14px, 2.4vw, 32px) 0 0;
+  box-shadow: 0 -4px 22px rgb(255 204 128 / 0.55);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .seam-rise {
+      animation: seam-rise linear both;
+      animation-timeline: --seam;
+      animation-range: entry 0% cover 55%;
+    }
+
+    .seam-edge {
+      animation: seam-ignite linear both;
+      animation-timeline: --seam;
+      animation-range: entry 20% cover 60%;
+    }
+
+    .seam[data-seam="thread"] .seam-mark {
+      animation: seam-drop linear both;
+      animation-timeline: --seam;
+      animation-range: cover 0% cover 55%;
+    }
+
+    .seam[data-seam="shelf"] .seam-mark {
+      animation: seam-ignite linear both;
+      animation-timeline: --seam;
+      animation-range: entry 10% cover 55%;
+    }
+
+    .seam[data-seam="frame"] .seam-mark {
+      animation: seam-lift linear both;
+      animation-timeline: --seam;
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+
+@keyframes seam-rise {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes seam-ignite {
+  from {
+    clip-path: inset(-20px 50% -20px 50%);
+  }
+  to {
+    clip-path: inset(-20px 0 -20px 0);
+  }
+}
+
+@keyframes seam-drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes seam-lift {
+  from {
+    transform: translateY(70%);
+  }
+}
