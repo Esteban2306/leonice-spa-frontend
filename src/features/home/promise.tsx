@@ -15,7 +15,7 @@ const PLEDGE = "No hay fórmulas genéricas, solo un plan que nace de lo que tu 
 // Sobre verde o sobre piedra clara, según qué sección la preceda.
 const TONES = {
   forest: { section: "bg-[#0B2C1A] text-[#FDF8F1]", title: "text-[#E0BC87]", text: "text-[#F2EBDB]/85" },
-  stone: { section: "bg-[#EDE3D0] text-[#062112]", title: "text-[#7A5A2C]", text: "text-[#062112]/80" },
+  stone: { section: "bg-[#EDE3D0] text-[#062112]", title: "text-[#0B2C1A]", text: "text-[#062112]/80" },
 } as const;
 
 export function HomePromise({ tone }: { tone: keyof typeof TONES }) {

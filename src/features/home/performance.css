@@ -58,6 +58,11 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, 
     display: none;
   }
 
+  /* El filo de las uniones sin halo: se redibuja en cada cuadro de scroll. */
+  .seam-edge {
+    filter: none;
+  }
+
   /* Las tarjetas de producto que aún no han entrado de lado no se pintan. */
   [data-flight-stage] li:nth-child(n + 3) {
     content-visibility: auto;
