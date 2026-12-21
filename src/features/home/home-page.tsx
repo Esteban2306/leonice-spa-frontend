@@ -56,14 +56,19 @@ export function HomePage({
       product.image ? [{ id: product.id, name: product.name, href: landingProductHref(product), image: product.image }] : [],
     )
     .slice(0, 3);
-  // El mechón del hero enlaza cada herramienta con su servicio y su precio vigente.
-  const atelier = catalog.all.map((treatment) => ({
-    id: treatment.id,
-    name: treatment.name,
-    href: landingTreatmentHref(treatment),
-    priceFromThousands: treatment.promotion?.priceFromThousands ?? treatment.priceFromThousands,
-    durationMinutes: treatment.durationMinutes,
-  }));
+  // Todos los procedimientos pasan por los paneles.
+  const panels = catalog.all.map((treatment) => {
+      const video = videos.find((item) => item.id === treatment.id);
+      return {
+        id: treatment.id,
+        name: treatment.name,
+        href: landingTreatmentHref(treatment),
+        priceFromThousands: treatment.promotion?.priceFromThousands ?? treatment.priceFromThousands,
+        durationMinutes: treatment.durationMinutes,
+        video: video ? { url: video.videoUrl, posterUrl: video.posterUrl } : null,
+        image: treatment.image,
+      };
+    });
   // Foto fija de cada procedimiento: hoy sale de un fotograma de su video, sin reproducirlo.
   const stills = Object.fromEntries(
     videos.flatMap((video) => {
@@ -92,7 +97,7 @@ export function HomePage({
       <SkipLink />
       <LandingNavbar categories={catalog.categories} products={products} />
       <main id="contenido" tabIndex={-1} className="outline-none">
-        <HomeHero treatments={atelier} />
+        <HomeHero panels={panels} />
         {sections.map((section, index) => {
           // La primera llega desde el hero, que ya termina en su mismo color.
           const previous = sections[index - 1] ?? { key: "hero" as const, color: section.color };

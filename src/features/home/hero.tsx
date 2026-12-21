@@ -1,24 +1,42 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import { heroContent } from "@/src/features/landing/content/landing-content";
 import { SECTION_IDS } from "@/src/features/landing/lib/site-config";
 import { HeroActions } from "./hero-actions";
 import { LitRoom } from "./lit-room";
-import { HairAtelier, type AtelierTreatment } from "./hair-atelier";
+import { MediaPanels, type PanelItem } from "./media-panels";
 import { useLamp } from "./use-lamp";
 
 import "./room.css";
 
 interface HeroProps {
-  treatments: AtelierTreatment[];
+  panels: PanelItem[];
 }
 
-export function HomeHero({ treatments }: HeroProps) {
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+
+export function HomeHero({ panels }: HeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   useLamp(rootRef);
+  // Mientras el hero está a la vista, la barra usa fondo casi opaco (ver room.css).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const watcher = new IntersectionObserver(([entry]) => root.toggleAttribute("data-away", !entry.isIntersecting));
+    watcher.observe(root);
+    return () => watcher.disconnect();
+  }, []);
   const delay = (value: string) => ({ "--delay": value }) as CSSProperties;
+  const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => true);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const paused = choice ?? reduced;
 
   return (
     <section
@@ -30,9 +48,9 @@ export function HomeHero({ treatments }: HeroProps) {
     >
       <LitRoom />
 
-      {/* En escritorio: titular y botones centrados a la izquierda, el mechón a la derecha. */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1760px] flex-1 flex-col items-center justify-center gap-2 px-7 pb-6 pt-[calc(var(--nav-height)+0.75rem)] sm:gap-9 sm:px-14 sm:pb-[clamp(5rem,12vh,9rem)] sm:pt-[calc(var(--nav-height)+2rem)] desk:grid desk:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] desk:content-center desk:items-center desk:gap-x-[clamp(2rem,3.5vw,4rem)] desk:pb-[2.5rem] desk:pt-[calc(var(--nav-height)+1rem)]">
-        <div className="hp-copy flex flex-col items-center gap-3 text-center sm:gap-[clamp(1.1rem,3.4vh,2.25rem)]">
+      {/* En escritorio: titular y botones centrados a la izquierda, cilindros a la derecha. */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1760px] flex-1 flex-col items-center justify-center gap-6 px-7 pb-[4.5rem] pt-[calc(var(--nav-height)+1.75rem)] sm:gap-9 sm:px-14 sm:pb-[clamp(5rem,12vh,9rem)] sm:pt-[calc(var(--nav-height)+2rem)] desk:grid desk:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] desk:content-center desk:items-center desk:gap-x-[clamp(2rem,3.5vw,4rem)] desk:pb-[clamp(3rem,10vh,8rem)] desk:pt-[calc(var(--nav-height)+1.5rem)]">
+        <div className="hp-copy flex flex-col items-center gap-4 text-center sm:gap-[clamp(1.1rem,3.4vh,2.25rem)]">
           <h1
             id="home-hero-title"
             className="hp-title max-w-[14ch] font-heading text-[clamp(2.7rem,9vw,4.4rem)] leading-[1.04] tracking-[-0.02em] text-balance desk:text-[clamp(2.8rem,min(4.6vw,10vh),5.6rem)]"
@@ -48,7 +66,7 @@ export function HomeHero({ treatments }: HeroProps) {
         </div>
 
         <div data-soft style={delay("0.5s")} className="flex w-full min-w-0 justify-center">
-          <HairAtelier treatments={treatments} />
+          <MediaPanels items={panels} paused={paused} onTogglePause={() => setChoice(!paused)} />
         </div>
       </div>
     </section>

@@ -49,7 +49,11 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, 
     opacity: calc(var(--in) - var(--out));
   }
 
-  /* El tapiz lleva menos destellos a la vez. */
+  /* Las llamas quedan encendidas sin titilar, y el tapiz lleva menos destellos a la vez. */
+  .landing .hp-room .hp-light {
+    animation: none;
+  }
+
   .vs-glint:nth-of-type(odd) {
     display: none;
   }

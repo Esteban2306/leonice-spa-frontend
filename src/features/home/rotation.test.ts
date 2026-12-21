@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { offsetOf, fillRing } from "./rotation";
+import { offsetOf, spreadMedia, fillRing } from "./rotation";
+
+const visible = (position: number, total: number) =>
+  [-1, 0, 1].map((step) => (((position + step) % total) + total) % total);
 
 describe("offsetOf", () => {
   it("mide por el camino corto, hacia adelante o hacia atrás", () => {
@@ -13,6 +16,25 @@ describe("offsetOf", () => {
   it("admite posiciones fuera de rango en ambos sentidos", () => {
     expect(offsetOf(2, 34, 16)).toBe(0);
     expect(offsetOf(15, -1, 16)).toBe(0);
+  });
+});
+
+describe("spreadMedia", () => {
+  const items = Array.from({ length: 16 }, (_, index) => index);
+
+  it("deja siempre una imagen real a la vista y pasa por todos", () => {
+    const order = spreadMedia(items, (item) => item < 2);
+    for (let tick = 0; tick < order.length * 3; tick += 1) {
+      const shown = visible(tick, order.length).map((index) => order[index]);
+      expect(shown.filter((item) => item < 2)).toHaveLength(1);
+      expect(new Set(shown).size).toBe(3);
+    }
+    expect(new Set(order).size).toBe(16);
+  });
+
+  it("no cambia el orden si no hay medios o casi todos los tienen", () => {
+    expect(spreadMedia(items, () => false)).toEqual(items);
+    expect(spreadMedia(items, (item) => item > 0)).toEqual(items);
   });
 });
 
