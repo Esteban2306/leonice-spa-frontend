@@ -15,7 +15,7 @@ import "./ritual.css";
 // Solo lo que se puede sostener: se omiten certificaciones y fotos de antes y después.
 const STEPS = [
   { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-pantalla.webp", width: 400, height: 300, alt: "Pantalla con el cuero cabelludo y la raíz del cabello ampliados", caption: "Así se ve en la pantalla" } },
-  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", width: 360, height: 360, alt: "Espejo iluminado de la cabina del spa", caption: "Nuestra cabina en Granada" } },
+  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-maquina.webp", width: 960, height: 720, alt: "Equipo de vapor con luz roja durante un tratamiento en cabina", caption: "El equipo de vapor, en nuestra cabina" } },
   { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", width: 360, height: 360, alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
   { id: "productos", word: "Cuidamos", title: "El cuidado sigue en tu casa", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y para llevar.", detail: null },
 ];
