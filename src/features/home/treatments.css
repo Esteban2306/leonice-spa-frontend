@@ -2,13 +2,13 @@
    Solo se animan translate, scale y opacity. */
 .th-section {
   --gap: 32vw;
-  --bend: 12px;
+  --bend: 8px;
   /* Cuántas «unidades de curva» baja la cuenta más lejana visible (1², 2² o 3²). */
   --rows: 1;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   background: #062112;
-  padding-block: 5rem;
+  padding-block: 4rem;
   color: #fdf8f1;
 }
 
@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
   padding-inline: 1.25rem;
   text-align: center;
 }
@@ -111,6 +111,13 @@
   color: #062112;
 }
 
+.th-times small {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
 .th-times button:disabled {
   cursor: default;
   opacity: 0.35;
@@ -118,13 +125,13 @@
 
 /* ---------- La hebra ---------- */
 .th-strand {
-  /* La cresta deja aire para el halo completo. */
-  --crest: 5rem;
+  /* Sobre la cresta caben los nombres y el halo. */
+  --crest: 5.25rem;
   position: relative;
-  height: calc(var(--crest) + var(--bend) * var(--rows) + 5.5rem);
-  margin-top: 0.5rem;
+  z-index: 1;
+  height: calc(var(--crest) + var(--bend) * var(--rows) + 1.5rem);
+  overflow: clip;
   cursor: grab;
-  overflow: hidden;
   touch-action: pan-y;
   user-select: none;
 }
@@ -133,12 +140,15 @@
   position: absolute;
   top: var(--crest);
   left: 50%;
-  width: calc(var(--gap) * 8);
-  height: calc(var(--bend) * 16);
+  width: calc(var(--gap) * 10);
+  height: calc(var(--bend) * 25);
   translate: -50% 0;
   overflow: visible;
   stroke: #bf9250;
   stroke-width: 1.5;
+  /* La hebra se apaga hacia las puntas en lugar de cortarse. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 16%, #000 34%, #000 66%, transparent 84%);
+  mask-image: linear-gradient(90deg, transparent 16%, #000 34%, #000 66%, transparent 84%);
   pointer-events: none;
 }
 
@@ -149,14 +159,17 @@
 
 .th-bead {
   position: absolute;
-  top: var(--crest);
+  top: calc(var(--crest) - 4.5rem);
   left: 50%;
   display: flex;
   width: calc(var(--gap) * 0.92);
+  height: 4.5rem;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   margin-left: calc(var(--gap) * -0.46);
   cursor: pointer;
+  pointer-events: auto;
   translate: calc(var(--gap) * var(--o)) calc(var(--bend) * var(--o) * var(--o));
 }
 
@@ -166,7 +179,8 @@
   display: block;
   width: 14px;
   height: 14px;
-  margin-top: -7px;
+  flex: none;
+  margin-bottom: -7px;
   border-radius: 50%;
   background: radial-gradient(circle, #fff6dd 20%, #e6b465 70%);
 }
@@ -194,10 +208,11 @@
 }
 
 .th-name {
-  margin-top: 1.4rem;
+  order: -1;
+  margin-bottom: 0.9rem;
   color: #f2ebdb;
   font-family: var(--font-heading);
-  font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -228,71 +243,129 @@
   border-radius: 0.75rem;
 }
 
-.th-pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  color: #e0bc87;
-  font-size: 0.85rem;
-}
-
-.th-pager button {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  cursor: pointer;
-  place-items: center;
-  border: 1px solid rgb(224 188 135 / 0.35);
-  border-radius: 50%;
-}
-
-.th-pager button:hover:not(:disabled) {
-  background: rgb(224 188 135 / 0.16);
-}
-
-.th-pager button:disabled {
-  cursor: default;
-  opacity: 0.35;
-}
-
-/* ---------- Vista rápida ---------- */
+/* ---------- La ficha: foto al centro, relato y decisión a los lados ---------- */
 .th-card {
   position: relative;
   isolation: isolate;
   display: grid;
-  max-width: 62rem;
-  min-height: 27rem;
-  gap: 2rem;
-  margin: 2rem auto 0;
-  padding: 2rem 1.5rem 0;
+  max-width: 34rem;
+  grid-template-areas: "photo" "story" "deal";
+  gap: 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
 }
 
-/* La luz cae desde la cuenta encendida sobre su ficha. */
+/* La luz cae desde la cuenta encendida sobre la foto. */
 .th-card::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: -5rem -10% 0;
   /* Se apaga antes de tocar sus bordes, para que no se vea ningún corte. */
-  background: radial-gradient(46% 42% at 50% 42%, rgb(255 190 96 / 0.17), rgb(255 180 80 / 0.06) 55%, transparent 100%);
+  background: radial-gradient(46% 42% at 50% 40%, rgb(255 190 96 / 0.2), rgb(255 180 80 / 0.07) 55%, transparent 100%);
   pointer-events: none;
 }
 
-/* La foto del procedimiento, exhibida con un filo dorado fino. */
+.th-window {
+  position: relative;
+  grid-area: photo;
+  justify-self: center;
+  width: 100%;
+  /* En pantallas bajas la foto no pasa del alto visible. */
+  max-width: max(17rem, 62svh);
+}
+
+/* El borde de arriba repite la curva de la hebra. */
 .th-photo {
   position: relative;
-  justify-self: center;
-  align-self: center;
-  width: min(62vw, 15rem);
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 1.25rem;
+  border-radius: 50% 50% 1.5rem 1.5rem / 2.5rem 2.5rem 1.5rem 1.5rem;
   background: #0b2c1a;
   box-shadow:
     0 0 0 1px rgb(224 188 135 / 0.55),
-    0 0 36px 2px rgb(255 190 100 / 0.22),
-    0 26px 34px -20px rgb(0 0 0 / 0.8);
+    0 0 48px 4px rgb(255 190 100 / 0.24),
+    0 34px 44px -24px rgb(0 0 0 / 0.85);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.th-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.th-shot img {
+  object-position: 50% 35%;
+}
+
+.th-shot[data-shown] {
+  z-index: 1;
+  opacity: 1;
+}
+
+.th-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: 0 -50%;
+  cursor: pointer;
+  place-items: center;
+  border: 1px solid rgb(224 188 135 / 0.6);
+  border-radius: 50%;
+  background: rgb(6 33 18 / 0.78);
+  color: #fdf8f1;
+}
+
+.th-arrow[data-side="prev"] {
+  left: 0.6rem;
+}
+
+.th-arrow[data-side="next"] {
+  right: 0.6rem;
+}
+
+.th-arrow:hover:not(:disabled) {
+  background: #e6c185;
+  color: #062112;
+}
+
+.th-arrow:active:not(:disabled) {
+  scale: 0.94;
+}
+
+.th-arrow:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.th-count {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: rgb(6 33 18 / 0.78);
+  padding: 0.2rem 0.8rem;
+  color: #f2ebdb;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.th-card-story {
+  grid-area: story;
+}
+
+.th-card-deal {
+  grid-area: deal;
 }
 
 .th-slot {
@@ -314,7 +387,7 @@
 
 .th-card h3 {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-size: clamp(2.4rem, 3.6vw, 3.4rem);
   line-height: 1.05;
   text-wrap: balance;
 }
@@ -422,6 +495,8 @@
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
   margin-top: 3rem;
   padding-inline: 1.25rem;
 }
@@ -474,7 +549,7 @@
 @media (min-width: 40rem) {
   .th-section {
     --gap: 22vw;
-    --bend: 14px;
+    --bend: 9px;
     --rows: 4;
   }
 
@@ -482,14 +557,24 @@
     opacity: 0.6;
     pointer-events: auto;
   }
+
+  .th-photo {
+    aspect-ratio: 4 / 5;
+  }
 }
 
 @media (min-width: 64rem) {
   .th-section {
     --gap: min(13.5vw, 13rem);
-    --bend: 15px;
+    --bend: 10px;
     --rows: 9;
-    padding-block: 7rem;
+    --photo: clamp(24rem, 100svh - var(--nav-height) - 14rem, 36rem);
+    padding-block: 5rem;
+  }
+
+  .th-title {
+    max-width: none;
+    font-size: clamp(2.4rem, 3.8vw, 3.6rem);
   }
 
   .th-times > span {
@@ -502,24 +587,49 @@
   }
 
   .th-bead[data-far="3"] {
-    opacity: 0.45;
+    opacity: 0.5;
     pointer-events: auto;
   }
 
+  /* La foto sube hasta quedar colgando de la cresta. */
   .th-card {
-    max-width: 76rem;
-    min-height: 22rem;
-    grid-template-columns: 17rem minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 3rem;
+    max-width: 82rem;
+    grid-template-areas: "story photo deal";
+    grid-template-columns: minmax(0, 1fr) min(calc(var(--photo) * 0.8), 36vw) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(3.5rem, 5vw, 5.5rem);
+    padding-inline: clamp(2.5rem, 4vw, 5rem);
+    margin-top: calc(-1 * var(--bend) * var(--rows));
   }
 
-  .th-photo {
-    width: 100%;
+  .th-card-story {
+    padding-top: 6rem;
   }
 
   .th-card-deal {
-    border-left: 1px solid rgb(224 188 135 / 0.25);
-    padding-left: 2.5rem;
+    padding-top: 6rem;
+  }
+
+  .th-arrow[data-side="prev"] {
+    left: -1.375rem;
+  }
+
+  .th-arrow[data-side="next"] {
+    right: -1.375rem;
+  }
+
+  .th-foot {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+
+  .th-foot details {
+    width: auto;
+  }
+
+  .th-foot details[open] {
+    width: 100%;
   }
 }
 
@@ -554,12 +664,43 @@
     transition: opacity 0.5s ease-out;
   }
 
-  .th-card > :is(div, figure) {
-    animation: th-in 0.6s var(--ease-enter) both;
+  /* La foto manda; el relato y la decisión la siguen de cerca. */
+  .th-shot {
+    scale: 1.06;
+    transition:
+      opacity 0.45s ease-out,
+      scale 0.8s var(--ease-enter);
   }
 
-  .th-card > div + div {
-    animation-delay: 0.08s;
+  .th-shot[data-shown] {
+    scale: 1;
+  }
+
+  /* Un salto de varias cuentas monta la foto ya elegida: también entra fundiéndose. */
+  @starting-style {
+    .th-shot[data-shown] {
+      opacity: 0;
+      scale: 1.06;
+    }
+  }
+
+  .th-strand[data-spin] + .th-card .th-shot {
+    transition: none;
+  }
+
+  .th-card-story,
+  .th-card-deal {
+    animation: th-in 0.5s var(--ease-enter) 0.06s both;
+  }
+
+  .th-card-deal {
+    animation-delay: 0.12s;
+  }
+
+  .th-arrow {
+    transition:
+      scale 0.16s var(--ease-enter),
+      background-color 0.2s ease-out;
   }
 
   .th-clock i[data-on] {

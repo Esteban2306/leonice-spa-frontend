@@ -24,9 +24,10 @@ const LOOP_FROM = 7;
 const priceOf = (treatment: LandingTreatment) => treatment.promotion?.priceFromThousands ?? treatment.priceFromThousands;
 
 /**
- * La hebra de luz: los tratamientos son cuentas sobre una hebra de cabello. La que llega
- * a la cresta se enciende y su ficha aparece debajo. Se elige tocando, arrastrando o con
- * las flechas; no se mueve sola ni depende del scroll.
+ * La hebra de luz: los tratamientos son cuentas sobre una hebra de cabello en arco. La que
+ * llega a la cresta se enciende y su foto queda colgando de ella, en grande, con el relato a
+ * un lado y la decisión (precio, tiempo y cita) al otro. Se elige tocando, arrastrando o
+ * con las flechas; no se mueve sola ni depende del scroll.
  */
 export function HomeTreatments({
   catalog,
@@ -126,7 +127,28 @@ export function HomeTreatments({
   };
 
   if (!catalog.all.length) return null;
-  const photo = current ? (current.image ?? stills[current.id]) : undefined;
+  // La foto elegida y sus dos vecinas quedan montadas: el cambio es un fundido sin huecos.
+  const near = current
+    ? list.filter((_, position) => Math.abs(loops ? offsetOf(position, spinning ? 0 : index, total) : position - index) <= 1)
+    : [];
+  const photoOf = (treatment: LandingTreatment) => treatment.image ?? stills[treatment.id];
+  // Arrastrar la hebra o la foto pasa de tratamiento.
+  const swipe = {
+    onPointerDown: (event: PointerEvent) => {
+      stopSpin();
+      dragged.current = false;
+      drag.current = event.clientX;
+    },
+    // Ya en pleno arrastre se captura el puntero, para que soltar fuera también cuente.
+    // No al presionar: eso se llevaría el clic de las cuentas.
+    onPointerMove: (event: PointerEvent) => {
+      if (drag.current !== null && Math.abs(event.clientX - drag.current) > 10) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    },
+    onPointerUp: release,
+    onPointerCancel: () => (drag.current = null),
+  };
 
   return (
     <section
@@ -162,6 +184,8 @@ export function HomeTreatments({
               }}
             >
               {option.label}
+              <small aria-hidden="true">{byTime(ordered, option.id).length}</small>
+              <span className="sr-only">, {byTime(ordered, option.id).length} tratamientos</span>
             </button>
           ))}
         </div>
@@ -175,13 +199,7 @@ export function HomeTreatments({
         aria-label="Elige un tratamiento"
         className="th-strand"
         onKeyDown={onKeyDown}
-        onPointerDown={(event) => {
-          stopSpin();
-          dragged.current = false;
-          drag.current = event.clientX;
-        }}
-        onPointerUp={release}
-        onPointerCancel={() => (drag.current = null)}
+        {...swipe}
         onClickCapture={(event) => {
           if (!dragged.current) return;
           event.preventDefault();
@@ -189,9 +207,9 @@ export function HomeTreatments({
         }}
       >
         {/* y = x² en unidades de separación, la misma curva que siguen las cuentas. */}
-        <svg aria-hidden="true" className="th-hair" viewBox="-4 0 8 16" preserveAspectRatio="none" fill="none">
-          <path d="M-4 16 Q0 -16 4 16" vectorEffect="non-scaling-stroke" />
-          <path d="M-4 16.9 Q0 -15 4 15" vectorEffect="non-scaling-stroke" />
+        <svg aria-hidden="true" className="th-hair" viewBox="-5 0 10 25" preserveAspectRatio="none" fill="none">
+          <path d="M-5 25 Q0 -25 5 25" vectorEffect="non-scaling-stroke" />
+          <path d="M-5 26.1 Q0 -24 5 24" vectorEffect="non-scaling-stroke" />
         </svg>
         {list.map((treatment, position) => {
           const offset = loops ? offsetOf(position, index, total) : position - index;
@@ -213,31 +231,13 @@ export function HomeTreatments({
         })}
       </div>
 
-      <div className="th-pager">
-        <button type="button" aria-label="Tratamiento anterior" onClick={() => move(-1)} disabled={!loops && index === 0}>
-          <ChevronLeft className="size-5" aria-hidden="true" />
-        </button>
-        <span className="tabular-nums">
-          {total ? index + 1 : 0} de {total}
-        </span>
-        <button type="button" aria-label="Tratamiento siguiente" onClick={() => move(1)} disabled={!loops && index >= total - 1}>
-          <ChevronRight className="size-5" aria-hidden="true" />
-        </button>
-      </div>
-
       {current && (
-        <article key={current.id} className="th-card" aria-live="polite">
-          <figure className="th-photo">
-            {photo ? (
-              <Image src={photo} alt={`Procedimiento: ${current.name}`} fill unoptimized sizes="(min-width: 64rem) 17rem, 60vw" className="object-cover" />
-            ) : (
-              <span className="th-slot">
-                <ImageIcon className="size-6" strokeWidth={1.25} aria-hidden="true" />
-                <span>Aquí va la foto de {current.name}</span>
-              </span>
-            )}
-          </figure>
-          <div className="th-card-story">
+        <article className="th-card">
+          {/* Se anuncia solo el nombre y la posición, no toda la ficha. */}
+          <p className="sr-only" aria-live={spinning ? "off" : "polite"}>
+            {current.name}, {index + 1} de {total}
+          </p>
+          <div key={`story-${current.id}`} className="th-card-story">
             <h3>{current.name}</h3>
             <p>{current.copy.summary}</p>
             {Boolean(fits[current.id]?.length) && (
@@ -251,7 +251,46 @@ export function HomeTreatments({
               </>
             )}
           </div>
-          <div className="th-card-deal">
+
+          <div className="th-window">
+            <figure className="th-photo" {...swipe}>
+              {near.map((treatment) => {
+                const shown = treatment.id === current.id;
+                const photo = photoOf(treatment);
+                return (
+                  <div key={treatment.id} className="th-shot" data-shown={shown || undefined} aria-hidden={shown ? undefined : true}>
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt={shown ? `Procedimiento: ${treatment.name}` : ""}
+                        fill
+                        unoptimized
+                        draggable={false}
+                        sizes="(min-width: 64rem) 29rem, 90vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <span className="th-slot">
+                        <ImageIcon className="size-6" strokeWidth={1.25} aria-hidden="true" />
+                        <span>Aquí va la foto de {treatment.name}</span>
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </figure>
+            <button type="button" className="th-arrow" data-side="prev" aria-label="Tratamiento anterior" onClick={() => move(-1)} disabled={!loops && index === 0}>
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button type="button" className="th-arrow" data-side="next" aria-label="Tratamiento siguiente" onClick={() => move(1)} disabled={!loops && index >= total - 1}>
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+            <p className="th-count" aria-hidden="true">
+              {(spinning ? 0 : index) + 1} de {total}
+            </p>
+          </div>
+
+          <div key={`deal-${current.id}`} className="th-card-deal">
             <p className="th-price">
               <span>Desde</span>
               <strong>{formatThousandsCop(priceOf(current))}</strong>
