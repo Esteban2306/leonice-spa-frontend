@@ -27,15 +27,25 @@
     0 0 8px 2px rgb(255 190 100 / 0.55);
 }
 
-/* Una sola luz, desde arriba del todo; la fuente no se ve. */
-.hp-toplight {
-  opacity: 0.4;
+/* Lámpara que sigue al puntero en las secciones oscuras (procedimientos e historias). */
+.hp-lamp {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(30% 18% at 50% 0%, #fff6e2, rgb(255 236 200 / 0.4) 45%, transparent 100%),
-    radial-gradient(46% 70% at 50% -4%, rgb(255 232 188 / 0.36), rgb(255 214 150 / 0.14) 52%, transparent 100%),
-    radial-gradient(70% 100% at 50% -10%, rgb(255 204 130 / 0.12), transparent 100%);
+  top: 0;
+  left: 0;
+  width: 44rem;
+  height: 44rem;
+  margin: -22rem 0 0 -22rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 238 196 / 0.72),
+    rgb(255 212 134 / 0.4) 30%,
+    rgb(255 184 92 / 0.14) 62%,
+    transparent
+  );
+  pointer-events: none;
+  transform: translate3d(50vw, 22vh, 0);
+  will-change: transform;
 }
 
 /* La luz indirecta nace detrás del canto y se derrama sobre el mármol. */
@@ -71,30 +81,7 @@
     );
 }
 
-.hp-lamp {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-  pointer-events: none;
-}
 
-/* Luz que acompaña al puntero. */
-.hp-lamp {
-  width: 44rem;
-  height: 44rem;
-  opacity: 0.3;
-  margin: -22rem 0 0 -22rem;
-  background: radial-gradient(
-    closest-side,
-    rgb(255 238 196 / 0.72),
-    rgb(255 212 134 / 0.4) 30%,
-    rgb(255 184 92 / 0.14) 62%,
-    transparent
-  );
-  transform: translate3d(50vw, 22vh, 0);
-  will-change: transform;
-}
 
 /* Aclara el mármol detrás del texto para que las vetas no compitan con él. */
 .hp-copy {
@@ -175,14 +162,12 @@
   transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* El sol de la toma continúa sobre la sección: baña el fondo y alcanza el rostro. */
+/* El sol de la toma continúa sobre el fondo. Termina antes de llegar a la modelo:
+   sobre ella solo brilla el cabello. */
 .hm-sun {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(62% 58% at 2% 0%, rgb(255 232 176 / 0.62), rgb(255 202 120 / 0.22) 48%, transparent 100%),
-    radial-gradient(24% 30% at 54% 30%, rgb(255 190 112 / 0.17), transparent 100%),
-    linear-gradient(118deg, transparent 8%, rgb(255 224 160 / 0.2) 22%, transparent 34%, transparent 41%, rgb(255 224 160 / 0.12) 48%, transparent 58%);
+  background: radial-gradient(38% 62% at 0% 0%, rgb(255 232 176 / 0.6), rgb(255 202 120 / 0.2) 52%, transparent 100%);
 }
 
 /* El cambio: la toma tratada se descubre de izquierda a derecha sobre la reseca. */

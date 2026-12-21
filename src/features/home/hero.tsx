@@ -9,14 +9,12 @@ import { HeroCards, type HeroCard } from "./hero-cards";
 import { HeroCompare } from "./hero-compare";
 import { HeroPhoto } from "./hero-photo";
 import { LitRoom } from "./lit-room";
-import { useLamp } from "./use-lamp";
 import { useShine } from "./use-shine";
 
 import "./room.css";
 
 export function HomeHero({ cards }: { cards: HeroCard[] }) {
   const rootRef = useRef<HTMLElement>(null);
-  useLamp(rootRef);
   useShine(rootRef);
   // Fuera de pantalla el recorrido se detiene, y la barra recupera su vidrio (ver room.css).
   useEffect(() => {
