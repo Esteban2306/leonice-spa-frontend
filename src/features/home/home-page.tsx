@@ -22,6 +22,7 @@ import { HomeTreatments } from "./treatments";
 import { cloudinaryDelivery, cloudinaryVideoPoster } from "@/src/lib/images/cloudinary-loader";
 import { HomeVisit } from "./visit";
 import { PageLight } from "./page-light";
+import { pinFirst } from "./pinned-products";
 import { ProductFlight } from "./product-flight";
 import { ScreenRest } from "./screen-rest";
 import { SectionScenes } from "./section-scenes";
@@ -50,7 +51,8 @@ export function HomePage({
   stories: StoryItem[];
 }) {
   // Paso de productos: envases recortados de los destacados, sin accesorios.
-  const ritualProducts = [...featuredProducts, ...products]
+  const showcase = pinFirst(featuredProducts, products);
+  const ritualProducts = [...showcase, ...products]
     .filter((product, index, list) => list.findIndex((other) => other.id === product.id) === index)
     .filter((product) => !product.variants.every((variant) => variant.brand === "Accesorios"))
     .flatMap((product) =>
@@ -83,10 +85,10 @@ export function HomePage({
   // Cada color es el fondo de su sección; con él se arma la unión con la anterior.
   const sections = [
     { key: "ritual", color: "#FDF8F1", node: <HomeRitual products={ritualProducts} treatments={popular} /> },
-    featuredProducts.length > 0 && {
+    showcase.length > 0 && {
       key: "products",
       color: "#FDF8F1",
-      node: <HomeProducts products={featuredProducts} total={products.length} brands={productBrands(products)} />,
+      node: <HomeProducts products={showcase} total={products.length} brands={productBrands(products)} />,
     },
     catalog.all.length > 0 && { key: "treatments", color: "#062112", node: <HomeTreatments catalog={catalog} fits={fits} stills={stills} /> },
     looks.length > 0 && { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={looks} /> },
