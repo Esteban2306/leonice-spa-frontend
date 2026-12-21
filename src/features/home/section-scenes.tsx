@@ -116,16 +116,6 @@ export function SectionScenes() {
         { enter: 0.94, exit: 0.55, edge: "bottom" },
       );
 
-      // Promesa: la frase llega de cerca, como al enfocar.
-      const pledge = find(SECTION_IDS.promise, "[data-scene]");
-      scene(
-        pledge,
-        (timeline) => {
-          timeline.from(pledge, { scale: 1.14, opacity: 0, duration: 1.2, ease: "power2.out" });
-        },
-        { enter: 0.8, exit: 0.28, edge: "bottom" },
-      );
-
       // Visita: los renglones suben uno tras otro, «un plan» se asienta y la tarjeta se levanta.
       const words = find(SECTION_IDS.contact, ".vs-title");
       scene(

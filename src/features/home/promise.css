@@ -1,0 +1,167 @@
+/* La promesa. Sin movimiento son dos bloques; con movimiento (data-motion) el escenario queda
+   fijo y el mundo de hebras se abre sobre la frase tachada. */
+.pm-section {
+  --pm-tone: #ede3d0;
+  --pm-ink: #062112;
+  position: relative;
+  background: #062112;
+  text-align: center;
+}
+
+.pm-section[data-tone="forest"] {
+  --pm-tone: #0b2c1a;
+  --pm-ink: #fdf8f1;
+}
+
+.pm-generic {
+  display: grid;
+  place-content: center;
+  padding: var(--section-air) 1.25rem;
+  /* La piedra del hero, apenas, sobre el tono con el que llega la sección. */
+  background:
+    /* Arriba queda el tono liso, para que la unión con la sección anterior no se note. */
+    linear-gradient(var(--pm-tone), color-mix(in srgb, var(--pm-tone) 80%, transparent) 30%),
+    url("/hero/marmol.webp") center / cover,
+    var(--pm-tone);
+  color: var(--pm-ink);
+}
+
+.pm-generic p {
+  max-width: 11ch;
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  -webkit-text-stroke: 0.012em currentColor;
+}
+
+.pm-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.pm-strike {
+  position: absolute;
+  top: 56%;
+  right: -0.06em;
+  left: -0.06em;
+  height: max(3px, 0.05em);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a9772f, #e0a94f);
+  transform-origin: left;
+}
+
+.pm-world {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  overflow: clip;
+  padding: var(--section-air) 1.25rem;
+  background: #062112;
+  color: #fdf8f1;
+}
+
+.pm-hair {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: url("/promesa/hebras.webp") center / cover;
+}
+
+/* Sombra tras el texto, y arriba y abajo verde liso para unir con las vecinas. */
+.pm-hair::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 46% at 50% 48%, rgb(4 26 16 / 0.82), rgb(4 26 16 / 0.35) 70%, transparent),
+    linear-gradient(transparent 72%, #062112);
+}
+
+/* La luz que recorre las hebras. */
+.pm-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -30%;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 208 134 / 0.16) 50%, transparent 62%);
+  pointer-events: none;
+}
+
+.pm-plan {
+  max-width: 17ch;
+  margin-inline: auto;
+  font-family: var(--font-heading);
+  font-size: clamp(2.3rem, 5.6vw, 5rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.pm-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.pm-end .pm-name {
+  color: #e6c185;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.pm-end p {
+  max-width: 46ch;
+  color: rgb(242 235 219 / 0.9);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.pm-section[data-motion] {
+  height: 260svh;
+}
+
+.pm-section[data-motion] .pm-stage {
+  position: sticky;
+  top: 0;
+  /* lvh: sin franja oscura cuando el celular esconde su barra. */
+  height: 100lvh;
+  overflow: clip;
+}
+
+.pm-section[data-motion] .pm-generic {
+  height: 100%;
+}
+
+.pm-section[data-motion] .pm-world {
+  position: absolute;
+  inset: 0;
+  padding-block: var(--nav-height) calc(4.5rem + 100lvh - 100svh);
+}
+
+@media (orientation: portrait) {
+  .pm-hair {
+    background-image: url("/promesa/hebras-alto.webp");
+  }
+}
+
+.pm-section[data-motion] .pm-hair,
+.pm-section[data-motion] .pm-glow {
+  will-change: transform;
+}
+
+@media (max-height: 44rem) {
+  .pm-section[data-motion] .pm-plan {
+    font-size: clamp(1.9rem, 7svh, 3rem);
+  }
+
+  .pm-section[data-motion] .pm-end {
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+}
