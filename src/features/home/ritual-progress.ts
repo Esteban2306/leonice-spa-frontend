@@ -12,7 +12,7 @@ export function activeStep(position: number, steps: number): number {
 
 /** Cuánto está destapada la imagen del paso `index` (0 a 1). */
 export function reveal(position: number, index: number): number {
-  // La primera empieza a abrirse mientras la sección todavía va entrando.
-  if (index === 0) return clamp((position + 0.5) / 1.1);
+  // La primera está siempre puesta: al llegar ya hay imagen, sin pantalla en blanco.
+  if (index === 0) return 1;
   return clamp((position - index + 0.25) / 0.55);
 }

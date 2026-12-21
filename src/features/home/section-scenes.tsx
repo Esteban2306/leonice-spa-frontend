@@ -63,7 +63,7 @@ export function SectionScenes() {
       leave(find(SECTION_IDS.home, ".hp-copy"), find(SECTION_IDS.home), { y: -70, opacity: 0.1 }, "top top", "bottom 25%");
 
       // Ritual: el titular se aleja hacia el fondo.
-      const ritual = find(SECTION_IDS.why, ".rt-title");
+      const ritual = find(SECTION_IDS.why, ".rt-heading");
       leave(ritual, ritual, { scale: 0.9, opacity: 0.15 }, "bottom 14%", "bottom -8%");
 
       // Productos: el encabezado se descubre de izquierda a derecha, como al levantar una etiqueta.

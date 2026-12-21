@@ -41,14 +41,6 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room, .vs-scene) 
     will-change: auto;
   }
 
-  /* Segunda sección: el cambio de imagen es un fundido (lo compone la tarjeta gráfica) en vez
-     de una máscara que repinta fotos y video en cada cuadro. La luz diagonal sigue cruzando. */
-  .rt-layer {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: calc(var(--in) - var(--out));
-  }
-
   /* El tapiz lleva menos destellos a la vez. */
   .vs-glint:nth-of-type(odd) {
     display: none;

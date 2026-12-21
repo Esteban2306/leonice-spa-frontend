@@ -9,7 +9,7 @@ import "./page-light.css";
 const TARGETS = [
   "main :is(h1, h2, h3, h4, p, blockquote, figcaption, dt, dd, summary)",
   "main li:not(:has(article, ul, div, button))",
-  "main :is(a, button):not(.th-bead, .tf-pick)",
+  "main :is(a, button):not(.th-bead, .tf-pick, .rt-bottle > a, .rt-nav button)",
   "main [data-product-card]",
   "main :is(.tf-frame, .th-photo, .th-name, .hp-shell)",
   "footer :is(h2, p, li, a, img)",

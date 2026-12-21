@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -13,13 +14,22 @@ import "./ritual.css";
 
 // Solo lo que se puede sostener: se omiten certificaciones y fotos de antes y después.
 const STEPS = [
-  { id: "diagnostico", title: "Diagnóstico personalizado", description: "Antes de tocar tu cabello lo observamos: cuero cabelludo, fibra e historial. El plan nace de lo que necesitas hoy." },
-  { id: "explicacion", title: "Te explicamos cada paso", description: "Sabes qué te vamos a hacer, para qué sirve y cómo cuidar el resultado." },
-  { id: "confort", title: "Confort y calma", description: "Una cabina cálida, pensada para que desconectes mientras trabajamos tu cabello sin prisa." },
-  { id: "productos", title: "Productos profesionales", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y en casa." },
+  { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-lente.webp", alt: "Cabellos ampliados en la pantalla de la microcámara", caption: "Lo que ve la microcámara" } },
+  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", alt: "Espejos iluminados de la cabina del spa", caption: "Nuestra cabina en Granada" } },
+  { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
+  { id: "productos", word: "Cuidamos", title: "El cuidado sigue en tu casa", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y para llevar.", detail: null },
 ];
 
 const DIAGNOSIS_PHOTO = "/ritual/diagnostico.webp";
+// La foto es de 640 px: más aumento que este se vería pixelado.
+const LENS_ZOOM = 1.5;
+// El mismo corte que en ritual.css: desde aquí se ve la columna del detalle.
+const WIDE = "(min-width: 64rem)";
+const subscribeWide = (notify: () => void) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
 // Video del vapor en cabina, propio del spa (720 × 1280), en bucle de ida y vuelta.
 const EXPLAIN_VIDEO = { src: "/ritual/explicacion.mp4", poster: "/ritual/explicacion.jpg" };
 // Lavado en el lavacabezas, propio del spa (576 × 1024).
@@ -69,26 +79,82 @@ function Clip({ src, poster, label, playing }: { src: string; poster?: string; l
   );
 }
 
-/** La imagen propia de cada paso. */
-function Scene({ index, products, playing }: RitualProps & { index: number; playing: boolean }) {
-  if (index === 0) {
-    return (
+/** La foto del diagnóstico con una lupa: donde pasa el mouse se ve de cerca. */
+function Diagnosis() {
+  const lensRef = useRef<HTMLSpanElement>(null);
+  const follow = (event: React.PointerEvent<HTMLDivElement>) => {
+    const lens = lensRef.current;
+    if (!lens || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    // Se lee antes de escribir; el centro se mide por dentro del borde.
+    const half = lens.clientWidth / 2;
+    const width = box.width * LENS_ZOOM;
+    const height = box.height * LENS_ZOOM;
+    lens.style.left = `${x * 100}%`;
+    lens.style.top = `${y * 100}%`;
+    // La foto ampliada se corre para que bajo el centro de la lupa quede ese mismo punto.
+    lens.style.backgroundSize = `${width}px ${height}px`;
+    lens.style.backgroundPosition = `${half - x * width}px ${half - y * height}px`;
+    lens.dataset.ready = "";
+  };
+
+  return (
+    <div className="rt-diagnosis" onPointerEnter={follow} onPointerMove={follow}>
       <Image
         src={DIAGNOSIS_PHOTO}
         alt="Revisión del cuero cabelludo con una microcámara conectada a una tableta"
         fill
         unoptimized
-        sizes="(min-width: 64rem) 22.5rem, 70vw"
+        sizes="(min-width: 64rem) 25rem, 70vw"
         className="object-cover"
       />
+      <span ref={lensRef} aria-hidden="true" className="rt-loupe" style={{ backgroundImage: `url(${DIAGNOSIS_PHOTO})` }} />
+    </div>
+  );
+}
+
+/** El detalle que acompaña a cada paso; en el último, los productos que se llevan. */
+function Detail({ index, products, playing }: RitualProps & { index: number; playing: boolean }) {
+  const detail = STEPS[index].detail;
+  if (!detail) {
+    return (
+      <div className="rt-picks">
+        <p>En tu cuidado usamos, entre otros:</p>
+        <ul>
+          {products.slice(0, 3).map((product) => (
+            <li key={product.id}>
+              <Link href={product.href} tabIndex={playing ? undefined : -1}>
+                {product.name}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
+  return (
+    <figure className="rt-detail" data-round={index === 0 || undefined}>
+      <Image src={detail.src} alt={detail.alt} width={360} height={360} unoptimized />
+      <figcaption>{detail.caption}</figcaption>
+    </figure>
+  );
+}
+
+/** La imagen propia de cada paso. */
+function Scene({ index, products, playing, wide = false }: RitualProps & { index: number; playing: boolean; wide?: boolean }) {
+  if (index === 0) {
+    return <Diagnosis />;
+  }
+
   if (index === 3) {
     return (
-      <ul className="rt-shelf">
+      <ul className="rt-shelf" aria-hidden={wide || undefined}>
         {products.slice(0, 3).map((product) => (
           <li key={product.id} data-product={product.id} className="rt-bottle">
-            <Link href={product.href} tabIndex={playing ? undefined : -1} aria-label={`Ver ${product.name}`}>
+            <Link href={product.href} tabIndex={playing && !wide ? undefined : -1} aria-label={`Ver ${product.name}`}>
               <Image src={product.image} alt="" fill sizes="12rem" className="object-contain object-bottom" />
             </Link>
           </li>
@@ -106,6 +172,7 @@ export function HomeRitual(props: RitualProps) {
   const rootRef = useSectionMotion<HTMLElement>();
   const trackRef = useRef<HTMLDivElement>(null);
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState(false);
 
@@ -119,6 +186,8 @@ export function HomeRitual(props: RitualProps) {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         root.querySelectorAll("img").forEach((image) => {
+          // La columna del detalle no existe en celular: no se descarga.
+          if (image.closest(".rt-side") && !window.matchMedia(WIDE).matches) return;
           image.loading = "eager";
           void image.decode().catch(() => {});
         });
@@ -148,7 +217,6 @@ export function HomeRitual(props: RitualProps) {
       track.querySelectorAll<HTMLElement>("[data-layer]").forEach((layer, index) => {
         layer.style.visibility = shown[index] <= 0 || (shown[index + 1] ?? 0) >= 1 ? "hidden" : "";
       });
-      track.style.setProperty("--thread", Math.min(1, Math.max(0, position / STEPS.length)).toFixed(4));
       setActive(activeStep(position, STEPS.length));
     };
     const schedule = () => {
@@ -189,7 +257,7 @@ export function HomeRitual(props: RitualProps) {
       id={SECTION_IDS.why}
       tabIndex={-1}
       aria-labelledby="home-why-title"
-      className="relative bg-[#FDF8F1] pt-20 outline-none sm:pt-28"
+      className="relative bg-[#FDF8F1] pt-16 outline-none sm:pt-24"
     >
       <RitualTitle id="home-why-title" />
 
@@ -201,42 +269,67 @@ export function HomeRitual(props: RitualProps) {
               <div className="rt-still">
                 <Scene {...props} index={index} playing={false} />
               </div>
-              <h3 className="font-heading text-3xl">{step.title}</h3>
+              <h3 className="font-heading text-3xl text-balance">{step.title}</h3>
               <p className="max-w-[44ch] text-lg leading-relaxed">{step.description}</p>
+              <Detail {...props} index={index} playing />
             </li>
           ))}
         </ol>
       ) : (
         <div ref={trackRef} className="rt-track">
           <div className="rt-stage">
-            <ol className="rt-steps">
+            {/* La palabra del momento, enorme, detrás de todo. */}
+            <div aria-hidden="true" className="rt-words">
               {STEPS.map((step, index) => (
-                <li key={step.id} className="rt-step" data-active={index === active || undefined} data-done={index < active || undefined}>
-                  <button type="button" onClick={() => goTo(index)} aria-current={index === active ? "step" : undefined} className="rt-step-title">
-                    {step.title}
+                <span key={step.id} data-active={index === active || undefined} data-done={index < active || undefined}>
+                  {step.word}
+                </span>
+              ))}
+            </div>
+
+            <ol className="rt-nav" aria-label="Momentos de la cita">
+              {STEPS.map((step, index) => (
+                <li key={step.id} data-active={index === active || undefined} data-done={index < active || undefined}>
+                  <button type="button" onClick={() => goTo(index)} aria-current={index === active ? "step" : undefined}>
+                    {step.word}
                   </button>
-                  <p className="rt-step-text">
-                    <span>{step.description}</span>
-                  </p>
                 </li>
               ))}
             </ol>
+
+            <div className="rt-copy">
+              {STEPS.map((step, index) => (
+                <div key={step.id} className="rt-text" data-active={index === active || undefined} data-done={index < active || undefined}>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
+              ))}
+            </div>
 
             <div className="rt-ghost">
               <div className="rt-veil">
                 {STEPS.map((step, index) => (
                   <div key={step.id} className="rt-layer" data-layer={index} data-active={index === active || undefined} aria-hidden={index === active ? undefined : true}>
-                    <Scene {...props} index={index} playing={seen && index === active} />
+                    <Scene {...props} index={index} playing={seen && index === active} wide={wide} />
                   </div>
                 ))}
               </div>
-              {/* La luz que cruza en diagonal y hace el cambio. */}
+              {/* El filo de luz que hace el cambio. */}
               <span aria-hidden="true" className="rt-light">
-                {STEPS.map((step, index) => (
-                  <span key={step.id} className="rt-beam" data-beam={index} />
+                {STEPS.slice(1).map((step, index) => (
+                  <span key={step.id} className="rt-beam" data-beam={index + 1} />
                 ))}
               </span>
             </div>
+
+            <div className="rt-side">
+              {STEPS.map((step, index) => (
+                <div key={step.id} className="rt-aside" data-active={index === active || undefined} aria-hidden={index === active ? undefined : true} inert={index !== active}>
+                  <Detail {...props} index={index} playing={index === active} />
+                </div>
+              ))}
+            </div>
+
           </div>
         </div>
       )}
