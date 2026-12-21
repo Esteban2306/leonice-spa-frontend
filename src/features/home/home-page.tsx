@@ -10,6 +10,7 @@ import { productBrands } from "./catalog-figures";
 import type { TreatmentVideo } from "./data";
 import { HomeDock } from "./dock";
 import { HomeHero } from "./hero";
+import { heroPicks } from "./hero-picks";
 import { HomeProducts } from "./products";
 import { HomePromise } from "./promise";
 import { HomeRitual } from "./ritual";
@@ -18,7 +19,7 @@ import { publishedStories, seamBetween, type SectionKey } from "./seams";
 import { SectionSeam } from "./section-seam";
 import { HomeTransformations } from "./transformations";
 import { HomeTreatments } from "./treatments";
-import { cloudinaryVideoPoster } from "@/src/lib/images/cloudinary-loader";
+import { cloudinaryDelivery, cloudinaryVideoPoster } from "@/src/lib/images/cloudinary-loader";
 import { HomeVisit } from "./visit";
 import { PageLight } from "./page-light";
 import { ProductFlight } from "./product-flight";
@@ -56,19 +57,6 @@ export function HomePage({
       product.image ? [{ id: product.id, name: product.name, href: landingProductHref(product), image: product.image }] : [],
     )
     .slice(0, 3);
-  // Todos los procedimientos pasan por los paneles.
-  const panels = catalog.all.map((treatment) => {
-      const video = videos.find((item) => item.id === treatment.id);
-      return {
-        id: treatment.id,
-        name: treatment.name,
-        href: landingTreatmentHref(treatment),
-        priceFromThousands: treatment.promotion?.priceFromThousands ?? treatment.priceFromThousands,
-        durationMinutes: treatment.durationMinutes,
-        video: video ? { url: video.videoUrl, posterUrl: video.posterUrl } : null,
-        image: treatment.image,
-      };
-    });
   // Foto fija de cada procedimiento: hoy sale de un fotograma de su video, sin reproducirlo.
   const stills = Object.fromEntries(
     videos.flatMap((video) => {
@@ -76,6 +64,14 @@ export function HomePage({
       return still ? [[video.id, still]] : [];
     }),
   );
+  const cards = heroPicks(catalog.all).map((treatment) => ({
+    id: treatment.id,
+    name: treatment.name,
+    href: landingTreatmentHref(treatment),
+    priceFromThousands: treatment.promotion?.priceFromThousands ?? treatment.priceFromThousands,
+    durationMinutes: treatment.durationMinutes,
+    thumb: treatment.image ? cloudinaryDelivery(treatment.image, 160) : (stills[treatment.id] ?? null),
+  }));
   const looks = publishedStories(stories);
   // Sin historias, la promesa pasa a piedra clara para no juntar dos verdes.
   const tone = looks.length > 0 ? "forest" : "stone";
@@ -97,7 +93,7 @@ export function HomePage({
       <SkipLink />
       <LandingNavbar categories={catalog.categories} products={products} />
       <main id="contenido" tabIndex={-1} className="outline-none">
-        <HomeHero panels={panels} />
+        <HomeHero cards={cards} />
         {sections.map((section, index) => {
           // La primera llega desde el hero, que ya termina en su mismo color.
           const previous = sections[index - 1] ?? { key: "hero" as const, color: section.color };

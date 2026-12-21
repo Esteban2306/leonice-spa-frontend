@@ -7,7 +7,7 @@ main section[data-off] *::after {
   animation-play-state: paused !important;
 }
 
-main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, .vs-scene) {
+main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room, .vs-scene) {
   visibility: hidden;
 }
 
@@ -49,11 +49,7 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, 
     opacity: calc(var(--in) - var(--out));
   }
 
-  /* Las llamas quedan encendidas sin titilar, y el tapiz lleva menos destellos a la vez. */
-  .landing .hp-room .hp-light {
-    animation: none;
-  }
-
+  /* El tapiz lleva menos destellos a la vez. */
   .vs-glint:nth-of-type(odd) {
     display: none;
   }
