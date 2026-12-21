@@ -32,7 +32,7 @@ def skin_guard(shape):
     guard = np.zeros(shape, np.float32)
     face = [[676, 172], [760, 132], [818, 205], [862, 330], [852, 420], [882, 470], [928, 540], [1000, 565], [1070, 605], [1100, 756], [735, 756], [735, 600], [775, 520], [755, 425], [690, 415], [668, 330], [662, 250]]
     ear = [[893, 292], [922, 296], [928, 335], [905, 350], [890, 330]]
-    neck = [[815, 320], [868, 345], [885, 400], [890, 460], [920, 530], [860, 548], [820, 430]]
+    neck = [[815, 320], [868, 345], [892, 400], [912, 460], [940, 530], [860, 548], [820, 430]]
     shoulder = [[552, 756], [560, 660], [585, 600], [636, 562], [646, 600], [624, 690], [604, 756]]
     for points in (face, ear, neck, shoulder):
         cv2.fillPoly(guard, [scaled(points, shape)], 1.0)
@@ -84,10 +84,11 @@ def shine(rgb, hair):
     """Capa transparente con los cabellos que atrapan la luz; en la página la recorre un foco.
     La forma de cada brillo sale de la textura de la foto."""
     l = lab_of(rgb)[..., 0]
-    fine = np.clip(l - local_mean(l, hair, 3), 0, None) / 6
-    broad = np.clip(local_mean(l, hair, 6) - local_mean(l, hair, 46) + 4, 0, None) / 13
-    alpha = hair * np.clip(0.18 + fine * 0.8 + broad * 0.4, 0, 1) * np.clip((50 - l) / 12, 0, 1)
-    colour = np.full((*l.shape, 3), (255, 236, 204), np.uint8)
+    fine = np.clip(local_mean(l, hair, 1.2) - local_mean(l, hair, 4), 0, None) / 6
+    broad = np.clip(local_mean(l, hair, 7) - local_mean(l, hair, 46) + 4, 0, None) / 13
+    # Poca opacidad y un blanco casi neutro: con un crema fuerte el castaño se ve rubio.
+    alpha = hair * np.clip(0.07 + fine * 0.3 + broad * 0.22, 0, 0.46) * np.clip((50 - l) / 12, 0, 1)
+    colour = np.full((*l.shape, 3), (238, 228, 224), np.uint8)
     return np.dstack([colour, (alpha * 255).astype(np.uint8)])
 
 
