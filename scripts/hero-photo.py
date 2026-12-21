@@ -175,6 +175,25 @@ def screen(rgb, light, colour):
     return 255 - (255 - rgb) * (1 - add)
 
 
+def shine(rgb, hair):
+    """Capa transparente con los cabellos que atrapan la luz; en la página la recorre un foco.
+    La forma de cada brillo sale de la textura de la foto."""
+    l = lab_of(rgb)[..., 0]
+    fine = np.clip(l - local_mean(l, hair, 3), 0, None) / 7
+    broad = np.clip(local_mean(l, hair, 6) - local_mean(l, hair, 46) + 4, 0, None) / 14
+    alpha = np.clip(hair * (0.16 + fine * 0.75 + broad * 0.35), 0, 1) * np.clip((52 - l) / 14, 0, 1)
+    # La piel en sombra del cuello puede colarse en la silueta: nunca brilla como cabello.
+    skin = cv2.dilate(skin_guard(l.shape), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(l.shape[1] / 90) | 1,) * 2))
+    alpha *= 1 - skin
+    # Bajo la oreja el cuello queda en penumbra y entra en la silueta: se descarta aparte.
+    neck = np.zeros(l.shape, np.float32)
+    pts = np.array([[815, 320], [868, 345], [890, 400], [912, 460], [935, 520], [955, 548], [860, 548], [820, 430]])
+    cv2.fillPoly(neck, [(pts * [l.shape[1] / 1344, l.shape[0] / 756]).astype(np.int32)], 1.0)
+    alpha *= 1 - cv2.GaussianBlur(neck, (0, 0), l.shape[1] / 450)
+    colour = np.full((*l.shape, 3), (255, 236, 204), np.uint8)
+    return np.dstack([colour, (alpha * 255).astype(np.uint8)])
+
+
 def finish(rgb, hair):
     """Sol de tarde, idéntico para las dos tomas: así la cara no cambia en la transición."""
     h, w, _ = rgb.shape
@@ -227,6 +246,14 @@ def main():
             image.resize((width, round(h * width / w)), Image.LANCZOS).save(OUT / f"modelo-{name}-{label}.webp", quality=86, method=6)
         SIZES.write_text(f'{{ "large": {large} }}\n')
         image.crop((left, 0, left + crop_w, h)).save(OUT / f"modelo-{name}-movil.webp", quality=86, method=6)
+    # El brillo va a la resolución de la toma original: es una luz, no necesita más.
+    glint = Image.fromarray(shine(states["despues"], hair))
+    w, h = glint.width // 2, glint.height // 2
+    glint = glint.resize((w, h), Image.LANCZOS)
+    crop_w = round(h * 0.8)
+    left = min(w - crop_w, round(w * 0.63 - crop_w / 2))
+    glint.save(OUT / "modelo-brillo.webp", quality=78, alpha_quality=80, method=6)
+    glint.crop((left, 0, left + crop_w, h)).save(OUT / "modelo-brillo-movil.webp", quality=78, alpha_quality=80, method=6)
     if "--preview" in sys.argv:
         target = Path(sys.argv[sys.argv.index("--preview") + 1])
         Image.fromarray(np.hstack([states["antes"], states["despues"]])).save(target / "par.png")

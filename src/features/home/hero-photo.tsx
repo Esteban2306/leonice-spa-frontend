@@ -8,6 +8,13 @@ export function HeroPhoto() {
         <HeroLayer state="antes" />
         <div className="hm-after">
           <HeroLayer state="despues" />
+          {/* El foco se mueve y la capa se mueve al revés: el brillo queda pegado al cabello. */}
+          <div data-shine className="hm-shine">
+            <picture data-shine-still>
+              <source media={PORTRAIT} srcSet="/hero/modelo-brillo-movil.webp" />
+              <img src="/hero/modelo-brillo.webp" alt="" draggable={false} decoding="async" />
+            </picture>
+          </div>
         </div>
         <div className="hm-line">
           <span />

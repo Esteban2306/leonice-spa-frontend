@@ -162,6 +162,19 @@
   object-fit: cover;
 }
 
+/* Brillo del cabello tratado: dos franjas de luz, como en un cabello liso y sano.
+   Vive dentro de .hm-after, así el lado reseco nunca brilla. */
+.hm-shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(34% 13% at 68% 42%, #000, transparent), radial-gradient(30% 7% at 70% 68%, #000, transparent);
+  mask-image: radial-gradient(34% 13% at 68% 42%, #000, transparent), radial-gradient(30% 7% at 70% 68%, #000, transparent);
+}
+
+.hp-room[data-shine] :is([data-shine], [data-shine-still]) {
+  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* El sol de la toma continúa sobre la sección: baña el fondo y alcanza el rostro. */
 .hm-sun {
   position: absolute;
@@ -444,6 +457,11 @@
       -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
       mask-image: linear-gradient(transparent, #000 22%, #000 86%, transparent), linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
     }
+  }
+
+  .hm-shine {
+    -webkit-mask-image: radial-gradient(60% 13% at 62% 42%, #000, transparent), radial-gradient(54% 7% at 66% 68%, #000, transparent);
+    mask-image: radial-gradient(60% 13% at 62% 42%, #000, transparent), radial-gradient(54% 7% at 66% 68%, #000, transparent);
   }
 
   .hm-layout {
@@ -788,11 +806,28 @@
       hm-glow 9s ease-in-out 1.4s infinite alternate;
   }
 
+  /* Sin puntero, el brillo baja y vuelve al ritmo del sol. */
+  .hm-shine {
+    animation: hm-gleam 9s ease-in-out infinite alternate;
+  }
+
+  .hm-shine picture {
+    animation: hm-gleam-still 9s ease-in-out infinite alternate;
+  }
+
+  .hp-room[data-shine] :is(.hm-shine, .hm-shine picture) {
+    animation: none;
+  }
+
+  .hp-room:is([data-paused], [data-away]) .hm-shine picture {
+    animation-play-state: paused;
+  }
+
   .hp-room[data-manual] :is(.hm-after, .hm-line, .hm-knob) {
     animation: none;
   }
 
-  .hp-room:is([data-paused], [data-away]) :is(.hm-after, .hm-line, .hm-knob, .hm-stage, .hm-sun) {
+  .hp-room:is([data-paused], [data-away]) :is(.hm-after, .hm-line, .hm-knob, .hm-stage, .hm-sun, .hm-shine) {
     animation-play-state: paused;
   }
 }
@@ -868,6 +903,24 @@
 @keyframes hm-breathe {
   to {
     scale: 1.035;
+  }
+}
+
+@keyframes hm-gleam {
+  from {
+    translate: -5% -26%;
+  }
+  to {
+    translate: 4% 20%;
+  }
+}
+
+@keyframes hm-gleam-still {
+  from {
+    translate: 5% 26%;
+  }
+  to {
+    translate: -4% -20%;
   }
 }
 
