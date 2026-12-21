@@ -274,8 +274,24 @@
     0 28px 40px -24px rgb(84 56 18 / 0.6);
 }
 
-.rt-detail[data-round] img {
-  border-radius: 50%;
+.rt-detail[data-wide] img {
+  width: 100%;
+}
+
+.rt-inset {
+  position: absolute;
+  z-index: 1;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: min(54%, 11rem);
+  height: auto;
+  border: 3px solid #fff6e4;
+  border-radius: 0.75rem;
+  box-shadow: 0 14px 26px -10px rgb(20 12 2 / 0.65);
+}
+
+.rt-still .rt-inset {
+  display: none;
 }
 
 .rt-detail figcaption {
@@ -385,11 +401,15 @@
     aspect-ratio: 9 / 16;
   }
 
+  .rt-inset {
+    display: none;
+  }
+
   .rt-side {
     display: grid;
     grid-area: 1 / 3;
     justify-self: start;
-    width: min(17rem, 100%);
+    width: min(21rem, 100%);
     align-self: end;
     padding-bottom: 2rem;
   }

@@ -14,15 +14,16 @@ import "./ritual.css";
 
 // Solo lo que se puede sostener: se omiten certificaciones y fotos de antes y después.
 const STEPS = [
-  { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-lente.webp", alt: "Microcámara revisando el cabello de cerca", caption: "La microcámara, de cerca" } },
-  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", alt: "Espejo iluminado de la cabina del spa", caption: "Nuestra cabina en Granada" } },
-  { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
+  { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-pantalla.webp", width: 400, height: 300, alt: "Pantalla con el cuero cabelludo y la raíz del cabello ampliados", caption: "Así se ve en la pantalla" } },
+  { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-cabina.webp", width: 360, height: 360, alt: "Espejo iluminado de la cabina del spa", caption: "Nuestra cabina en Granada" } },
+  { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", width: 360, height: 360, alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
   { id: "productos", word: "Cuidamos", title: "El cuidado sigue en tu casa", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y para llevar.", detail: null },
 ];
 
-const DIAGNOSIS_PHOTO = "/ritual/diagnostico.webp";
-// La foto es de 640 px: más aumento que este se vería pixelado.
-const LENS_ZOOM = 1.5;
+// Tamaño real y punto de encuadre (la microcámara) de la foto del diagnóstico.
+const DIAGNOSIS_PHOTO = { src: "/ritual/diagnostico-camara.webp", width: 1024, height: 1260, x: 0.38, y: 0.45 };
+// Más aumento que este ya se vería blando en pantallas grandes.
+const LENS_ZOOM = 1.8;
 // El mismo corte que en ritual.css: desde aquí se ve la columna del detalle.
 const WIDE = "(min-width: 64rem)";
 const subscribeWide = (notify: () => void) => {
@@ -90,27 +91,34 @@ function Diagnosis() {
     const y = (event.clientY - box.top) / box.height;
     // Se lee antes de escribir; el centro se mide por dentro del borde.
     const half = lens.clientWidth / 2;
-    const width = box.width * LENS_ZOOM;
-    const height = box.height * LENS_ZOOM;
+    // La foto cubre el marco y sobra por un lado: la lupa parte de ese mismo encuadre.
+    const cover = Math.max(box.width / DIAGNOSIS_PHOTO.width, box.height / DIAGNOSIS_PHOTO.height);
+    const shownWidth = DIAGNOSIS_PHOTO.width * cover;
+    const shownHeight = DIAGNOSIS_PHOTO.height * cover;
+    const offsetX = (box.width - shownWidth) * DIAGNOSIS_PHOTO.x;
+    const offsetY = (box.height - shownHeight) * DIAGNOSIS_PHOTO.y;
     lens.style.left = `${x * 100}%`;
     lens.style.top = `${y * 100}%`;
     // La foto ampliada se corre para que bajo el centro de la lupa quede ese mismo punto.
-    lens.style.backgroundSize = `${width}px ${height}px`;
-    lens.style.backgroundPosition = `${half - x * width}px ${half - y * height}px`;
+    lens.style.backgroundSize = `${shownWidth * LENS_ZOOM}px ${shownHeight * LENS_ZOOM}px`;
+    lens.style.backgroundPosition = `${half - (x * box.width - offsetX) * LENS_ZOOM}px ${half - (y * box.height - offsetY) * LENS_ZOOM}px`;
     lens.dataset.ready = "";
   };
 
   return (
     <div className="rt-diagnosis" onPointerEnter={follow} onPointerMove={follow}>
       <Image
-        src={DIAGNOSIS_PHOTO}
-        alt="Revisión del cuero cabelludo con una microcámara conectada a una tableta"
+        src={DIAGNOSIS_PHOTO.src}
+        alt="Revisión del cuero cabelludo con una microcámara"
         fill
         unoptimized
         sizes="(min-width: 64rem) 25rem, 70vw"
         className="object-cover"
+        style={{ objectPosition: `${DIAGNOSIS_PHOTO.x * 100}% ${DIAGNOSIS_PHOTO.y * 100}%` }}
       />
-      <span ref={lensRef} aria-hidden="true" className="rt-loupe" style={{ backgroundImage: `url(${DIAGNOSIS_PHOTO})` }} />
+      {/* En celular no hay columna de detalle: la pantalla va sobre la foto. */}
+      <Image src={STEPS[0].detail!.src} alt={STEPS[0].detail!.alt} width={400} height={300} unoptimized className="rt-inset" />
+      <span ref={lensRef} aria-hidden="true" className="rt-loupe" style={{ backgroundImage: `url(${DIAGNOSIS_PHOTO.src})` }} />
     </div>
   );
 }
@@ -136,8 +144,8 @@ function Detail({ index, products, playing }: RitualProps & { index: number; pla
     );
   }
   return (
-    <figure className="rt-detail" data-round={index === 0 || undefined}>
-      <Image src={detail.src} alt={detail.alt} width={360} height={360} unoptimized />
+    <figure className="rt-detail" data-wide={detail.width > detail.height || undefined}>
+      <Image src={detail.src} alt={detail.alt} width={detail.width} height={detail.height} unoptimized />
       <figcaption>{detail.caption}</figcaption>
     </figure>
   );
