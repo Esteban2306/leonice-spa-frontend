@@ -247,9 +247,12 @@ function MessagesView({ actions }: { actions: ConduitActions }) {
                   label: message.status,
                   tone: "gray" as StatusTone,
                 };
-                const cancellable = ["PENDING", "QUEUED", "FAILED"].includes(
-                  message.status,
-                );
+                const cancellable = [
+                  "PENDING",
+                  "QUEUED",
+                  "RETRYING",
+                  "FAILED",
+                ].includes(message.status);
                 return (
                   <Fragment key={message.id}>
                     <tr className="border-b border-tertiary/15">
