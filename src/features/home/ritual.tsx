@@ -16,7 +16,7 @@ import "./ritual.css";
 const STEPS = [
   { id: "diagnostico", word: "Observamos", title: "Miramos lo que el espejo no muestra", description: "Con microcámara revisamos cuero cabelludo y fibra, y preguntamos por tu historial. De ahí sale tu plan.", detail: { src: "/ritual/detalle-pantalla.webp", width: 400, height: 300, alt: "Pantalla con el cuero cabelludo y la raíz del cabello ampliados", caption: "Así se ve en la pantalla" } },
   { id: "explicacion", word: "Explicamos", title: "Sabes qué te haremos antes de empezar", description: "Qué vamos a usar, para qué sirve y cómo cuidar el resultado en casa.", detail: { src: "/ritual/detalle-maquina.webp", width: 960, height: 720, alt: "Equipo de vapor con luz roja durante un tratamiento en cabina", caption: "El equipo de vapor, en nuestra cabina" } },
-  { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: { src: "/ritual/detalle-lavado.webp", width: 360, height: 360, alt: "Manos lavando el cabello en el lavacabezas", caption: "El lavado, con las manos" } },
+  { id: "confort", word: "Relajamos", title: "Un rato para no hacer nada", description: "Lavacabezas, vapor tibio y una cabina cálida. Trabajamos tu cabello sin prisa.", detail: null },
   { id: "productos", word: "Cuidamos", title: "El cuidado sigue en tu casa", description: "Elegimos cada producto según lo que tu cabello necesita, en cabina y para llevar.", detail: null },
 ];
 
@@ -49,8 +49,15 @@ export interface RitualProduct {
   image: string;
 }
 
+export interface RitualLink {
+  id: string;
+  name: string;
+  href: string;
+}
+
 interface RitualProps {
   products: RitualProduct[];
+  treatments: RitualLink[];
 }
 
 function Clip({ src, poster, label, playing }: { src: string; poster?: string; label: string; playing: boolean }) {
@@ -123,24 +130,34 @@ function Diagnosis() {
   );
 }
 
-/** El detalle que acompaña a cada paso; en el último, los productos que se llevan. */
-function Detail({ index, products, playing }: RitualProps & { index: number; playing: boolean }) {
-  const detail = STEPS[index].detail;
+/** Lista de enlaces que acompaña un paso. */
+function Picks({ label, links, playing }: { label: string; links: RitualLink[]; playing: boolean }) {
+  if (links.length === 0) return null;
+  return (
+    <div className="rt-picks">
+      <p>{label}</p>
+      <ul>
+        {links.map((link) => (
+          <li key={link.id}>
+            <Link href={link.href} tabIndex={playing ? undefined : -1}>
+              {link.name}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** El detalle que acompaña a cada paso: una imagen, los tratamientos o los productos. */
+function Detail({ index, products, treatments, playing }: RitualProps & { index: number; playing: boolean }) {
+  const { id, detail } = STEPS[index];
   if (!detail) {
-    return (
-      <div className="rt-picks">
-        <p>Para seguir en casa:</p>
-        <ul>
-          {products.slice(0, 3).map((product) => (
-            <li key={product.id}>
-              <Link href={product.href} tabIndex={playing ? undefined : -1}>
-                {product.name}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+    return id === "confort" ? (
+      <Picks label="Los más populares:" links={treatments} playing={playing} />
+    ) : (
+      <Picks label="Para seguir en casa:" links={products.slice(0, 3)} playing={playing} />
     );
   }
   return (
@@ -152,7 +169,7 @@ function Detail({ index, products, playing }: RitualProps & { index: number; pla
 }
 
 /** La imagen propia de cada paso. */
-function Scene({ index, products, playing, wide = false }: RitualProps & { index: number; playing: boolean; wide?: boolean }) {
+function Scene({ index, products, treatments, playing, wide = false }: RitualProps & { index: number; playing: boolean; wide?: boolean }) {
   if (index === 0) {
     return <Diagnosis />;
   }
@@ -173,7 +190,22 @@ function Scene({ index, products, playing, wide = false }: RitualProps & { index
   if (index === 1) {
     return <Clip {...EXPLAIN_VIDEO} label="Tratamiento con vapor en la cabina del spa" playing={playing} />;
   }
-  return <Clip {...CALM_VIDEO} label="Lavado de cabello en el lavacabezas del spa" playing={playing} />;
+  return (
+    <>
+      <Clip {...CALM_VIDEO} label="Lavado de cabello en el lavacabezas del spa" playing={playing} />
+      {/* En celular no hay columna de detalle: los tratamientos van sobre el video. */}
+      <ul className="rt-chips" aria-hidden={wide || undefined}>
+        {treatments.map((treatment) => (
+          <li key={treatment.id}>
+            <Link href={treatment.href} tabIndex={playing && !wide ? undefined : -1}>
+              {treatment.name}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
 
 export function HomeRitual(props: RitualProps) {

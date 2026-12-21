@@ -290,7 +290,48 @@
   box-shadow: 0 14px 26px -10px rgb(20 12 2 / 0.65);
 }
 
-.rt-still .rt-inset {
+.rt-chips {
+  position: absolute;
+  z-index: 1;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  max-width: calc(100% - 1rem);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.rt-chips a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 246 228 / 0.94);
+  color: #062112;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Teléfonos muy pequeños: en dos filas, para que quepan en la foto. */
+@media (max-width: 22rem), (max-height: 38rem) {
+  .rt-chips {
+    left: 0.5rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .rt-chips a {
+    padding-inline: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+.rt-still :is(.rt-inset, .rt-chips) {
   display: none;
 }
 
@@ -401,7 +442,8 @@
     aspect-ratio: 9 / 16;
   }
 
-  .rt-inset {
+  .rt-inset,
+  .rt-chips {
     display: none;
   }
 

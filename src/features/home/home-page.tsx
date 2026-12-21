@@ -57,6 +57,11 @@ export function HomePage({
       product.image ? [{ id: product.id, name: product.name, href: landingProductHref(product), image: product.image }] : [],
     )
     .slice(0, 3);
+  // Los tres que se enlazan en el paso de descanso, en este orden.
+  const popular = ["alisado", "color-terapia", "terapia-de-rehabilitacion"].flatMap((slug) => {
+    const treatment = catalog.all.find((item) => item.slug === slug);
+    return treatment ? [{ id: treatment.id, name: treatment.name, href: landingTreatmentHref(treatment) }] : [];
+  });
   // Foto fija de cada procedimiento: hoy sale de un fotograma de su video, sin reproducirlo.
   const stills = Object.fromEntries(
     videos.flatMap((video) => {
@@ -77,7 +82,7 @@ export function HomePage({
   const tone = looks.length > 0 ? "forest" : "stone";
   // Cada color es el fondo de su sección; con él se arma la unión con la anterior.
   const sections = [
-    { key: "ritual", color: "#FDF8F1", node: <HomeRitual products={ritualProducts} /> },
+    { key: "ritual", color: "#FDF8F1", node: <HomeRitual products={ritualProducts} treatments={popular} /> },
     featuredProducts.length > 0 && {
       key: "products",
       color: "#FDF8F1",
