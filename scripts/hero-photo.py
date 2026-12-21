@@ -1,6 +1,5 @@
 """Fotos del hero: a partir de dos tomas alineadas que entrega el spa, deja las copias
-web en public/hero y la capa de brillo del cabello. La piel y el fondo no se aclaran,
-salvo un recuadro de luz de ventana en el rostro.
+web en public/hero y la capa de brillo del cabello. La piel y el fondo no se tocan.
 
 La silueta de hair_mask es la de esta pose: con otra toma hay que volver a trazarla.
 
@@ -92,16 +91,6 @@ def shine(rgb, hair):
     return np.dstack([colour, (alpha * 255).astype(np.uint8)])
 
 
-def window_light(rgb, hair):
-    """Un recuadro de sol en el rostro, inclinado como los haces del fondo. Nada más se aclara."""
-    patch = np.zeros(hair.shape, np.float32)
-    cv2.fillPoly(patch, [scaled([[712, 232], [796, 262], [772, 334], [688, 304]], hair.shape)], 1.0)
-    patch = cv2.GaussianBlur(patch, (0, 0), hair.shape[1] / 480) * (1 - np.clip(hair * 2, 0, 1))
-    add = (patch * 0.42)[..., None] * np.array([255, 206, 140], np.float32) / 255
-    out = 255 - (255 - rgb.astype(np.float32)) * (1 - add)
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
 def enlarge(rgb):
     """El doble de tamaño con bordes definidos, mejor que lo que hace el navegador al ampliar."""
     big = cv2.resize(rgb, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
@@ -128,7 +117,7 @@ def main():
         hair = cv2.resize(mask, (big.shape[1], big.shape[0]), interpolation=cv2.INTER_LINEAR)
         if name == "antes":
             big = matte(big, hair)
-        states[name], masks[name] = window_light(big, hair), hair
+        states[name], masks[name] = np.clip(big, 0, 255).astype(np.uint8), hair
     OUT.mkdir(parents=True, exist_ok=True)
     for name, pixels in states.items():
         image = Image.fromarray(pixels)
