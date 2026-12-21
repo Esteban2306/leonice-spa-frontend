@@ -13,6 +13,7 @@ export function HeroPhoto() {
           <span />
         </div>
       </div>
+      <div data-glow className="hm-sun" />
     </div>
   );
 }

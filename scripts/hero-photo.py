@@ -78,27 +78,80 @@ def rgb_of(lab):
     return np.clip(cv2.cvtColor(lab, cv2.COLOR_Lab2RGB) * 255, 0, 255)
 
 
+def noise(shape, sx, sy, seed):
+    """Ruido suave en [-1, 1], estirado según la dirección de los cabellos."""
+    field = np.random.default_rng(seed).standard_normal(shape).astype(np.float32)
+    field = cv2.GaussianBlur(field, (0, 0), sigmaX=sx, sigmaY=sy)
+    return np.clip(field / (field.std() * 2), -1, 1)
+
+
+def warp(image, dx, dy):
+    h, w = dx.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    return cv2.remap(image, x + dx, y + dy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+
+
+def skin_guard(shape):
+    """1 donde hay cara, cuello o pecho: ahí no se deforma ni se añaden cabellos."""
+    h, w = shape
+    pts = np.array([[678, 178], [760, 140], [818, 205], [862, 330], [852, 420], [882, 470], [928, 540], [1000, 565], [1070, 605], [1100, 756], [735, 756], [735, 600], [775, 520], [755, 425], [690, 415], [668, 330], [664, 250]])
+    guard = np.zeros(shape, np.float32)
+    cv2.fillPoly(guard, [(pts * [w / 1344, h / 756]).astype(np.int32)], 1.0)
+    return cv2.GaussianBlur(guard, (0, 0), 3)
+
+
 def dry(rgb, hair):
-    """Opaco: sin brillos, negros levantados, color apagado y ceniciento."""
+    """Maltratado: quebrado y esponjado con sus propios píxeles, cabellos sueltos,
+    sin brillo y con las puntas quemadas. No se dibuja ningún trazo."""
+    h, w = hair.shape
+    k = w / 1344
+    y = np.mgrid[0:h, 0:w][0].astype(np.float32) / h
+    guard = skin_guard((h, w))
+    ends = np.clip((y - 0.22) / 0.55, 0, 1)
+
+    # 1. Color y textura: mate, castaño apagado, puntas más claras y rojizas.
     lab = lab_of(rgb)
     l, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
-    base = local_mean(l, hair, 14)
-    flat = base * 0.45 + l * 0.55  # apaga las bandas de luz
-    detail = l - local_mean(l, hair, 1.4)  # aspereza: el grano de cada cabello
-    # Solo se aclara lo que de verdad es cabello oscuro: la sombra del fondo quedaría gris.
-    core = np.clip((36 - l) / 14, 0, 1)
-    lift = np.clip(flat * 0.86 + 13 + detail * 1.7 - l, -12, 14)
-    l2 = l + lift * core
-    ash = 1 - core * 0.55
-    return rgb_of(np.dstack([l2, a * ash, b * (1 - core * 0.38)]).astype(np.float32))
+    core = np.clip((48 - l) / 20, 0, 1) * hair
+    flat = local_mean(l, hair, 16 * k) * 0.55 + l * 0.45
+    fine = l - local_mean(l, hair, 1.6 * k)
+    grit = noise((h, w), 0.8 * k, 3 * k, 3)
+    l2 = l + (flat + 5 + fine * 1.8 + grit * 4 + ends * 13 - l) * core
+    a2 = a * (1 - core * 0.12) + ends * core * 2.5
+    b2 = b * (1 + core * 0.05) + ends * core * 5.5
+    out = rgb_of(np.dstack([l2, a2, b2]).astype(np.float32))
+
+    # 2. Quebrado: cada mechón se desvía por su lado, más hacia las puntas.
+    reach = cv2.dilate(hair, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(17 * k) | 1,) * 2))
+    # Abajo los mechones cruzan la piel en diagonal: ahí se deforma menos para que no ondule.
+    lower = 1 - 0.65 * np.clip((y - 0.62) / 0.2, 0, 1)
+    weight = cv2.GaussianBlur(reach, (0, 0), 5 * k) * (1 - guard) * (0.35 + 0.65 * ends) * lower
+    dx = (noise((h, w), 3.5 * k, 26 * k, 11) * 3.2 + noise((h, w), 1.3 * k, 14 * k, 12) * 0.9 + noise((h, w), 16 * k, 48 * k, 13) * 6) * k * weight
+    dy = noise((h, w), 9 * k, 9 * k, 14) * 1.6 * k * weight
+    out = warp(out.astype(np.float32), dx, dy)
+
+    # 3. Cabellos sueltos: los cabellos finos de la propia foto, abiertos hacia afuera.
+    grey = lab_of(rgb)[..., 0]
+    strands = np.clip((cv2.GaussianBlur(grey, (0, 0), 2.2 * k) - grey - 2.2) / 5, 0, 1) * cv2.erode(hair, np.ones((3, 3)))
+    centre = w * 0.66
+    side = np.tanh((np.mgrid[0:h, 0:w][1].astype(np.float32) - centre) / (40 * k))
+    colour = np.array([78, 54, 38], np.float32)
+    for seed, push, alpha in ((21, 10, 0.7), (31, 20, 0.5), (41, 32, 0.3)):
+        sx = (-side * push + noise((h, w), 18 * k, 34 * k, seed) * 17 + noise((h, w), 7 * k, 14 * k, seed + 1) * 2) * k
+        sy = (noise((h, w), 24 * k, 24 * k, seed + 2) * 12 + push * 0.35) * k
+        loose = np.clip(warp(strands, sx, sy), 0, 1)
+        loose *= (1 - guard) * (1 - cv2.GaussianBlur(hair, (0, 0), 2 * k) * 0.75)
+        loose = (loose * alpha)[..., None]
+        out = out * (1 - loose) + colour * loose
+    return np.clip(out, 0, 255)
 
 
 def healthy(rgb, hair):
     """Brillante: color más profundo y las bandas de luz que ya tiene, realzadas."""
     lab = lab_of(rgb)
     l, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
-    band = l - local_mean(l, hair, 22)
-    fine = l - local_mean(l, hair, 2)
+    band = l - local_mean(l, hair, 44)
+    fine = l - local_mean(l, hair, 4)
     shine = np.clip(l - 18, 0, None)
     lit = l * 0.86 + np.clip(band, 0, None) * 0.95 + shine * 0.3 + fine * 0.35
     # En el borde, donde el cabello se mezcla con el fondo, no se realza: saldría un halo.
@@ -107,25 +160,59 @@ def healthy(rgb, hair):
     return rgb_of(np.dstack([l2, a * 1.14, b * 1.1]).astype(np.float32))
 
 
-def finish(rgb):
-    """Acabado idéntico para las dos, así la cara no cambia en la transición."""
-    h, w, _ = rgb.shape
+def spot(shape, cx, cy, rx, ry, angle=0.0):
+    """Mancha de luz suave, en fracciones del ancho y del alto."""
+    h, w = shape
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    glow = np.exp(-(((x - w * 0.24) / (w * 0.34)) ** 2 + ((y - h * 0.3) / (h * 0.6)) ** 2))[..., None]
-    out = rgb + glow * np.array([14, 9, 2], np.float32)
-    edge = np.clip(((x - w * 0.55) / (w * 0.75)) ** 2 + ((y - h * 0.45) / (h * 0.85)) ** 2 - 0.25, 0, 1)[..., None]
-    out = out * (1 - edge * 0.16)
-    out = out + np.random.default_rng(7).normal(0, 1.6, (h, w, 1))
+    u, v = x / w - cx, (y / h - cy) * h / w
+    c, s = np.cos(angle), np.sin(angle)
+    return np.exp(-(((u * c + v * s) / rx) ** 2 + ((v * c - u * s) / ry) ** 2))[..., None]
+
+
+def screen(rgb, light, colour):
+    """Suma luz sin quemar los claros."""
+    add = np.clip(light * np.array(colour, np.float32) / 255, 0, 1)
+    return 255 - (255 - rgb) * (1 - add)
+
+
+def finish(rgb, hair):
+    """Sol de tarde, idéntico para las dos tomas: así la cara no cambia en la transición."""
+    h, w, _ = rgb.shape
+    background = 1 - np.clip(cv2.GaussianBlur(hair, (0, 0), 3), 0, 1)[..., None]
+    out = rgb.astype(np.float32)
+    # Fondo: el foco del sol y dos haces inclinados que entran por la ventana.
+    out = screen(out, spot((h, w), 0.08, 0.02, 0.34, 0.26) * background, (255, 214, 140))
+    for cx, width, power in ((0.24, 0.045, 0.34), (0.37, 0.022, 0.24)):
+        out = screen(out, spot((h, w), cx, 0.34, 0.42, width, 0.62) * power * background, (255, 220, 150))
+    # Rostro y hombro: luz cálida desde el mismo lado.
+    out = screen(out, spot((h, w), 0.50, 0.33, 0.075, 0.14) * 0.36, (255, 186, 112))
+    out = screen(out, spot((h, w), 0.56, 0.80, 0.10, 0.07) * 0.2, (255, 180, 105))
+    out *= np.array([1.025, 1.0, 0.955], np.float32)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    edge = np.clip(((x - w * 0.5) / (w * 0.78)) ** 2 + ((y - h * 0.42) / (h * 0.9)) ** 2 - 0.3, 0, 1)[..., None]
+    out = out * (1 - edge * 0.2)
+    out += np.random.default_rng(7).normal(0, 2.1, (h, w, 1))
     return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def enlarge(rgb):
+    """El doble de tamaño con bordes definidos, mejor que lo que hace el navegador al ampliar."""
+    big = cv2.resize(rgb, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+    soft = cv2.GaussianBlur(big, (0, 0), 1.6)
+    detail = big - soft
+    detail *= np.clip((np.abs(detail).mean(axis=2, keepdims=True) - 0.7) / 2.5, 0, 1)  # no realza el ruido
+    return np.clip(big + detail * 0.85, 0, 255).astype(np.uint8)
 
 
 def main():
     sano, reseco = load("modelo-sano.webp"), load("modelo-reseco.webp")
     mask = hair_mask(sano, reseco)
-    hair = mask[..., 0].astype(np.float32)
+    sano, reseco = enlarge(sano), enlarge(reseco)
+    hair = cv2.resize(mask[..., 0].astype(np.float32), (sano.shape[1], sano.shape[0]), interpolation=cv2.INTER_LINEAR)
+    mask = hair[..., None]
     states = {
-        "despues": finish(healthy(sano, hair) * mask + sano * (1 - mask)),
-        "antes": finish(dry(reseco, hair) * mask + reseco * (1 - mask)),
+        "despues": finish(healthy(sano, hair) * mask + sano * (1 - mask), hair),
+        "antes": finish(dry(reseco, hair), hair),
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, pixels in states.items():
@@ -137,9 +224,9 @@ def main():
         # Nombres fijos: una toma más grande no cambia las rutas, solo el ancho declarado.
         large = min(w, 2400)
         for label, width in (("960", 960), ("grande", large)):
-            image.resize((width, round(h * width / w)), Image.LANCZOS).save(OUT / f"modelo-{name}-{label}.webp", quality=84, method=6)
+            image.resize((width, round(h * width / w)), Image.LANCZOS).save(OUT / f"modelo-{name}-{label}.webp", quality=86, method=6)
         SIZES.write_text(f'{{ "large": {large} }}\n')
-        image.crop((left, 0, left + crop_w, h)).save(OUT / f"modelo-{name}-movil.webp", quality=84, method=6)
+        image.crop((left, 0, left + crop_w, h)).save(OUT / f"modelo-{name}-movil.webp", quality=86, method=6)
     if "--preview" in sys.argv:
         target = Path(sys.argv[sys.argv.index("--preview") + 1])
         Image.fromarray(np.hstack([states["antes"], states["despues"]])).save(target / "par.png")
