@@ -115,41 +115,6 @@ export function SectionScenes() {
         },
         { enter: 0.94, exit: 0.55, edge: "bottom" },
       );
-
-      // Visita: los renglones suben uno tras otro, «un plan» se asienta y la tarjeta se levanta.
-      const words = find(SECTION_IDS.contact, ".vs-title");
-      scene(
-        words,
-        (timeline) => {
-          if (!words) return;
-          const [first, plan, last] = words.children;
-          // Al salir se deshace al revés: primero el renglón de abajo, que es el que aún se ve.
-          timeline
-            .from(first, { y: 70, opacity: 0 })
-            .from(plan, { scale: 1.4, opacity: 0, duration: 1.4, ease: "expo.out" }, 0.15)
-            .from(last, { y: 70, opacity: 0 }, 0.4);
-        },
-        { exit: 0.24, edge: "bottom" },
-      );
-
-      // La tarjeta no tiene tiempo propio: se funde al ritmo del scroll, al llegar y al irse.
-      const card = find(SECTION_IDS.contact, ".vs-card");
-      if (card) {
-        const clamp = gsap.utils.clamp(0, 1);
-        const fade = gsap.quickTo(card, "opacity", { duration: 0.25, ease: "power1.out" });
-        const lift = gsap.quickTo(card, "y", { duration: 0.25, ease: "power1.out" });
-        const paint = () => {
-          const view = window.innerHeight;
-          const top = layoutTop(card) - window.scrollY;
-          // Aparece entre el borde de abajo y el 72 % de la pantalla; se va cuando su final sube.
-          const arriving = clamp((view - top) / (view * 0.28));
-          const leaving = clamp((top + card.offsetHeight - view * 0.15) / (view * 0.45));
-          fade(Math.min(arriving, leaving));
-          lift(36 * (1 - arriving));
-        };
-        gsap.set(card, { opacity: 0 });
-        ScrollTrigger.create({ start: 0, end: "max", onUpdate: paint, onRefresh: paint });
-      }
     });
 
     return () => mm.revert();

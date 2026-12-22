@@ -80,7 +80,8 @@
 }
 
 .seam[data-seam="frame"] .seam-mark {
-  inset: 35% 0 0;
+  /* Dos píxeles de solape abajo: si no, por redondeo asoma una raya clara. */
+  inset: 35% 0 -2px;
   background: var(--to);
   border-top: 1px solid #fffaec;
   border-radius: clamp(14px, 2.4vw, 32px) clamp(14px, 2.4vw, 32px) 0 0;

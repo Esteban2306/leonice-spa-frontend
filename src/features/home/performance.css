@@ -7,7 +7,7 @@ main section[data-off] *::after {
   animation-play-state: paused !important;
 }
 
-main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room, .vs-scene) {
+main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room) {
   visibility: hidden;
 }
 
@@ -39,11 +39,6 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room, .vs-scene) 
 
   .th-spot {
     will-change: auto;
-  }
-
-  /* El tapiz lleva menos destellos a la vez. */
-  .vs-glint:nth-of-type(odd) {
-    display: none;
   }
 
   /* El filo de las uniones sin halo: se redibuja en cada cuadro de scroll. */
