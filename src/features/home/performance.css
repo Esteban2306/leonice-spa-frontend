@@ -7,7 +7,7 @@ main section[data-off] *::after {
   animation-play-state: paused !important;
 }
 
-main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, .vs-scene) {
+main section[data-off] :is(.hp-niche, .hp-dawn, .th-scene, .tf-room) {
   visibility: hidden;
 }
 
@@ -41,21 +41,9 @@ main section[data-off] :is(.hp-niche, .hp-dawn, .hp-spill, .th-scene, .tf-room, 
     will-change: auto;
   }
 
-  /* Segunda sección: el cambio de imagen es un fundido (lo compone la tarjeta gráfica) en vez
-     de una máscara que repinta fotos y video en cada cuadro. La luz diagonal sigue cruzando. */
-  .rt-layer {
-    -webkit-mask-image: none;
-    mask-image: none;
-    opacity: calc(var(--in) - var(--out));
-  }
-
-  /* Las llamas quedan encendidas sin titilar, y el tapiz lleva menos destellos a la vez. */
-  .landing .hp-room .hp-light {
-    animation: none;
-  }
-
-  .vs-glint:nth-of-type(odd) {
-    display: none;
+  /* El filo de las uniones sin halo: se redibuja en cada cuadro de scroll. */
+  .seam-edge {
+    filter: none;
   }
 
   /* Las tarjetas de producto que aún no han entrado de lado no se pintan. */

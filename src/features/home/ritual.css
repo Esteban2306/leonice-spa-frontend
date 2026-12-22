@@ -1,17 +1,17 @@
-/* Recorrido en cuatro pasos: el escenario queda fijo y el scroll cambia la imagen.
-   Las imágenes no tienen marco: aparecen como un velo sobre el fondo y una luz difusa,
-   de la esquina inferior derecha hacia arriba a la izquierda, hace el relevo. */
+/* La cita en cuatro momentos: el escenario queda fijo y el scroll cambia la escena.
+   Al centro la imagen, enmarcada en la misma luz del hero; a un lado el texto, al otro un
+   detalle, y detrás la palabra del momento. Se animan clip-path, translate, scale y opacity. */
 .rt-track {
-  --r0: 0;
+  --r0: 1;
   --r1: 0;
   --r2: 0;
   --r3: 0;
-  --thread: 0;
   position: relative;
-  height: 440svh;
+  height: 360svh;
 }
 
 .rt-stage {
+  --media: min(46svh, calc(100svh - var(--nav-height) - 23rem), 34rem);
   position: sticky;
   top: 0;
   display: flex;
@@ -19,113 +19,142 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
-  padding: calc(var(--nav-height) + 0.75rem) 1.25rem 4.75rem;
+  gap: 1rem;
+  overflow: hidden;
+  isolation: isolate;
+  padding: calc(var(--nav-height) + 0.5rem) 1.25rem 5rem;
+}
+
+/* Luz cálida detrás de la imagen. */
+.rt-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(46% 52% at 50% 44%, rgb(255 214 150 / 0.4), rgb(255 224 176 / 0.14) 55%, transparent);
+}
+
+.rt-words {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rt-words span {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  color: rgb(169 119 47 / 0.16);
+  font-family: var(--font-heading);
+  font-size: clamp(4.5rem, 19vw, 19rem);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -46% 0;
+}
+
+.rt-words span[data-done] {
+  translate: -54% 0;
+}
+
+.rt-words span[data-active] {
+  opacity: 1;
+  translate: -50% 0;
 }
 
 .rt-ghost {
   position: relative;
-  order: 1;
-  height: min(52svh, 40rem);
-  aspect-ratio: 9 / 16;
+  width: min(100%, 20rem);
+  height: var(--media);
   flex: none;
+  border-radius: 1.5rem;
+  /* El filo encendido del hero, a la escala de la foto. */
+  box-shadow:
+    0 0 0 1px rgb(255 240 205),
+    0 0 0 6px #fff6e4,
+    0 0 0 7px rgb(191 146 80 / 0.35),
+    0 0 28px 8px rgb(255 196 112 / 0.4),
+    0 40px 60px -30px rgb(84 56 18 / 0.55);
 }
 
-/* El velo: solo el borde se funde con el fondo; el centro queda nítido. */
-.rt-veil::after,
-.rt-still::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  inset: -1px;
-  background:
-    linear-gradient(90deg, #fdf8f1, rgb(253 248 241 / 0.35) 2%, rgb(253 248 241 / 0) 5%, rgb(253 248 241 / 0) 95%, rgb(253 248 241 / 0.35) 98%, #fdf8f1),
-    linear-gradient(180deg, #fdf8f1, rgb(253 248 241 / 0.35) 1.5%, rgb(253 248 241 / 0) 4%, rgb(253 248 241 / 0) 94%, rgb(253 248 241 / 0.35) 97%, #fdf8f1);
-  pointer-events: none;
-}
-
-.rt-veil {
+.rt-veil,
+.rt-light {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .rt-still {
   position: relative;
   width: min(20rem, 85vw);
   aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 1.5rem;
 }
 
-/* Cada capa entra con la luz (--in) y se retira cuando llega la siguiente (--out). */
+/* Cada escena sube y cubre a la anterior, acercándose un poco mientras llega. */
 .rt-layer {
-  --soft: 38%;
   --in: 0;
-  --out: 0;
-  --a: calc(var(--in) * (100% + var(--soft)));
-  --b: calc(var(--out) * (100% + var(--soft)));
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  clip-path: inset(calc((1 - var(--in)) * 100%) 0 0 0);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to top left, #000 calc(var(--a) - var(--soft)), transparent var(--a)), linear-gradient(to top left, transparent calc(var(--b) - var(--soft)), #000 var(--b));
-  mask-image: linear-gradient(to top left, #000 calc(var(--a) - var(--soft)), transparent var(--a)), linear-gradient(to top left, transparent calc(var(--b) - var(--soft)), #000 var(--b));
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 
 .rt-layer[data-active] {
   pointer-events: auto;
 }
 
+.rt-layer:not([data-layer="3"]) > * {
+  scale: calc(1.18 - var(--in) * 0.18);
+}
+
 .rt-layer[data-layer="0"] {
   --in: var(--r0);
-  --out: var(--r1);
 }
 
 .rt-layer[data-layer="1"] {
   --in: var(--r1);
-  --out: var(--r2);
 }
 
 .rt-layer[data-layer="2"] {
   --in: var(--r2);
-  --out: var(--r3);
 }
 
 .rt-layer[data-layer="3"] {
   --in: var(--r3);
+  background:
+    radial-gradient(70% 34% at 50% 58%, #fff3d6, transparent),
+    linear-gradient(180deg, #f3e2c4, #e9cfa3 70%, #d9b67f);
 }
 
-/* Banda de luz muy ancha y sin filo. Es un degradado fijo que se desplaza en diagonal
-   (solo translate), dentro de un velo que le quita los bordes. */
 .rt-light {
-  position: absolute;
   z-index: 4;
-  inset: -12% -34%;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
-  mask-image: radial-gradient(closest-side, #000 40%, transparent);
 }
 
+/* El filo viaja con el borde de la escena que entra. */
 .rt-beam {
   --r: 0;
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top left,
-    transparent 14%,
-    rgb(255 190 96 / 0.14) 30%,
-    rgb(255 218 148 / 0.5) 43%,
-    rgb(255 244 218 / 0.72) 50%,
-    rgb(255 218 148 / 0.5) 57%,
-    rgb(255 190 96 / 0.14) 70%,
-    transparent 86%
-  );
-  translate: calc((0.5 - var(--r)) * 85%) calc((0.5 - var(--r)) * 85%);
-  /* Solo se ve mientras cruza. */
-  opacity: calc(var(--r) * (1 - var(--r)) * 5);
+  translate: 0 calc((1 - var(--r)) * 100%);
+  opacity: calc(var(--r) * (1 - var(--r)) * 8);
 }
 
-.rt-beam[data-beam="0"] {
-  --r: var(--r0);
+.rt-beam::before {
+  content: "";
+  position: absolute;
+  top: -2rem;
+  right: 0;
+  left: 0;
+  height: 4rem;
+  background:
+    linear-gradient(#fff8e8, #fff8e8) center / 100% 2px no-repeat,
+    linear-gradient(transparent, rgb(255 214 140 / 0.75), transparent);
 }
 
 .rt-beam[data-beam="1"] {
@@ -138,6 +167,379 @@
 
 .rt-beam[data-beam="3"] {
   --r: var(--r3);
+}
+
+/* La lupa del diagnóstico. */
+.rt-diagnosis {
+  position: absolute;
+  inset: 0;
+}
+
+.rt-loupe {
+  position: absolute;
+  z-index: 2;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid #fff6e4;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  box-shadow: 0 16px 30px -10px rgb(20 12 2 / 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease-out,
+    scale 0.4s var(--ease-enter);
+  scale: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rt-diagnosis {
+    cursor: crosshair;
+  }
+
+  .rt-diagnosis:hover .rt-loupe[data-ready] {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- Texto ---------- */
+.rt-copy {
+  display: grid;
+  width: 100%;
+  max-width: 30rem;
+  text-align: center;
+}
+
+/* Las cuatro comparten celda: la altura no salta al cambiar. */
+/* Solo se ocultan a la vista: el lector de pantalla recibe los cuatro. */
+.rt-text {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  opacity: 0;
+  translate: 0 26px;
+}
+
+.rt-text[data-done] {
+  translate: 0 -26px;
+}
+
+.rt-text[data-active] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.rt-text h3 {
+  color: #062112;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 3.6vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.08;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.014em currentColor;
+}
+
+.rt-text p {
+  max-width: 36ch;
+  margin-inline: auto;
+  color: rgb(6 33 18 / 0.88);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------- Detalle ---------- */
+.rt-side {
+  display: none;
+}
+
+.rt-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.rt-detail img {
+  width: min(15rem, 100%);
+  height: auto;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0 0 5px #fff6e4,
+    0 0 0 6px rgb(191 146 80 / 0.35),
+    0 28px 40px -24px rgb(84 56 18 / 0.6);
+}
+
+.rt-detail[data-wide] img {
+  width: 100%;
+}
+
+.rt-inset {
+  position: absolute;
+  z-index: 1;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: min(54%, 11rem);
+  height: auto;
+  border: 3px solid #fff6e4;
+  border-radius: 0.75rem;
+  box-shadow: 0 14px 26px -10px rgb(20 12 2 / 0.65);
+}
+
+.rt-chips {
+  position: absolute;
+  z-index: 1;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  max-width: calc(100% - 1rem);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.rt-chips a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 246 228 / 0.94);
+  color: #062112;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Teléfonos muy pequeños: en dos filas, para que quepan en la foto. */
+@media (max-width: 22rem), (max-height: 38rem) {
+  .rt-chips {
+    left: 0.5rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .rt-chips a {
+    padding-inline: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+.rt-still :is(.rt-inset, .rt-chips) {
+  display: none;
+}
+
+.rt-detail figcaption {
+  color: #4f3f22;
+  font-size: 0.9rem;
+}
+
+.rt-picks {
+  width: 100%;
+  max-width: 17rem;
+  color: #062112;
+}
+
+.rt-picks p {
+  padding-bottom: 0.5rem;
+  color: #4f3f22;
+  font-size: 0.9rem;
+}
+
+.rt-picks li {
+  border-top: 1px solid rgb(6 33 18 / 0.16);
+}
+
+.rt-picks a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.rt-picks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Avance ---------- */
+.rt-nav {
+  order: 1;
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 40rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.rt-nav button {
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  cursor: pointer;
+  border-top: 2px solid rgb(6 33 18 / 0.16);
+  color: rgb(6 33 18 / 0.66);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition:
+    color 0.3s ease-out,
+    border-color 0.3s ease-out;
+}
+
+.rt-nav [data-done] button {
+  border-color: #bf9250;
+}
+
+.rt-nav [data-active] button {
+  border-color: #062112;
+  color: #062112;
+}
+
+@media (min-width: 40rem) {
+  .rt-nav button {
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .rt-stage {
+    --media: min(calc(100svh - var(--nav-height) - 8.5rem), 42rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    place-content: center;
+    align-items: center;
+    column-gap: clamp(2.5rem, 5vw, 6rem);
+    row-gap: 2rem;
+    padding: calc(var(--nav-height) + 1rem) clamp(1.5rem, 5vw, 5rem) 1.5rem;
+  }
+
+  .rt-copy {
+    grid-area: 1 / 1;
+    justify-self: end;
+    text-align: left;
+  }
+
+  .rt-text p {
+    margin-inline: 0;
+  }
+
+  .rt-ghost {
+    grid-area: 1 / 2;
+    width: auto;
+    aspect-ratio: 9 / 16;
+  }
+
+  .rt-inset,
+  .rt-chips {
+    display: none;
+  }
+
+  .rt-side {
+    display: grid;
+    grid-area: 1 / 3;
+    justify-self: start;
+    width: min(21rem, 100%);
+    align-self: end;
+    padding-bottom: 2rem;
+  }
+
+  .rt-aside {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 0 20px;
+    visibility: hidden;
+  }
+
+  .rt-aside[data-active] {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+  }
+
+  .rt-nav {
+    order: 0;
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: center;
+  }
+
+  .rt-words span {
+    top: auto;
+    bottom: 4rem;
+  }
+}
+
+/* Celular acostado: la imagen a un lado y el texto al otro. */
+@media (max-width: 63.99rem) and (orientation: landscape) and (max-height: 32rem) {
+  .rt-stage {
+    --media: calc(100svh - var(--nav-height) - 5rem);
+    display: grid;
+    grid-template-columns: auto minmax(0, 24rem);
+    place-content: center;
+    align-items: center;
+    column-gap: 2rem;
+    row-gap: 0.75rem;
+    padding: calc(var(--nav-height) + 0.25rem) 1.25rem 4.5rem;
+  }
+
+  .rt-ghost {
+    grid-area: 1 / 1 / 3 / 2;
+    width: auto;
+    aspect-ratio: 9 / 16;
+  }
+
+  .rt-copy {
+    grid-area: 1 / 2;
+  }
+
+  .rt-nav {
+    grid-area: 2 / 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rt-words span {
+    transition:
+      translate 1.1s var(--ease-enter),
+      opacity 0.6s ease-out;
+  }
+
+  .rt-text {
+    transition:
+      translate 0.7s var(--ease-enter),
+      opacity 0.35s ease-out;
+  }
+
+  .rt-text[data-active] {
+    transition:
+      translate 0.7s var(--ease-enter) 0.08s,
+      opacity 0.45s ease-out 0.08s;
+  }
+
+  .rt-aside {
+    transition:
+      translate 0.6s var(--ease-enter),
+      opacity 0.35s ease-out,
+      visibility 0s 0.35s;
+  }
+
+  .rt-aside[data-active] {
+    transition:
+      translate 0.6s var(--ease-enter) 0.16s,
+      opacity 0.4s ease-out 0.16s;
+  }
 }
 
 /* Productos: envases recortados, sin fondo, sobre una sombra de apoyo. */
@@ -154,7 +556,7 @@
   position: absolute;
   inset: 0;
   border-radius: 0.75rem;
-  transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 0.4s var(--ease-enter);
 }
 
 .rt-bottle > a:hover {
@@ -171,196 +573,32 @@
   background: radial-gradient(closest-side, rgb(52 30 6 / 0.45), transparent);
 }
 
+/* Los dos kits arriba y el envase que luego viaja, grande y al frente. */
 .rt-bottle:nth-child(1) {
-  bottom: 24%;
-  left: 29%;
+  bottom: 14%;
+  left: 14%;
   z-index: 2;
-  width: 42%;
+  width: 72%;
   height: 40%;
 }
 
-/* Los dos kits, grandes y un poco más arriba, detrás del envase del centro. */
 .rt-bottle:nth-child(2) {
-  bottom: 36%;
-  left: -2%;
-  width: 44%;
-  height: 44%;
+  bottom: 50%;
+  left: 2%;
+  width: 52%;
+  height: 40%;
 }
 
 .rt-bottle:nth-child(3) {
-  right: -2%;
-  bottom: 36%;
-  width: 44%;
-  height: 44%;
+  right: 2%;
+  bottom: 50%;
+  width: 52%;
+  height: 40%;
 }
 
 /* Las fotos de los kits traen aire por debajo: la sombra sube hasta su base. */
 .rt-bottle:nth-child(n + 2)::after {
   bottom: 9%;
-}
-
-/* El estante es más ancho que las fotos de los otros pasos, y sin velo en los bordes. */
-.rt-layer[data-layer="3"] {
-  right: -24%;
-  left: -24%;
-}
-
-.rt-veil::after {
-  transition: opacity 0.5s ease-out;
-}
-
-.rt-veil:has(.rt-layer[data-layer="3"][data-active])::after {
-  opacity: 0;
-}
-
-@media (min-width: 64rem) {
-  .rt-layer[data-layer="3"] {
-    right: -45%;
-    left: -45%;
-  }
-}
-
-
-/* ---------- Pasos ---------- */
-.rt-steps {
-  position: relative;
-  order: 2;
-  width: 100%;
-  max-width: 30rem;
-  text-align: center;
-}
-
-/* En celular se lee solo el paso en curso; arriba, cuatro marcas de avance. */
-.rt-step {
-  display: none;
-}
-
-.rt-step[data-active] {
-  display: block;
-}
-
-.rt-step-title {
-  min-height: 2.75rem;
-  cursor: pointer;
-  color: #062112;
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.rt-step-text {
-  color: rgb(6 33 18 / 0.9);
-  font-size: 1.05rem;
-  line-height: 1.55;
-}
-
-@media (min-width: 64rem) {
-  .rt-stage {
-    padding-bottom: 1.25rem;
-    flex-direction: row;
-    justify-content: center;
-    gap: clamp(4rem, 11vw, 14rem);
-  }
-
-  .rt-ghost {
-    order: 2;
-    height: min(calc(100svh - var(--nav-height) - 4.5rem), 40rem);
-  }
-
-  .rt-steps {
-    z-index: 1;
-    width: min(34rem, 42vw);
-    padding-left: 2.5rem;
-    text-align: left;
-  }
-
-  /* El hilo: una hebra que se enciende a medida que avanzas. */
-  .rt-steps::before,
-  .rt-steps::after {
-    content: "";
-    position: absolute;
-    top: 1.4rem;
-    bottom: 1.4rem;
-    left: 0.45rem;
-    width: 2px;
-    border-radius: 2px;
-    background: rgb(6 33 18 / 0.14);
-  }
-
-  .rt-steps::after {
-    background: linear-gradient(180deg, #bf9250, #ffb648);
-    box-shadow: 0 0 10px 1px rgb(255 178 72 / 0.7);
-    transform: scaleY(var(--thread));
-    transform-origin: top;
-  }
-
-  .rt-step,
-  .rt-step[data-active] {
-    position: relative;
-    display: block;
-    padding-block: clamp(0.5rem, 1.8vh, 1.1rem);
-  }
-
-  /* Cada parada es una llama que se prende al llegar. */
-  .rt-step::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    top: calc(clamp(0.5rem, 1.8vh, 1.1rem) + 0.85rem);
-    left: -2.5rem;
-    width: 1rem;
-    height: 1rem;
-    border: 2px solid rgb(6 33 18 / 0.25);
-    border-radius: 50%;
-    background: #fdf8f1;
-    transition:
-      background-color 0.4s ease-out,
-      border-color 0.4s ease-out,
-      box-shadow 0.4s ease-out;
-  }
-
-  .rt-step[data-done]::before {
-    border-color: #bf9250;
-    background: #bf9250;
-  }
-
-  .rt-step[data-active]::before {
-    border-color: #ffb648;
-    background: #fff3cf;
-    box-shadow: 0 0 0 5px rgb(255 182 72 / 0.22), 0 4px 14px 2px rgb(255 168 60 / 0.75);
-  }
-
-  .rt-step-title {
-    font-size: clamp(1.6rem, 2.7vw, 2.7rem);
-    text-align: left;
-    opacity: 0.62;
-    transition: opacity 0.4s ease-out;
-  }
-
-  .rt-step-title:hover,
-  .rt-step[data-active] .rt-step-title {
-    opacity: 1;
-  }
-
-  /* La descripción se despliega solo en el paso en curso. */
-  .rt-step-text {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.4s ease-out;
-  }
-
-  .rt-step-text > span {
-    overflow: hidden;
-  }
-
-  .rt-step[data-active] .rt-step-text {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
 }
 
 /* ---------- Titular: criterio clínico y alma de spa ---------- */
@@ -378,9 +616,15 @@
   text-align: center;
 }
 
-.rt-title-lead {
-  font-size: 0.5em;
-  letter-spacing: 0;
+.rt-lead {
+  margin: 0.5rem auto 0;
+  max-width: 40ch;
+  padding-inline: 1.25rem;
+  color: rgb(6 33 18 / 0.86);
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .rt-title-focus,
@@ -392,7 +636,6 @@
 }
 
 .rt-title-focus {
-  margin-top: 0.2em;
   padding: 0.04em 0.32em 0.1em;
 }
 
@@ -468,12 +711,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rt-title-lead,
   .rt-title-focus,
   .rt-title-soul {
     transition:
       opacity 0.7s ease-out,
-      translate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      translate 0.9s var(--ease-enter);
   }
 
   .rt-title-focus {
@@ -487,7 +729,7 @@
   /* El enfoque se cierra sobre las palabras. */
   .rt-reticle {
     transition:
-      scale 0.9s cubic-bezier(0.65, 0, 0.25, 1) 0.45s,
+      scale 0.9s var(--ease-move) 0.45s,
       opacity 0.4s ease-out 0.45s;
   }
 
@@ -496,7 +738,7 @@
   }
 
   .rt-strand path {
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.7s;
+    transition: stroke-dashoffset 1.8s var(--ease-move) 0.7s;
   }
 
   .rt-strand path:nth-of-type(2) {
@@ -507,7 +749,7 @@
     transition-delay: 1s;
   }
 
-  .rt-title[data-wait] :is(.rt-title-lead, .rt-title-focus, .rt-title-soul) {
+  .rt-title[data-wait] :is(.rt-title-focus, .rt-title-soul) {
     opacity: 0;
     translate: 0 28px;
     transition: none;

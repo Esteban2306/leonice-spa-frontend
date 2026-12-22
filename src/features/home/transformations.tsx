@@ -2,35 +2,17 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, ImageIcon, MoveHorizontal, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoveHorizontal, Pause, Play } from "lucide-react";
 
 import { BookingLink } from "@/src/features/landing/components/action-link";
-import { storiesContent, type StoryItem } from "@/src/features/landing/content/landing-content";
+import { storiesContent } from "@/src/features/landing/content/landing-content";
 import { SECTION_IDS } from "@/src/features/landing/lib/site-config";
 import { fillRing, offsetOf } from "./rotation";
+import type { PublishedStory } from "./seams";
 import { useLamp } from "./use-lamp";
 
 import "./room.css";
 import "./transformations.css";
-
-interface Look {
-  id: string;
-  treatment: string;
-  quote: string | null;
-  author: string | null;
-  before: string | null;
-  after: string | null;
-}
-
-// Espacios reservados mientras no haya fotos publicadas: sin nombres ni frases inventadas.
-const SLOTS: Look[] = [1, 2, 3, 4, 5].map((number) => ({
-  id: `espacio-${number}`,
-  treatment: "Nombre del tratamiento",
-  quote: null,
-  author: null,
-  before: null,
-  after: null,
-}));
 
 /** Cada cuánto pasa a la siguiente. */
 const TURN_MS = 6000;
@@ -44,21 +26,9 @@ const subscribeReduced = (notify: () => void) => {
 // "Transformaciones, no reseñas de cinco estrellas": la primera palabra va en grande.
 const [HEADLINE, ...REST] = storiesContent.title.split(", ");
 
-function Photo({ look, state }: { look: Look; state: "before" | "after" }) {
-  const src = look[state];
+function Photo({ look, state }: { look: PublishedStory; state: "before" | "after" }) {
   const name = state === "before" ? "antes" : "después";
-  if (src) {
-    return <Image src={src} alt={`Foto del ${name}: ${look.treatment}`} fill sizes="(min-width: 64rem) 19rem, 66vw" className="object-cover" draggable={false} />;
-  }
-  return (
-    <span className="tf-slot" data-state={state}>
-      <span className="tf-slot-mark">
-        <ImageIcon className="size-6" strokeWidth={1.25} aria-hidden="true" />
-        <span>Aquí va la foto</span>
-        <span>del {name}</span>
-      </span>
-    </span>
-  );
+  return <Image src={look[state]} alt={`Foto del ${name}: ${look.treatment}`} fill sizes="(min-width: 64rem) 19rem, 66vw" className="object-cover" draggable={false} />;
 }
 
 function setCut(frame: HTMLElement, value: number) {
@@ -93,12 +63,10 @@ function glide(frame: HTMLElement, to: number, delay: number, duration: number) 
  * separa el antes (a su izquierda) del después (a su derecha). Todo está dentro de un
  * hueco en la pared, como el del hero, y las tarjetas reciben su luz.
  */
-export function HomeTransformations({ stories }: { stories: StoryItem[] }) {
-  const published = stories.filter((story) => !story.sample && story.before && story.after);
-  // Una sola historia se muestra sola; con pocas, los puestos que faltan quedan marcados.
-  const single = published.length === 1;
-  const looks: Look[] = single ? published : [...published, ...SLOTS.slice(published.length)];
-  const ring = single ? looks : fillRing(looks, 7);
+export function HomeTransformations({ stories }: { stories: PublishedStory[] }) {
+  // Una sola historia se muestra sola; con varias, se repiten hasta llenar el abanico.
+  const single = stories.length === 1;
+  const ring = single ? stories : fillRing(stories, 7);
 
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => true);
   const [active, setActive] = useState(0);
@@ -362,9 +330,15 @@ export function HomeTransformations({ stories }: { stories: StoryItem[] }) {
                       type="button"
                       className="tf-pick"
                       tabIndex={Math.abs(offset) === 1 ? 0 : -1}
-                      aria-label={look.before ? `Ver ${look.treatment}` : "Ver otra transformación"}
-                      onClick={() => {
-                        if (!swiped.current) show(position);
+                      aria-label={`Ver ${offset < 0 ? "la anterior" : "la siguiente"}: ${look.treatment}`}
+                      onClick={(event) => {
+                        if (swiped.current) return;
+                        show(position);
+                        // Con teclado este botón desaparece: el foco pasa al control de la tarjeta.
+                        if (event.detail !== 0) return;
+                        window.requestAnimationFrame(() =>
+                          stageRef.current?.querySelector<HTMLElement>(".tf-range")?.focus({ preventScroll: true }),
+                        );
                       }}
                     />
                   )}
@@ -402,7 +376,7 @@ export function HomeTransformations({ stories }: { stories: StoryItem[] }) {
           <BookingLink
             size="lg"
             variant="ink"
-            message={current.before ? `Hola, vi el resultado de ${current.treatment} y quiero un cambio así.` : "Hola, quiero un cambio en mi cabello. ¿Me orientan?"}
+            message={`Hola, vi el resultado de ${current.treatment} y quiero un cambio así.`}
           >
             Quiero un cambio así
           </BookingLink>
