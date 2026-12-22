@@ -87,7 +87,8 @@ export function SectionScenes() {
       // Procedimientos: el título baja como un telón. La hebra tiene su propio giro (treatments.tsx).
       const head = find(SECTION_IDS.treatments, ".th-head");
       scene(head, (timeline) => {
-        timeline.from(head, { y: -56, opacity: 0, duration: 1.2 });
+        // Solo el título: los filtros de tiempo no se desvanecen, siguen siendo pulsables.
+        if (head?.firstElementChild) timeline.from(head.firstElementChild, { y: -56, opacity: 0, duration: 1.2 });
       });
 
       // Transformaciones: las dos frases se encuentran y el abanico se acerca.

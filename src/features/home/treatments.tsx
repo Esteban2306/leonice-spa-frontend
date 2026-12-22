@@ -201,7 +201,8 @@ export function HomeTreatments({
         onKeyDown={onKeyDown}
         {...swipe}
         onClickCapture={(event) => {
-          if (!dragged.current) return;
+          // Un clic de teclado (detail 0) no viene de un arrastre.
+          if (!dragged.current || event.detail === 0) return;
           event.preventDefault();
           event.stopPropagation();
         }}
@@ -222,7 +223,10 @@ export function HomeTreatments({
               aria-current={offset === 0 ? "true" : undefined}
               tabIndex={offset === 0 ? 0 : -1}
               style={{ "--o": Math.max(-4, Math.min(4, offset)) } as CSSProperties}
-              onClick={() => setActive(position)}
+              onClick={() => {
+                stopSpin();
+                setActive(position);
+              }}
             >
               <span aria-hidden="true" className="th-light" />
               <span className="th-name">{treatment.name}</span>
@@ -272,7 +276,7 @@ export function HomeTreatments({
                     ) : (
                       <span className="th-slot">
                         <ImageIcon className="size-6" strokeWidth={1.25} aria-hidden="true" />
-                        <span>Aquí va la foto de {treatment.name}</span>
+                        <span>{treatment.name}</span>
                       </span>
                     )}
                   </div>

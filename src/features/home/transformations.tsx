@@ -331,8 +331,14 @@ export function HomeTransformations({ stories }: { stories: PublishedStory[] }) 
                       className="tf-pick"
                       tabIndex={Math.abs(offset) === 1 ? 0 : -1}
                       aria-label={`Ver ${offset < 0 ? "la anterior" : "la siguiente"}: ${look.treatment}`}
-                      onClick={() => {
-                        if (!swiped.current) show(position);
+                      onClick={(event) => {
+                        if (swiped.current) return;
+                        show(position);
+                        // Con teclado este botón desaparece: el foco pasa al control de la tarjeta.
+                        if (event.detail !== 0) return;
+                        window.requestAnimationFrame(() =>
+                          stageRef.current?.querySelector<HTMLElement>(".tf-range")?.focus({ preventScroll: true }),
+                        );
                       }}
                     />
                   )}
