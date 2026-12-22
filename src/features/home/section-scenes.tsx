@@ -105,7 +105,7 @@ export function SectionScenes() {
           if (!fan) return;
           // Tres tiempos, cada uno de abajo hacia arriba: primero la del centro, luego las dos de
           // al lado y al final las de los bordes. Se anima el marco: la tarjeta ya lleva su
-          // propia posición en curva y no se toca. Al salir se deshace al revés.
+          // propia posición en la galería y no se toca. Al salir se deshace al revés.
           const beats = [["0"], ["-1", "1"], ["-2", "2"]];
           beats.forEach((offsets, beat) => {
             const frames = offsets.flatMap((offset) =>
@@ -114,7 +114,7 @@ export function SectionScenes() {
             if (frames.length) timeline.from(frames, { y: 110, opacity: 0, duration: 0.95, ease: "power3.out" }, beat * 0.34);
           });
         },
-        { enter: 0.94, exit: 0.55, edge: "bottom" },
+        { enter: 0.94, exit: 0.35, edge: "bottom" },
       );
     });
 

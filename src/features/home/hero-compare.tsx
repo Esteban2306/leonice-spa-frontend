@@ -50,7 +50,6 @@ export function HeroCompare({ rootRef }: { rootRef: RefObject<HTMLElement | null
         />
       </span>
       <span aria-hidden="true">Con brillo</span>
-      <small>Imagen ilustrativa</small>
     </div>
   );
 }

@@ -14,6 +14,14 @@ import { useLamp } from "./use-lamp";
 import "./room.css";
 import "./transformations.css";
 
+/** Una pieza del abanico: una historia con sus dos fotos, o un espacio que aún las espera. */
+type Look = PublishedStory | { id: string; before: null };
+
+// Sin historias publicadas la sección se ve igual, sin fingir resultados, nombres ni frases.
+const EMPTY: Look[] = [1, 2, 3, 4, 5, 6, 7].map((number) => ({ id: `espacio-${number}`, before: null }));
+
+const nameOf = (look: Look) => (look.before ? look.treatment : "Próximamente");
+
 /** Cada cuánto pasa a la siguiente. */
 const TURN_MS = 6000;
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -26,9 +34,11 @@ const subscribeReduced = (notify: () => void) => {
 // "Transformaciones, no reseñas de cinco estrellas": la primera palabra va en grande.
 const [HEADLINE, ...REST] = storiesContent.title.split(", ");
 
-function Photo({ look, state }: { look: PublishedStory; state: "before" | "after" }) {
+function Photo({ look, state }: { look: Look; state: "before" | "after" }) {
+  // Sin foto queda el mismo mármol, apagado de un lado y encendido del otro.
+  if (!look.before) return <span className="tf-stone" data-state={state} />;
   const name = state === "before" ? "antes" : "después";
-  return <Image src={look[state]} alt={`Foto del ${name}: ${look.treatment}`} fill sizes="(min-width: 64rem) 19rem, 66vw" className="object-cover" draggable={false} />;
+  return <Image src={look[state]} alt={`Foto del ${name}: ${look.treatment}`} fill sizes="(min-width: 64rem) 30rem, 70vw" className="object-cover" draggable={false} />;
 }
 
 function setCut(frame: HTMLElement, value: number) {
@@ -59,14 +69,14 @@ function glide(frame: HTMLElement, to: number, delay: number, duration: number) 
 }
 
 /**
- * Abanico de transformaciones: gira solo, y en la tarjeta del frente una luz recta
- * separa el antes (a su izquierda) del después (a su derecha). Todo está dentro de un
- * hueco en la pared, como el del hero, y las tarjetas reciben su luz.
+ * Galería de transformaciones: la pieza del frente está abierta y una luz recta separa el
+ * antes (a su izquierda) del después (a su derecha); las demás esperan cerradas a los lados
+ * y se abren al llegar. Gira sola, dentro de un hueco en la pared como el del hero.
  */
 export function HomeTransformations({ stories }: { stories: PublishedStory[] }) {
-  // Una sola historia se muestra sola; con varias, se repiten hasta llenar el abanico.
+  // Una sola historia se muestra sola; con varias, se repiten hasta llenar la galería.
   const single = stories.length === 1;
-  const ring = single ? stories : fillRing(stories, 7);
+  const ring: Look[] = single ? stories : stories.length ? fillRing<Look>(stories, 7) : EMPTY;
 
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => true);
   const [active, setActive] = useState(0);
@@ -310,7 +320,11 @@ export function HomeTransformations({ stories }: { stories: PublishedStory[] }) 
                     <span className="tf-chip tf-chip-before">Antes</span>
                     <span className="tf-chip tf-chip-after">Después</span>
                   </span>
-                  <span className="tf-name">{look.treatment}</span>
+                  {look.before && (
+                    <span aria-hidden="true" className="tf-name">
+                      {look.treatment}
+                    </span>
+                  )}
                   {front ? (
                     // Mismo control para teclado y lector de pantalla.
                     <input
@@ -319,7 +333,7 @@ export function HomeTransformations({ stories }: { stories: PublishedStory[] }) 
                       max={100}
                       defaultValue={50}
                       className="tf-range"
-                      aria-label={`Comparar antes y después: ${look.treatment}`}
+                      aria-label={look.before ? `Comparar antes y después: ${look.treatment}` : "Comparador de antes y después, aún sin fotos"}
                       onChange={(event) => {
                         take();
                         cut(Number(event.target.value) / 100);
@@ -330,7 +344,7 @@ export function HomeTransformations({ stories }: { stories: PublishedStory[] }) 
                       type="button"
                       className="tf-pick"
                       tabIndex={Math.abs(offset) === 1 ? 0 : -1}
-                      aria-label={`Ver ${offset < 0 ? "la anterior" : "la siguiente"}: ${look.treatment}`}
+                      aria-label={`Ver ${offset < 0 ? "la anterior" : "la siguiente"}: ${nameOf(look)}`}
                       onClick={(event) => {
                         if (swiped.current) return;
                         show(position);
@@ -363,22 +377,28 @@ export function HomeTransformations({ stories }: { stories: PublishedStory[] }) 
         )}
 
         <div className="tf-foot">
-          {current.quote ? (
+          {current.before ? (
             <figure key={current.id} className="tf-quote">
-              <blockquote>“{current.quote}”</blockquote>
-              <figcaption>
-                {current.author} · {current.treatment}
-              </figcaption>
+              <figcaption className="tf-treatment">{current.treatment}</figcaption>
+              {current.quote && <blockquote>“{current.quote}”</blockquote>}
+              {current.author && <p>{current.author}</p>}
             </figure>
           ) : (
-            <p className="tf-note">Pasa el cursor o el dedo por la foto{single ? "" : " del centro"} para ver el cambio.</p>
+            <div className="tf-quote">
+              <p className="tf-treatment">Próximamente</p>
+              <p>Aquí verás cambios reales de nuestras clientas.</p>
+            </div>
           )}
           <BookingLink
             size="lg"
             variant="ink"
-            message={`Hola, vi el resultado de ${current.treatment} y quiero un cambio así.`}
+            message={
+              current.before
+                ? `Hola, vi el resultado de ${current.treatment} y quiero un cambio así.`
+                : "Hola, quiero un cambio en mi cabello. ¿Me orientan?"
+            }
           >
-            Quiero un cambio así
+            {current.before ? "Quiero un cambio así" : "Quiero mi cambio"}
           </BookingLink>
         </div>
       </div>

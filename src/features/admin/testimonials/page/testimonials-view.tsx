@@ -28,10 +28,11 @@ const PRIMARY_BUTTON =
 
 export function TestimonialsView(props: TestimonialsViewProps) {
   const total = props.testimonials.length;
-  const published = props.testimonials.filter(
-    (item) => item.isPublished,
+  // La portada solo muestra los publicados que tienen las dos fotos.
+  const onWeb = props.testimonials.filter(
+    (item) => item.isPublished && item.beforeImageUrl && item.afterImageUrl,
   ).length;
-  const showsSamples = !props.isLoading && !props.isError && published === 0;
+  const showsSamples = !props.isLoading && !props.isError && onWeb === 0;
 
   let content: ReactNode;
   if (props.isLoading && total === 0) {
@@ -110,8 +111,9 @@ export function TestimonialsView(props: TestimonialsViewProps) {
             role="status"
             className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-sm text-amber-900"
           >
-            Ningún testimonio está publicado, así que la web muestra las
-            historias de ejemplo. Publica uno para reemplazarlas.
+            Ningún testimonio publicado tiene las dos fotos, así que la web
+            muestra “Próximamente”. Publica uno con foto del antes y del
+            después.
           </p>
         )}
 

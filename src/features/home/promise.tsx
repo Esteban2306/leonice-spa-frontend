@@ -8,19 +8,14 @@ import { SECTION_IDS } from "@/src/features/landing/lib/site-config";
 
 const PLEDGE = "No hay fórmulas genéricas, solo un plan que nace de lo que tu cabello necesita hoy.";
 
-// Sobre verde o sobre piedra clara, según qué sección la preceda. `glow` es el color con el que
-// llega cada letra antes de asentarse en `ink`.
-const TONES = {
-  forest: { section: "bg-[#0B2C1A] text-[#FDF8F1]", title: "text-[#E0BC87]", text: "text-[#F2EBDB]/85", ink: "#FDF8F1", glow: "#E0BC87" },
-  stone: { section: "bg-[#EDE3D0] text-[#062112]", title: "text-[#0B2C1A]", text: "text-[#062112]/80", ink: "#062112", glow: "#C08F3F" },
-} as const;
+// `glow` es el color con el que llega cada letra antes de asentarse en `ink`.
+const colors = { section: "bg-[#EDE3D0] text-[#062112]", title: "text-[#0B2C1A]", text: "text-[#062112]/80", ink: "#062112", glow: "#C08F3F" };
 
 /**
  * La promesa se escribe con el scroll: las letras llegan una a una como luz dorada y se asientan
  * en tinta; al terminar, un filo se abre desde el centro. Sin movimiento se lee completa.
  */
-export function HomePromise({ tone }: { tone: keyof typeof TONES }) {
-  const colors = TONES[tone];
+export function HomePromise() {
   const rootRef = useRef<HTMLElement>(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -62,7 +57,7 @@ export function HomePromise({ tone }: { tone: keyof typeof TONES }) {
       root,
     );
     return () => mm.revert();
-  }, [colors]);
+  }, []);
 
   return (
     <section
@@ -75,9 +70,7 @@ export function HomePromise({ tone }: { tone: keyof typeof TONES }) {
       <div className="relative flex flex-col justify-center overflow-clip py-(--section-air) group-data-motion:sticky group-data-motion:top-0 group-data-motion:h-lvh group-data-motion:py-0">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {/* La piedra del hero, apenas: los bordes quedan lisos para que la unión no se note. */}
-          {tone === "stone" && (
-            <div className="absolute inset-0 bg-[url(/hero/marmol.webp)] bg-cover bg-center opacity-[0.14] [mask-image:linear-gradient(transparent,#000_28%,#000_72%,transparent)]" />
-          )}
+          <div className="absolute inset-0 bg-[url(/hero/marmol.webp)] bg-cover bg-center opacity-[0.14] [mask-image:linear-gradient(transparent,#000_28%,#000_72%,transparent)]" />
           <div className="absolute left-1/2 top-1/2 size-[44rem] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(224_188_135/0.22),transparent)]" />
         </div>
         <div className="relative mx-auto max-w-[1000px] px-5 sm:px-8">

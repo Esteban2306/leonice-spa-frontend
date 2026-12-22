@@ -55,7 +55,6 @@ export function HomeHero({ cards }: { cards: HeroCard[] }) {
         <div data-soft style={delay("0.5s")} className="hm-foot">
           <HeroCompare rootRef={rootRef} />
           <HeroCards cards={cards} />
-          <p className="hm-note">Imagen ilustrativa</p>
         </div>
       </div>
     </section>
