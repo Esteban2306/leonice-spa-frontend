@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 /**
- * El brillo del cabello sigue al puntero (o al dedo). Sin puntero encima recorre solo,
+ * Un foco de brillo en el cabello queda justo bajo el puntero (o el dedo). Sin puntero recorre solo,
  * al ritmo de la luz del hero (room.css). Solo escribe translate en dos elementos.
  */
 export function useShine(rootRef: RefObject<HTMLElement | null>) {
@@ -14,12 +14,15 @@ export function useShine(rootRef: RefObject<HTMLElement | null>) {
     let frame = 0;
     let point = { x: 0, y: 0 };
 
+    // El mismo punto donde room.css dibuja el foco, según el recorte.
+    const portrait = window.matchMedia("(max-aspect-ratio: 1/1)");
+
     const paint = () => {
       frame = 0;
-      const box = root.getBoundingClientRect();
-      // Toda la sección manda: el puntero sobre el titular también mueve la luz.
-      const x = ((point.x - box.left) / box.width - 0.5) * 34;
-      const y = ((point.y - box.top) / box.height - 0.5) * 70;
+      // La toma entera, no la sección: así el foco cae donde está el puntero.
+      const box = beam.parentElement!.getBoundingClientRect();
+      const x = ((point.x - box.left) / box.width - (portrait.matches ? 0.62 : 0.68)) * 100;
+      const y = ((point.y - box.top) / box.height - 0.42) * 100;
       root.dataset.shine = "";
       beam.style.translate = `${x.toFixed(2)}% ${y.toFixed(2)}%`;
       still.style.translate = `${(-x).toFixed(2)}% ${(-y).toFixed(2)}%`;

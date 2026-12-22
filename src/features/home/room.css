@@ -149,17 +149,18 @@
   object-fit: cover;
 }
 
-/* Brillo del cabello tratado: dos franjas de luz, como en un cabello liso y sano.
-   Vive dentro de .hm-after, así el lado reseco nunca brilla. */
+/* Brillo del cabello tratado: un foco pequeño, partido en mechones ondulados.
+   Vive dentro de .hm-after, así el lado reseco nunca brilla. Su centro queda en el 68 % 42 %
+   de la toma (use-shine.ts usa el mismo punto). */
 .hm-shine {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: radial-gradient(34% 13% at 68% 42%, #000, transparent), radial-gradient(30% 7% at 70% 68%, #000, transparent);
-  mask-image: radial-gradient(34% 13% at 68% 42%, #000, transparent), radial-gradient(30% 7% at 70% 68%, #000, transparent);
+  -webkit-mask: url("/hero/brillo-foco.webp") 71.95% 38.6% / 18% 30% no-repeat;
+  mask: url("/hero/brillo-foco.webp") 71.95% 38.6% / 18% 30% no-repeat;
 }
 
 .hp-room[data-shine] :is([data-shine], [data-shine-still]) {
-  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* El sol de la toma continúa sobre el fondo. Termina antes de llegar a la modelo:
@@ -444,9 +445,12 @@
     }
   }
 
+  /* En vertical el recorte es más angosto: el foco ocupa más de su ancho (centro 62 % 42 %). */
   .hm-shine {
-    -webkit-mask-image: radial-gradient(60% 13% at 62% 42%, #000, transparent), radial-gradient(54% 7% at 66% 68%, #000, transparent);
-    mask-image: radial-gradient(60% 13% at 62% 42%, #000, transparent), radial-gradient(54% 7% at 66% 68%, #000, transparent);
+    -webkit-mask-position: 68.75% 38.6%;
+    mask-position: 68.75% 38.6%;
+    -webkit-mask-size: 36% 30%;
+    mask-size: 36% 30%;
   }
 
   .hm-layout {
