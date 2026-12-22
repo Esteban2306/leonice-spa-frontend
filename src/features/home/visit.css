@@ -1,4 +1,4 @@
-/* La visita: verde liso con una luz cálida y quieta, y una sola tarjeta de papel con los
+/* La visita: arena lisa con una luz cálida y quieta, y una sola tarjeta de papel con los
    datos a un lado y el mapa al otro. */
 .vs-section {
   --ink: #062112;
@@ -10,16 +10,14 @@
   gap: clamp(1.5rem, 4svh, 3rem);
   background:
     /* La luz queda al centro: arriba el color es liso y la unión no se nota. */
-    radial-gradient(55% 45% at 50% 50%, rgb(224 188 135 / 0.16), transparent),
-    #0f3524;
-  /* El filo de oro separa del pie de página, que es un verde más hondo. */
-  border-bottom: 1px solid rgb(224 188 135 / 0.35);
+    radial-gradient(60% 50% at 50% 50%, rgb(255 240 208 / 0.6), transparent),
+    #e0bc87;
   padding: clamp(1.5rem, 4svh, 3.5rem) 1.25rem;
   color: var(--ink);
 }
 
 .vs-title {
-  color: #fdf8f1;
+  color: var(--ink);
   font-family: var(--font-heading);
   font-size: clamp(2.1rem, min(4.2vw, 6.6svh), 3.75rem);
   font-weight: 400;
@@ -33,7 +31,7 @@
 }
 
 .vs-title em {
-  color: #e6c185;
+  color: #6b4812;
   font-style: normal;
 }
 
@@ -46,7 +44,7 @@
   gap: 0.5rem;
   border-radius: 1.5rem;
   background: #fdf8f1;
-  box-shadow: 0 40px 60px -36px rgb(0 10 5 / 0.8);
+  box-shadow: 0 34px 50px -30px rgb(60 40 12 / 0.55);
   padding: 0.5rem;
 }
 

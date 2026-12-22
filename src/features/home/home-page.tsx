@@ -93,7 +93,7 @@ export function HomePage({
     catalog.all.length > 0 && { key: "treatments", color: "#062112", node: <HomeTreatments catalog={catalog} fits={fits} stills={stills} /> },
     looks.length > 0 && { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={looks} /> },
     { key: `promise-${tone}`, color: tone === "forest" ? "#0B2C1A" : "#EDE3D0", node: <HomePromise tone={tone} /> },
-    { key: "visit", color: "#0F3524", node: <HomeVisit hours={hours} /> },
+    { key: "visit", color: "#E0BC87", node: <HomeVisit hours={hours} /> },
   ].filter((section): section is { key: SectionKey; color: string; node: JSX.Element } => section !== false);
   return (
     <div className="landing relative isolate">
