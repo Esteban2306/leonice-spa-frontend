@@ -1,5 +1,5 @@
-/* La visita: arena lisa con una luz cálida y quieta, y una sola tarjeta de papel con los
-   datos a un lado y el mapa al otro. */
+/* La visita: piedra color arena con sus vetas, cruzada por la luz de una ventana, y una sola
+   tarjeta de papel con los datos a un lado y el mapa al otro. */
 .vs-section {
   --ink: #062112;
   display: flex;
@@ -8,12 +8,38 @@
   flex-direction: column;
   justify-content: center;
   gap: clamp(1.5rem, 4svh, 3rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   background:
-    /* La luz queda al centro: arriba el color es liso y la unión no se nota. */
-    radial-gradient(60% 50% at 50% 50%, rgb(255 240 208 / 0.6), transparent),
+    /* Arriba y abajo queda el color liso, para unirse sin cortes con las vecinas. */
+    linear-gradient(#e0bc87, rgb(224 188 135 / 0.3) 22%, rgb(224 188 135 / 0.3) 80%, #e0bc87),
+    url("/hero/marmol.webp") center / cover,
     #e0bc87;
   padding: clamp(1.5rem, 4svh, 3.5rem) 1.25rem;
   color: var(--ink);
+}
+
+/* La luz que entra en diagonal, como la del inicio. */
+.vs-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10% -25%;
+  background: linear-gradient(
+    112deg,
+    transparent 16%,
+    rgb(255 244 218 / 0.85) 24%,
+    transparent 33%,
+    rgb(255 244 218 / 0.4) 39%,
+    transparent 46%,
+    transparent 66%,
+    rgb(255 244 218 / 0.5) 75%,
+    transparent 85%
+  );
+  -webkit-mask-image: linear-gradient(transparent 8%, #000 32%, #000 68%, transparent 92%);
+  mask-image: linear-gradient(transparent 8%, #000 32%, #000 68%, transparent 92%);
+  pointer-events: none;
 }
 
 .vs-title {
@@ -205,6 +231,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .vs-section::before {
+    animation: vs-light 16s ease-in-out infinite alternate;
+  }
+
   .vs-title,
   .vs-card {
     transition:
@@ -220,5 +250,14 @@
     opacity: 0;
     transform: translateY(2rem);
     transition: none;
+  }
+}
+
+@keyframes vs-light {
+  from {
+    transform: translateX(-7%);
+  }
+  to {
+    transform: translateX(7%);
   }
 }
