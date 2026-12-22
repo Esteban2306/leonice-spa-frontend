@@ -32,7 +32,7 @@ def skin_guard(shape):
     face = [[676, 172], [760, 132], [818, 205], [862, 330], [852, 420], [882, 470], [928, 540], [1000, 565], [1070, 605], [1100, 756], [735, 756], [735, 600], [775, 520], [755, 425], [690, 415], [668, 330], [662, 250]]
     ear = [[893, 292], [922, 296], [928, 335], [905, 350], [890, 330]]
     neck = [[815, 320], [868, 345], [892, 400], [912, 460], [940, 530], [860, 548], [820, 430]]
-    shoulder = [[552, 756], [560, 660], [585, 600], [636, 562], [646, 600], [624, 690], [604, 756]]
+    shoulder = [[552, 756], [558, 660], [585, 600], [636, 566], [642, 590], [618, 645], [592, 700], [568, 756]]
     for points in (face, ear, neck, shoulder):
         cv2.fillPoly(guard, [scaled(points, shape)], 1.0)
     return cv2.GaussianBlur(guard, (0, 0), shape[1] / 450)
@@ -94,40 +94,29 @@ def skin_edge(rgb):
     return cv2.GaussianBlur(skin.astype(np.float32), (0, 0), w / 260)
 
 
-def ripple(shape):
-    """Ondas suaves e irregulares a lo largo del pelo: el reflejo se quiebra, no es una franja lisa."""
-    h, w = shape
-    noise = np.random.default_rng(7).random((9, 16)).astype(np.float32)
-    noise = cv2.resize(noise, (w, h), interpolation=cv2.INTER_CUBIC)
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    return 0.5 + 0.5 * np.sin(2 * np.pi * (y / (h * 0.062) + x / (w * 0.09) + noise * 2.2))
-
-
-def spot():
-    """Forma del foco que sigue al puntero: varios mechones ondulados con huecos entre ellos."""
-    w, h = 420, 560
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    alpha = np.zeros((h, w), np.float32)
-    # (centro x, centro y, grosor, largo, fase, fuerza)
-    for cx, cy, thick, long, phase, power in ((96, 300, 15, 90, 0.4, 0.6), (150, 250, 22, 120, 2.1, 0.95), (212, 292, 17, 135, 3.6, 1.0),
-                                             (268, 252, 24, 105, 5.0, 0.85), (326, 298, 14, 80, 1.2, 0.55)):
-        path = cx + 15 * np.sin(y / 58 + phase) + (y - h / 2) * 0.09
-        alpha += power * np.exp(-(((x - path) / thick) ** 2) - ((y - cy) / long) ** 2)
-    fade = np.clip(1.15 - np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)), 0, 1)
-    alpha = np.clip(alpha * fade * 1.25, 0, 1)
-    colour = np.full((h, w, 3), 255, np.uint8)
-    return Image.fromarray(np.dstack([colour, (alpha * 255).astype(np.uint8)]))
+def left_lock(rgb):
+    """El mechón que cae por delante del hombro izquierdo. Sus reflejos cálidos se confunden
+    con piel, así que su contorno va trazado y dentro solo se mira que el tono sea oscuro."""
+    h, w, _ = rgb.shape
+    zone = np.zeros((h, w), np.float32)
+    outline = [[653, 270], [664, 270], [672, 390], [684, 440], [735, 465], [740, 560], [712, 640], [678, 756], [574, 756], [600, 692], [628, 636], [643, 590], [641, 500], [647, 400]]
+    cv2.fillPoly(zone, [scaled(outline, (h, w))], 1.0)
+    zone = cv2.GaussianBlur(zone, (0, 0), w / 500)
+    return zone * np.clip((52 - lab_of(rgb)[..., 0]) / 14, 0, 1)
 
 
 def shine(rgb, hair):
-    """Capa transparente con los cabellos que atrapan la luz; en la página la recorre un foco.
+    """Capa transparente con los cabellos que atrapan la luz; en la página un sombreador decide
+    cuánto se enciende cada mechón (use-shine.ts).
     La forma de cada brillo sale de la textura de la foto."""
     l = lab_of(rgb)[..., 0]
     fine = np.clip(local_mean(l, hair, 1.2) - local_mean(l, hair, 4), 0, None) / 6
     broad = np.clip(local_mean(l, hair, 7) - local_mean(l, hair, 46) + 4, 0, None) / 13
     # Poca opacidad y un blanco casi neutro: con un crema fuerte el castaño se ve rubio.
     alpha = hair * np.clip(0.05 + fine * 0.34 + broad * 0.24, 0, 0.46) * np.clip((50 - l) / 12, 0, 1)
-    alpha *= (0.4 + 0.6 * ripple(l.shape)) * (1 - skin_edge(rgb))
+    lock = left_lock(rgb)
+    alpha *= 1 - skin_edge(rgb)
+    alpha = np.maximum(alpha, lock * np.clip(0.07 + fine * 0.4 + broad * 0.24, 0, 0.46))
     colour = np.full((*l.shape, 3), (238, 228, 224), np.uint8)
     return np.dstack([colour, (alpha * 255).astype(np.uint8)])
 
@@ -174,7 +163,6 @@ def main():
     glint = glint.resize((glint.width // 2, glint.height // 2), Image.LANCZOS)
     glint.save(OUT / "modelo-brillo.webp", quality=78, alpha_quality=80, method=6)
     mobile_crop(glint).save(OUT / "modelo-brillo-movil.webp", quality=78, alpha_quality=80, method=6)
-    spot().save(OUT / "brillo-foco.webp", quality=80, alpha_quality=90, method=6)
     if "--preview" in sys.argv:
         target = Path(sys.argv[sys.argv.index("--preview") + 1])
         Image.fromarray(np.hstack([states["antes"], states["despues"]])).save(target / "par.png")

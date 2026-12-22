@@ -8,12 +8,14 @@ export function HeroPhoto() {
         <HeroLayer state="antes" />
         <div className="hm-after">
           <HeroLayer state="despues" />
-          {/* El foco se mueve y la capa se mueve al revés: el brillo queda pegado al cabello. */}
-          <div data-shine className="hm-shine">
-            <picture data-shine-still>
+          {/* El lienzo dibuja la luz mechón por mechón; la imagen le sirve de textura
+              y, sin WebGL, queda como un brillo quieto. */}
+          <div className="hm-shine">
+            <picture>
               <source media={PORTRAIT} srcSet="/hero/modelo-brillo-movil.webp" />
-              <img src="/hero/modelo-brillo.webp" alt="" draggable={false} decoding="async" />
+              <img data-shine-source src="/hero/modelo-brillo.webp" alt="" draggable={false} decoding="async" />
             </picture>
+            <canvas data-shine aria-hidden="true" />
           </div>
         </div>
         <div className="hm-line">
