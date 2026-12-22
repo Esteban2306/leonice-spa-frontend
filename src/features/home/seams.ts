@@ -1,12 +1,12 @@
 import type { StoryItem } from "@/src/features/landing/content/landing-content";
 
-export type SectionKey = "hero" | "ritual" | "products" | "treatments" | "stories" | "promise-forest" | "promise-stone" | "visit";
+export type SectionKey = "hero" | "ritual" | "products" | "treatments" | "stories" | "promise" | "visit";
 
 export type SeamKind = "thread" | "shelf" | "arch" | "bowl" | "frame";
 
 export type PublishedStory = StoryItem & { before: string; after: string };
 
-/** Solo las historias con fotos reales: nunca se muestran espacios de relleno. */
+/** Solo las historias con fotos reales: las de muestra nunca pasan por resultados. */
 export function publishedStories(stories: StoryItem[]): PublishedStory[] {
   return stories.filter((story): story is PublishedStory => Boolean(!story.sample && story.before && story.after));
 }
@@ -14,7 +14,7 @@ export function publishedStories(stories: StoryItem[]): PublishedStory[] {
 /** El gesto con el que una sección llega después de otra. */
 export function seamBetween(previous: SectionKey, next: SectionKey): SeamKind {
   if (next === "ritual") return "thread";
-  if (next === "treatments" || next === "promise-forest") return "arch";
+  if (next === "treatments") return "arch";
   if (previous === "treatments") return "bowl";
   if (next === "visit") return "frame";
   return "shelf";

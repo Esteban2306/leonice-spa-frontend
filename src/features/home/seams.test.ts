@@ -16,9 +16,8 @@ describe("seamBetween", () => {
     expect(seamBetween("hero", "ritual")).toBe("thread");
     expect(seamBetween("ritual", "products")).toBe("shelf");
     expect(seamBetween("products", "treatments")).toBe("arch");
-    expect(seamBetween("treatments", "promise-stone")).toBe("bowl");
+    expect(seamBetween("treatments", "promise")).toBe("bowl");
     expect(seamBetween("treatments", "stories")).toBe("bowl");
-    expect(seamBetween("stories", "promise-forest")).toBe("arch");
-    expect(seamBetween("promise-stone", "visit")).toBe("frame");
+    expect(seamBetween("promise", "visit")).toBe("frame");
   });
 });

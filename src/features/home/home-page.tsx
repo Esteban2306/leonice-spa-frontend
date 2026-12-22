@@ -80,8 +80,6 @@ export function HomePage({
     thumb: treatment.image ? cloudinaryDelivery(treatment.image, 160) : (stills[treatment.id] ?? null),
   }));
   const looks = publishedStories(stories);
-  // Sin historias, la promesa pasa a piedra clara para no juntar dos verdes.
-  const tone = looks.length > 0 ? "forest" : "stone";
   // Cada color es el fondo de su sección; con él se arma la unión con la anterior.
   const sections = [
     { key: "ritual", color: "#FDF8F1", node: <HomeRitual products={ritualProducts} treatments={popular} /> },
@@ -91,8 +89,8 @@ export function HomePage({
       node: <HomeProducts products={showcase} total={products.length} brands={productBrands(products)} />,
     },
     catalog.all.length > 0 && { key: "treatments", color: "#062112", node: <HomeTreatments catalog={catalog} fits={fits} stills={stills} /> },
-    looks.length > 0 && { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={looks} /> },
-    { key: `promise-${tone}`, color: tone === "forest" ? "#0B2C1A" : "#EDE3D0", node: <HomePromise tone={tone} /> },
+    { key: "stories", color: "#EDE3D0", node: <HomeTransformations stories={looks} /> },
+    { key: "promise", color: "#EDE3D0", node: <HomePromise /> },
     { key: "visit", color: "#E0BC87", node: <HomeVisit hours={hours} /> },
   ].filter((section): section is { key: SectionKey; color: string; node: JSX.Element } => section !== false);
   return (
