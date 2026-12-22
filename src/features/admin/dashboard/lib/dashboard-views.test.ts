@@ -7,7 +7,8 @@ const NOW = new Date("2026-12-09T15:00:00Z");
 describe("buildDashboardViewParams", () => {
   it("cada vista consulta lo acordado", () => {
     expect(buildDashboardViewParams("pending", NOW)).toEqual({
-      status: "PENDIENTE_DEPOSITO",
+      date: "2026-12-09",
+      statuses: "PENDIENTE_DEPOSITO,CONFIRMADA,CITA_EN_CURSO",
     });
     expect(buildDashboardViewParams("confirmed", NOW)).toEqual({
       status: "CONFIRMADA",

@@ -123,7 +123,7 @@ export function DashboardHeader({
                 <strong className="font-semibold text-secondary">
                   {summary.pendingConfirmations}
                 </strong>{" "}
-                pendientes por confirmar.
+                por atender.
               </p>
 
               <button

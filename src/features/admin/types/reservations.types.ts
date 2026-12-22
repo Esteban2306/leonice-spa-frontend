@@ -11,6 +11,8 @@ export type FindReservationsParams = {
   from?: string;
   to?: string;
   status?: ReservationStatus;
+  /** Varios estados separados por coma. */
+  statuses?: string;
   cancellationSources?: string;
   categoryId?: string;
   clientId?: string;

@@ -53,6 +53,8 @@ export interface ApproveDepositRequest {
   coverage: DepositCoverage;
   amount?: number;
   scope?: ApproveDepositScope;
+  /** Confirmar aunque el cupo de una cita fantasma ya lo tomó otra persona. */
+  force?: boolean;
 }
 
 export interface RejectDepositRequest {
