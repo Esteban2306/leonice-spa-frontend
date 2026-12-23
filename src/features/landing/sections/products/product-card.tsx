@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { productAlt, singleBrand } from "@/src/lib/images/alt-text";
 import { MediaFrame } from "@/src/features/landing/components/media-frame";
 import { landingProductHref } from "@/src/features/landing/lib/catalog-links";
 import type { LandingProduct, LandingProductVariant } from "@/src/features/landing/content/landing-content";
@@ -35,13 +36,14 @@ export function ProductCard({ product, variant = "shelf", dense = false }: Produ
   const glowRef = useSurfaceGlow<HTMLElement>();
   const price = priceLabel(product.variants);
   const image = product.image ?? product.variants.find((item) => item.imageUrl)?.imageUrl ?? null;
+  const imageAlt = productAlt(product.name, product.description, singleBrand(product.variants.map((item) => item.brand)));
 
   if (variant === "compact") {
     return (
       <article ref={glowRef} className="glow flex flex-col overflow-hidden rounded-[1.25rem] bg-[#E6DFD0]">
         <MediaFrame
           src={image}
-          alt={product.name}
+          alt={imageAlt}
           hint={`Foto de ${product.name}`}
           compact
           sizes="160px"
@@ -74,7 +76,7 @@ export function ProductCard({ product, variant = "shelf", dense = false }: Produ
       <div className="relative min-h-0 flex-1">
         <MediaFrame
           src={image}
-          alt={product.name}
+          alt={imageAlt}
           hint={`Foto de ${product.name}`}
           compact
           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"

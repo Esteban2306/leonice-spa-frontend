@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import imageLoader, {
+  cloudinaryCover,
   cloudinaryDelivery,
   cloudinaryVideo,
   videoPoster,
@@ -83,5 +84,23 @@ describe("entrega de imágenes y videos con tope de 1280 px", () => {
   it("un video que no es de Cloudinary queda igual y sin portada inventada", () => {
     expect(cloudinaryVideo("blob:http://localhost/1", 720)).toBe("blob:http://localhost/1");
     expect(videoPoster("blob:http://localhost/1", null, 720)).toBeUndefined();
+  });
+});
+
+describe("cloudinaryCover", () => {
+  const photo = `${BASE}/v1700000000/leonice-spa/treatments/image-1.jpg`;
+
+  it("recorta a 9:16 sin ampliar, con calidad alta y formato automático", () => {
+    const cover = cloudinaryCover(photo);
+    expect(cover.src).toBe(`${BASE}/f_auto,q_auto:best,c_lfill,ar_9_16,g_auto,w_768/v1700000000/leonice-spa/treatments/image-1.jpg`);
+  });
+
+  it("ofrece los tres anchos del sitio para que cada pantalla elija el suyo", () => {
+    const widths = cloudinaryCover(photo).srcSet?.split(", ").map((entry) => entry.split(" ")[1]);
+    expect(widths).toEqual(["480w", "768w", "1080w"]);
+  });
+
+  it("una URL que no es de Cloudinary pasa tal cual y sin srcset", () => {
+    expect(cloudinaryCover("https://otro.com/a.jpg")).toEqual({ src: "https://otro.com/a.jpg", srcSet: undefined });
   });
 });

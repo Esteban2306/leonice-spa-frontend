@@ -100,6 +100,7 @@ export function TreatmentHero({ treatment }: { treatment: ShowcaseTreatmentDetai
               videoUrl={treatment.videoUrl}
               posterUrl={treatment.posterUrl}
               title={treatment.name}
+              description={treatment.summary ?? treatment.tagline}
               mode="cover"
               stepTitles={treatment.steps.map((step) => step.title)}
               className="bezel-core lit aspect-[9/16] w-full [--lift:22px]"

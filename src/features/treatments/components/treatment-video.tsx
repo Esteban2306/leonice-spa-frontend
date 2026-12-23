@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
 
 import { allowedImageUrl } from "@/src/features/landing/lib/allowed-image";
-import { cloudinaryDelivery } from "@/src/lib/images/cloudinary-loader";
+import { cloudinaryCover } from "@/src/lib/images/cloudinary-loader";
+import { treatmentAlt } from "@/src/lib/images/alt-text";
 import { useLazyVideo } from "@/src/lib/images/use-lazy-video";
 
 type VideoMode = "cover" | "card";
@@ -15,6 +16,8 @@ interface TreatmentVideoProps {
   /** Foto que se ve en reposo en las tarjetas; el video entra al pasar el mouse. */
   coverUrl?: string | null;
   title: string;
+  /** Frase que describe el tratamiento: acompaña al nombre en el texto alternativo. */
+  description?: string | null;
   mode?: VideoMode;
   stepTitles?: string[];
   stepCount?: number;
@@ -22,8 +25,10 @@ interface TreatmentVideoProps {
   className?: string;
 }
 
-// Una tarjeta mide como mucho ~22rem de ancho: 800px cubre pantallas de doble densidad.
-const COVER_WIDTH = 800;
+// Una tarjeta mide como mucho ~22rem de ancho; en celular ocupa casi toda la pantalla.
+const COVER_SIZES = "(min-width: 28rem) 22rem, 100vw";
+// Los pies de la foto son lo más importante (el cabello): el recorte sobra más por abajo.
+const COVER_POSITION = "object-[50%_25%]";
 const VISIBLE_RATIO = 0.55;
 const CARD_VISIBLE_RATIO = 0.6;
 
@@ -53,6 +58,7 @@ export function TreatmentVideo({
   posterUrl,
   coverUrl,
   title,
+  description,
   mode = "cover",
   stepTitles = [],
   stepCount,
@@ -60,8 +66,9 @@ export function TreatmentVideo({
   className = "",
 }: TreatmentVideoProps) {
   const cover = mode === "card" ? allowedImageUrl(coverUrl) : null;
+  const alt = treatmentAlt(title, description);
   if (!videoUrl && cover) {
-    return <CoverOnly src={cloudinaryDelivery(cover, COVER_WIDTH)} title={title} className={className} />;
+    return <CoverOnly src={cover} alt={alt} className={className} />;
   }
   if (!videoUrl) {
     return (
@@ -78,8 +85,8 @@ export function TreatmentVideo({
     <VideoPlayer
       videoUrl={videoUrl}
       posterUrl={posterUrl}
-      coverSrc={cover ? cloudinaryDelivery(cover, COVER_WIDTH) : null}
-      title={title}
+      cover={cover}
+      alt={alt}
       mode={mode}
       stepTitles={stepTitles}
       playing={playing}
@@ -91,8 +98,8 @@ export function TreatmentVideo({
 function VideoPlayer({
   videoUrl,
   posterUrl,
-  coverSrc,
-  title,
+  cover,
+  alt,
   mode,
   stepTitles,
   playing,
@@ -100,8 +107,8 @@ function VideoPlayer({
 }: {
   videoUrl: string;
   posterUrl: string | null;
-  coverSrc: string | null;
-  title: string;
+  cover: string | null;
+  alt: string;
   mode: VideoMode;
   stepTitles: string[];
   playing?: boolean;
@@ -186,12 +193,12 @@ function VideoPlayer({
       <video
         ref={videoRef}
         src={delivery.src}
-        poster={coverSrc ?? delivery.poster}
+        poster={cover ? undefined : delivery.poster}
         muted
         loop
         playsInline
         preload={mode === "card" ? "none" : "metadata"}
-        aria-label={`Video del procedimiento: ${title}`}
+        aria-label={`Video del procedimiento: ${alt.replace(/^Tratamiento: /, "")}`}
         onPlay={() => setIsPlaying(true)}
         onPlaying={() => setShowsFrames(true)}
         onPause={() => {
@@ -204,10 +211,17 @@ function VideoPlayer({
         }}
         className="absolute inset-0 size-full object-cover"
       />
-      {mode === "card" && (coverSrc ?? delivery.poster) && (
+      {mode === "card" && cover && (
+        <CoverImage
+          src={cover}
+          alt=""
+          className={`pointer-events-none transition-opacity duration-300 ${showsFrames ? "opacity-0" : "opacity-100"}`}
+        />
+      )}
+      {mode === "card" && !cover && delivery.poster && (
         <div
           aria-hidden="true"
-          style={{ backgroundImage: `url("${coverSrc ?? delivery.poster}")` }}
+          style={{ backgroundImage: `url("${delivery.poster}")` }}
           className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-300 ${
             showsFrames ? "opacity-0" : "opacity-100"
           }`}
@@ -252,14 +266,30 @@ function VideoPlayer({
   );
 }
 
-function CoverOnly({ src, title, className }: { src: string; title: string; className: string }) {
+/** Foto de portada a 9:16, con srcset: cada pantalla baja solo el ancho que usa. */
+function CoverImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  const cover = cloudinaryCover(src);
   return (
-    <div
-      role="img"
-      aria-label={`Foto del procedimiento de ${title}`}
-      style={{ backgroundImage: `url("${src}")` }}
-      className={`overflow-hidden bg-[#0B2C1A] bg-cover bg-center ${positioned(className)}`}
+    // eslint-disable-next-line @next/next/no-img-element -- el srcset lo arma cloudinaryCover con los mismos anchos del loader
+    <img
+      src={cover.src}
+      srcSet={cover.srcSet}
+      sizes={COVER_SIZES}
+      alt={alt}
+      aria-hidden={alt ? undefined : true}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className={`absolute inset-0 size-full object-cover ${COVER_POSITION} ${className}`}
     />
+  );
+}
+
+function CoverOnly({ src, alt, className }: { src: string; alt: string; className: string }) {
+  return (
+    <div className={`overflow-hidden bg-[#0B2C1A] ${positioned(className)}`}>
+      <CoverImage src={src} alt={alt} />
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { isAccountUrl } from "@/src/lib/images/cloudinary-account";
 import { formatCop } from "@/src/lib/money/cop";
 import type {
   AdminProduct,
@@ -249,18 +250,6 @@ export function validateImageFile(file: File): string | null {
   return null;
 }
 
-const OPTIMIZED_IMAGE_HOST = "res.cloudinary.com";
-const OPTIMIZED_IMAGE_PATH = "/exyhq5ry/";
-
 export function isOptimizableImage(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return (
-      parsed.protocol === "https:" &&
-      parsed.hostname === OPTIMIZED_IMAGE_HOST &&
-      parsed.pathname.startsWith(OPTIMIZED_IMAGE_PATH)
-    );
-  } catch {
-    return false;
-  }
+  return isAccountUrl(url);
 }

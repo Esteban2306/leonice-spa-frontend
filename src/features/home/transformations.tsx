@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { beforeAfterAlt } from "@/src/lib/images/alt-text";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, MoveHorizontal, Pause, Play } from "lucide-react";
 
@@ -37,8 +38,7 @@ const [HEADLINE, ...REST] = storiesContent.title.split(", ");
 function Photo({ look, state }: { look: Look; state: "before" | "after" }) {
   // Sin foto queda el mismo mármol, apagado de un lado y encendido del otro.
   if (!look.before) return <span className="tf-stone" data-state={state} />;
-  const name = state === "before" ? "antes" : "después";
-  return <Image src={look[state]} alt={`Foto del ${name}: ${look.treatment}`} fill sizes="(min-width: 64rem) 30rem, 70vw" className="object-cover" draggable={false} />;
+  return <Image src={look[state]} alt={beforeAfterAlt(state, look.treatment)} fill sizes="(min-width: 64rem) 30rem, 70vw" className="object-cover" draggable={false} />;
 }
 
 function setCut(frame: HTMLElement, value: number) {

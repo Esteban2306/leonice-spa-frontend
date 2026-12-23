@@ -41,6 +41,34 @@ export function cloudinaryDelivery(src: string, width: number): string {
   );
 }
 
+/** Anchos de las portadas: los mismos de `images.deviceSizes`, para no multiplicar transformaciones. */
+export const COVER_WIDTHS = [480, 768, 1080] as const;
+
+/** Proporción de las portadas de tratamiento (vertical, como el video). */
+export const COVER_ASPECT = "9:16";
+
+function coverAt(src: string, width: number): string {
+  return (
+    // c_lfill recorta a 9:16 sin ampliar: una foto chica no se estira ni se pixela.
+    withTransformation(src, IMAGE_UPLOAD, `f_auto,q_auto:best,c_lfill,ar_${COVER_ASPECT.replace(":", "_")},g_auto,w_${width}`) ??
+    src
+  );
+}
+
+export interface CoverSource {
+  src: string;
+  srcSet: string | undefined;
+}
+
+/** Portada 9:16 con varios anchos para que cada pantalla baje solo el que necesita. */
+export function cloudinaryCover(src: string): CoverSource {
+  if (!src.startsWith(CLOUDINARY_PREFIX) || !src.includes(IMAGE_UPLOAD)) return { src, srcSet: undefined };
+  return {
+    src: coverAt(src, COVER_WIDTHS[1]),
+    srcSet: COVER_WIDTHS.map((width) => `${coverAt(src, width)} ${width}w`).join(", "),
+  };
+}
+
 export function cloudinaryVideo(src: string, width: number): string {
   return (
     withTransformation(

@@ -1,3 +1,4 @@
+import { CLOUDINARY_VIDEO_PREFIX } from "@/src/lib/images/cloudinary-account";
 import { allowedImageUrl } from "@/src/features/landing/lib/allowed-image";
 import { REVALIDATE_SECONDS } from "@/src/lib/cache/revalidate";
 
@@ -17,7 +18,6 @@ interface ApiVideoTreatment {
 }
 
 const TIMEOUT_MS = 4000;
-const CLOUDINARY_VIDEO = "https://res.cloudinary.com/exyhq5ry/video/upload/";
 
 export async function getTreatmentVideos(): Promise<TreatmentVideo[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -31,7 +31,7 @@ export async function getTreatmentVideos(): Promise<TreatmentVideo[]> {
     const payload = (await response.json()) as ApiVideoTreatment[] | { data: ApiVideoTreatment[] };
     const list = Array.isArray(payload) ? payload : payload.data;
     return list.flatMap((item) =>
-      item.isActive && item.videoUrl?.startsWith(CLOUDINARY_VIDEO)
+      item.isActive && item.videoUrl?.startsWith(CLOUDINARY_VIDEO_PREFIX)
         ? [
             {
               id: item.id,

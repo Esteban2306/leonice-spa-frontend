@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import { singleBrand } from "@/src/lib/images/alt-text";
 import { ArrowUpRight, X } from "lucide-react";
 
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/src/components/ui/sheet";
@@ -87,7 +88,7 @@ export function QuickViewSheet({ product, onClose }: QuickViewSheetProps) {
               </Item>
 
               <Item index={1}>
-                <ProductMedia imageUrl={product.imageUrl} name={product.name} sizes="(min-width: 640px) 32rem, 100vw" className="w-full max-w-[13rem]" />
+                <ProductMedia imageUrl={product.imageUrl} name={product.name} description={product.tagline ?? product.purpose} brand={singleBrand(product.brands)} sizes="(min-width: 640px) 32rem, 100vw" className="w-full max-w-[13rem]" />
               </Item>
 
               {product.purpose && (

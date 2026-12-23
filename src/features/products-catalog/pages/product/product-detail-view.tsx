@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { singleBrand } from "@/src/lib/images/alt-text";
 import { ArrowUpRight, CalendarClock, Info, Sparkle } from "lucide-react";
 
 import { BookingBand } from "@/src/features/landing/components/booking-band";
@@ -40,6 +41,8 @@ export function ProductDetailView({ product }: { product: CatalogProductDetail }
             <ProductMedia
               imageUrl={product.imageUrl}
               name={product.name}
+              description={product.description ?? product.tagline ?? product.purpose}
+              brand={singleBrand(product.brands)}
               priority
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="mx-auto w-full max-w-[30rem] desk:max-w-none"
