@@ -319,3 +319,17 @@
     opacity: 1;
   }
 }
+
+/* Base del celular: sin el retraso del doble toque ni el zoom automático del texto al girar. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}

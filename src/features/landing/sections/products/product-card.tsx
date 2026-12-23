@@ -90,8 +90,8 @@ export function ProductCard({ product, variant = "shelf", dense = false }: Produ
         )}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1.5 px-6 pb-6 pt-4">
-        <h3 className="line-clamp-2 min-h-[3.125rem] font-sans text-xl font-bold leading-tight text-[#062112] text-balance">
+      <div className="flex shrink-0 flex-col gap-1 px-5 pb-5 pt-3 sm:gap-1.5 sm:px-6 sm:pb-6 sm:pt-4">
+        <h3 className="line-clamp-2 min-h-[2.6rem] font-sans text-lg font-bold leading-tight text-[#062112] text-balance sm:min-h-[3.125rem] sm:text-xl">
           <Link
             href={landingProductHref(product)}
             className="underline-offset-[6px] transition-colors hover:underline hover:decoration-[#BF9250] hover:decoration-2"
@@ -99,7 +99,7 @@ export function ProductCard({ product, variant = "shelf", dense = false }: Produ
             {product.name}
           </Link>
         </h3>
-        <p className="font-sans text-lg font-bold text-[#7a5a2c] tabular-nums">{price}</p>
+        <p className="font-sans text-base font-bold text-[#7a5a2c] tabular-nums sm:text-lg">{price}</p>
         {benefits && <p className="font-sans text-[0.95rem] text-[#062112]/65">{benefits}</p>}
         {meta && (
           <p className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-[#062112]/70">{meta}</p>
@@ -115,7 +115,7 @@ export function ProductCard({ product, variant = "shelf", dense = false }: Produ
           href={consultHref}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          className="mt-2 inline-flex h-11 w-fit items-center rounded-full bg-[#E0BC87] px-6 font-sans text-[0.95rem] font-bold text-[#062112] transition-colors duration-300 hover:bg-[#d4aa6a]"
+          className="mt-1 inline-flex h-11 w-fit sm:mt-2 items-center rounded-full bg-[#E0BC87] px-6 font-sans text-[0.95rem] font-bold text-[#062112] transition-colors duration-300 hover:bg-[#d4aa6a]"
         >
           Consultar
         </a>

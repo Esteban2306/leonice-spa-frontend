@@ -107,7 +107,7 @@ export function HomeProducts({ products, total, brands }: ProductsProps) {
       aria-labelledby="home-products-title"
       className="relative bg-[#FDF8F1] outline-none"
     >
-      <div ref={stageRef} data-flight-stage className="flex flex-col justify-center gap-10 overflow-hidden bg-[#FDF8F1] py-20 desk:min-h-screen desk:gap-6 desk:pb-6 desk:pt-[calc(var(--nav-height)+1rem)]">
+      <div ref={stageRef} data-flight-stage className="flex flex-col justify-center gap-8 overflow-hidden bg-[#FDF8F1] py-14 sm:gap-10 sm:py-20 desk:min-h-screen desk:gap-6 desk:pb-6 desk:pt-[calc(var(--nav-height)+1rem)]">
         <div className="mx-auto flex w-full max-w-[min(1320px,100vw-1rem)] flex-col gap-5 px-5 sm:px-8 desk:flex-row desk:items-end desk:justify-between">
           <div>
             <h2 id="home-products-title" className="font-heading text-[clamp(2.4rem,4.6vw,4.4rem)] leading-[1.04] text-balance">
@@ -127,7 +127,7 @@ export function HomeProducts({ products, total, brands }: ProductsProps) {
             {products
               .toSorted((a, b) => Number(isAccessory(a)) - Number(isAccessory(b)))
               .map((product) => (
-                <li key={product.id} data-product={product.id} className="h-[34rem] w-[min(78vw,20rem)] shrink-0 snap-start desk:h-[clamp(25rem,calc(100svh-20rem),35rem)]">
+                <li key={product.id} data-product={product.id} className="h-[clamp(24rem,calc(100svh-15rem),34rem)] w-[min(78vw,20rem)] shrink-0 snap-start desk:h-[clamp(25rem,calc(100svh-20rem),35rem)]">
                   <ProductCard product={product} dense={dense} />
                 </li>
               ))}

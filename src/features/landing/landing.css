@@ -18,7 +18,8 @@
   --paper: #fdf8f1;
   --gold: #bf9250;
   --sand: #e0bc87;
-  --nav-height: 5.5rem;
+  /* 8px de margen + barra de 56px en celular; 16px + 72px desde 40rem. */
+  --nav-height: 4.25rem;
   background: var(--paper);
   color: var(--ink);
   overflow-x: clip;
@@ -211,3 +212,24 @@
   transform: translateX(4px);
 }
 
+
+@media (min-width: 40rem) {
+  .landing {
+    --nav-height: 5.5rem;
+  }
+}
+
+/* Celular y pantallas táctiles: el vidrio esmerilado de las piezas que siempre están a la vista
+   se recalcula en cada cuadro del scroll. Con el fondo casi opaco se ve igual y cuesta mucho menos. */
+@media (max-width: 64rem), (hover: none) {
+  .landing header .sun-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgb(253 248 241 / 0.94);
+  }
+
+  .landing .product-card [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
