@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { treatmentAlt } from "@/src/lib/images/alt-text";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
@@ -266,7 +267,7 @@ export function HomeTreatments({
                     {photo ? (
                       <Image
                         src={photo}
-                        alt={shown ? `Procedimiento: ${treatment.name}` : ""}
+                        alt={shown ? treatmentAlt(treatment.name, treatment.copy.summary) : ""}
                         fill
                         unoptimized
                         draggable={false}

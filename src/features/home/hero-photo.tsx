@@ -27,6 +27,11 @@ export function HeroPhoto() {
   );
 }
 
+const HERO_ALT = {
+  antes: "Modelo con el cabello reseco, antes del tratamiento",
+  despues: "La misma modelo con el cabello tratado, con brillo y suavidad",
+} as const;
+
 // Mismo corte que en room.css: en vertical se usa el recorte 4:5.
 const PORTRAIT = "(max-aspect-ratio: 1/1)";
 
@@ -39,7 +44,7 @@ function HeroLayer({ state }: { state: "antes" | "despues" }) {
         src={`/hero/modelo-${state}-grande.webp`}
         srcSet={`/hero/modelo-${state}-960.webp 960w, /hero/modelo-${state}-grande.webp ${sizes.large}w`}
         sizes="max(100vw, 178svh)"
-        alt=""
+        alt={HERO_ALT[state]}
         draggable={false}
         decoding="async"
         fetchPriority="high"

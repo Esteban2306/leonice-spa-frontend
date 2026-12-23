@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Eye, ImageOff, Layers, Sparkle } from "lucide-react";
 
+import { productAlt, singleBrand } from "@/src/lib/images/alt-text";
 import { useSurfaceGlow } from "@/src/features/landing/motion/use-surface-glow";
 import type { CatalogProductCard } from "@/src/features/products-catalog/api/catalog.types";
 import { priceRangeLabel, productHref } from "@/src/features/products-catalog/lib/catalog-format";
@@ -34,7 +35,7 @@ export function ProductCard({ product, priority = false, onQuickView }: ProductC
           {product.imageUrl ? (
             <Image
               src={product.imageUrl}
-              alt={`Foto de ${product.name}`}
+              alt={productAlt(product.name, product.tagline ?? product.purpose, singleBrand(product.brands))}
               fill
               priority={priority}
               sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"

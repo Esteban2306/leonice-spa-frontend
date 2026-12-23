@@ -5,12 +5,13 @@ import Image from "next/image";
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { toastError } from "@/src/features/admin/feedback/admin-toast";
+import { toastError, toastInfo } from "@/src/features/admin/feedback/admin-toast";
 import {
   ACCEPTED_IMAGE_TYPES,
   isOptimizableImage,
   validateImageFile,
 } from "@/src/features/admin/products/lib/product-catalog";
+import { COVER_FORMAT_HINT, coverFormatWarnings, readImageSize } from "@/src/features/admin/services/lib/cover-format";
 import { BrandLoader } from "@/src/components/brand/brand-loader";
 
 interface TreatmentPhotoSlotProps {
@@ -38,7 +39,12 @@ export function TreatmentPhotoSlot({
       toastError("No se pudo usar esa foto", new Error(problem));
       return;
     }
-    onUpload(file);
+    // Avisa si la foto no es 9:16 o es chica, pero la deja subir: decide quien administra.
+    void readImageSize(file).then((size) => {
+      const warnings = size ? coverFormatWarnings(size.width, size.height) : [];
+      if (warnings.length > 0) toastInfo("Revisa el formato de la foto", warnings.join(" "));
+      onUpload(file);
+    });
   };
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -63,7 +69,7 @@ export function TreatmentPhotoSlot({
         }}
         onDrop={onDrop}
         className={cn(
-          "relative aspect-[4/5] w-full max-w-[14rem] overflow-hidden rounded-[1.25rem] border border-tertiary/30 bg-secondary transition-shadow",
+          "relative aspect-[9/16] w-full max-w-[11rem] overflow-hidden rounded-[1.25rem] border border-tertiary/30 bg-secondary transition-shadow",
           isDragging && "ring-2 ring-quaternary",
         )}
       >
@@ -71,9 +77,9 @@ export function TreatmentPhotoSlot({
           <Image
             src={imageUrl}
             unoptimized={!isOptimizableImage(imageUrl)}
-            alt={`Foto del procedimiento de ${treatmentName}`}
+            alt={`Foto de portada del tratamiento ${treatmentName}`}
             fill
-            sizes="224px"
+            sizes="176px"
             className="object-cover"
           />
         ) : (
@@ -88,7 +94,7 @@ export function TreatmentPhotoSlot({
             <span className="flex flex-col items-center gap-2 text-quaternary">
               <ImagePlus aria-hidden="true" className="size-7" strokeWidth={1.5} />
               <span className="font-sans text-sm text-primary">Arrastra la foto aquí</span>
-              <span className="font-sans text-xs text-primary/60">JPG, PNG o WebP · hasta 5 MB</span>
+              <span className="font-sans text-xs text-primary/60">Vertical 9:16 · hasta 5 MB</span>
             </span>
           </label>
         )}
@@ -138,7 +144,7 @@ export function TreatmentPhotoSlot({
         )}
       </div>
       <p className="font-sans text-xs text-secondary/70">
-        Queda mejor una foto vertical (4:5), con el cabello en la parte de arriba. No reemplaza al video: se muestran los dos.
+        {COVER_FORMAT_HINT} Es la portada de la tarjeta; el video se reproduce encima al pasar el mouse.
       </p>
     </div>
   );

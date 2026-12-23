@@ -69,18 +69,18 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const CLOSE_DELAY = 140;
 const TOP_ZONE = 80;
 const SWITCH_DISTANCE = 24;
-const BAR_HEIGHT = 72;
+// Más delgada en celular (56) que en pantallas anchas (72): menos pantalla tapada por una pieza que no se mueve.
+const BAR_HEIGHT_CLASS = "h-14 sm:h-[4.5rem]";
 const PILL_WIDTH = 124;
 const OVERSHOOT = 48;
 const IDLE_MS = 450;
-const LOGO_WIDTH = 84;
 const LOGO_COMPACT_SCALE = 2 / 3;
 const COMPACT_TRANSITION = { duration: 0.6, ease: EASE };
 
 function barClip(pill: boolean, side: number) {
   return pill
-    ? `inset(0px ${side}px 0px ${side}px round ${BAR_HEIGHT / 2}px)`
-    : `inset(-${OVERSHOOT}px -${OVERSHOOT}px -${OVERSHOOT}px -${OVERSHOOT}px round ${BAR_HEIGHT / 2}px)`;
+    ? `inset(0px ${side}px 0px ${side}px round 999px)`
+    : `inset(-${OVERSHOOT}px -${OVERSHOOT}px -${OVERSHOOT}px -${OVERSHOOT}px round 999px)`;
 }
 
 const GLASS =
@@ -175,8 +175,20 @@ export function LandingNavbar({
         setCurrent(LINK_FOR_SECTION[section] ?? section);
       }
     };
+    // En pantallas anchas el subrayado sigue el scroll cuadro a cuadro. En celular el menú es un
+    // panel y no hay nada que seguir en vivo: se revisa a lo sumo cada 200 ms, sin leer el
+    // layout en cada cuadro mientras se desplaza el resto de la página.
+    const live = window.matchMedia("(min-width: 80rem)");
+    let timer = 0;
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (live.matches) {
+        if (!frame) frame = requestAnimationFrame(update);
+      } else if (!timer) {
+        timer = window.setTimeout(() => {
+          timer = 0;
+          update();
+        }, 200);
+      }
     };
     update();
     window.addEventListener("scroll", schedule, { passive: true });
@@ -185,6 +197,7 @@ export function LandingNavbar({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
+      if (timer) window.clearTimeout(timer);
     };
   }, []);
 
@@ -238,19 +251,18 @@ export function LandingNavbar({
 
   return (
     <MotionConfig reducedMotion="user">
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-3 sm:pt-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-2 sm:pt-4">
         <motion.div
           ref={barRef}
           initial={{ opacity: 0, y: -24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
-          style={{ height: BAR_HEIGHT }}
           onMouseLeave={() => {
             setHovered(null);
             scheduleClose();
           }}
           onMouseEnter={() => preview && cancelClose()}
-          className="pointer-events-auto relative z-50 w-[80%] max-w-[1280px]"
+          className={`pointer-events-auto relative z-50 w-[88%] sm:w-[80%] max-w-[1280px] ${BAR_HEIGHT_CLASS}`}
         >
           <motion.div
             aria-hidden="true"
@@ -364,8 +376,7 @@ export function LandingNavbar({
                 initial={false}
                 animate={{ scale: pillActive ? LOGO_COMPACT_SCALE : 1 }}
                 transition={COMPACT_TRANSITION}
-                style={{ width: LOGO_WIDTH }}
-                className="block"
+                className="block w-[4.25rem] sm:w-[5.25rem]"
               >
                 <Image src={LogoB} alt="" priority className="h-auto w-full" />
               </motion.span>

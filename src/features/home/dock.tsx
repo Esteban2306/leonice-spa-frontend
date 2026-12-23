@@ -22,7 +22,7 @@ export function HomeDock() {
   return (
     <div
       inert={!visible}
-      className={`fixed inset-x-3 bottom-3 z-40 grid grid-cols-2 gap-2 rounded-full bg-[#062112]/95 p-2 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] transition-[transform,opacity] duration-500 ease-out desk:hidden ${
+      className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2 rounded-full bg-[#062112]/95 p-2 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.6)] transition-[transform,opacity] duration-500 ease-out desk:hidden ${
         visible ? "translate-y-0 opacity-100" : "translate-y-[140%] opacity-0"
       }`}
     >

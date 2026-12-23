@@ -238,25 +238,34 @@ export function HomeRitual(props: RitualProps) {
     return () => observer.disconnect();
   }, [rootRef]);
 
-  // El scroll escribe el avance en variables CSS; React solo se entera al cambiar de paso.
+  // El scroll escribe el avance en variables CSS de cada capa; React solo se entera al cambiar de paso.
   useEffect(() => {
     const track = trackRef.current;
     if (!track || reduced) return;
     let frame = 0;
+    let layers = [...track.querySelectorAll<HTMLElement>("[data-layer]")];
+    let beams = [...track.querySelectorAll<HTMLElement>("[data-beam]")];
+    // Cada avance se escribe en el elemento que lo usa y no en la pista: una variable CSS escrita
+    // en el contenedor obliga al navegador a recalcular el estilo de todo lo que hay dentro, en cada cuadro.
+    const write = (node: HTMLElement, name: string, value: string) => {
+      // Solo se escribe lo que cambió: cada escritura repinta una máscara.
+      if (node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value);
+    };
     const paint = () => {
       frame = 0;
+      if (layers.some((layer) => !layer.isConnected)) {
+        layers = [...track.querySelectorAll<HTMLElement>("[data-layer]")];
+        beams = [...track.querySelectorAll<HTMLElement>("[data-beam]")];
+      }
       const box = track.getBoundingClientRect();
       const position = stepPosition(box.top, box.height, window.innerHeight, STEPS.length);
       const shown = STEPS.map((_, index) => reveal(position, index));
-      shown.forEach((value, index) => {
-        const next = value.toFixed(2);
-        // Solo se escribe lo que cambió: cada escritura repinta una máscara.
-        if (track.style.getPropertyValue(`--r${index}`) !== next) track.style.setProperty(`--r${index}`, next);
-      });
-      // Las capas que aún no entran o ya salieron no se pintan.
-      track.querySelectorAll<HTMLElement>("[data-layer]").forEach((layer, index) => {
+      layers.forEach((layer, index) => {
+        write(layer, "--in", shown[index].toFixed(2));
+        // Las capas que aún no entran o ya salieron no se pintan.
         layer.style.visibility = shown[index] <= 0 || (shown[index + 1] ?? 0) >= 1 ? "hidden" : "";
       });
+      beams.forEach((beam, index) => write(beam, "--r", shown[index + 1].toFixed(2)));
       setActive(activeStep(position, STEPS.length));
     };
     const schedule = () => {

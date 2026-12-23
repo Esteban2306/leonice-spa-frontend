@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inria_Sans, Italiana } from "next/font/google";
 
 import "@/src/globals.css";
@@ -17,6 +17,13 @@ const italiana = Italiana({
   subsets: ["latin"],
   weight: "400",
 });
+
+// Sin viewport-fit=cover: en horizontal el navegador mantiene el contenido fuera de la muesca.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FDF8F1",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

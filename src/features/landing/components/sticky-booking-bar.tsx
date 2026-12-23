@@ -29,11 +29,11 @@ export function StickyBookingBar({ watchId, title, detail, message, actionLabel 
     <div
       aria-hidden={!visible}
       inert={!visible}
-      className={`fixed inset-x-3 bottom-3 z-40 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] desk:hidden ${
+      className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] desk:hidden ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0"
       }`}
     >
-      <div className="flex items-center justify-between gap-3 sun-shadow-ink rounded-full bg-[#062112]/95 py-2 pl-5 pr-2 backdrop-blur-md">
+      <div className="flex items-center justify-between gap-3 sun-shadow-ink rounded-full bg-[#062112]/95 py-2 pl-5 pr-2">
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-sans text-sm font-bold text-[#F2EBDB]">{title}</span>
           {detail && <span className="truncate font-sans text-xs tabular-nums text-[#E0BC87]">{detail}</span>}
