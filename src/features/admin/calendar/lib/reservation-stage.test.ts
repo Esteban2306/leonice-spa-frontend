@@ -157,3 +157,67 @@ describe("plazo del pago", () => {
     );
   });
 });
+
+describe("citas agendadas sin aprobación de abono", () => {
+  it("una cita de hoy agendada pide registrar la llegada y avisa si hay comprobante", () => {
+    const result = stage({
+      ...today,
+      status: "CONFIRMADA",
+      proofUrl: "x",
+      depositStatus: "PENDIENTE",
+    });
+    expect(result.label).toBe("Confirmada");
+    expect(result.primary).toBe("check-in");
+    expect(result.next).toMatch(/comprobante está en la cita/);
+  });
+
+  it("una cita confirmada sin comprobante (creada desde el panel) no lo reclama", () => {
+    const result = stage({ ...today, status: "CONFIRMADA" });
+    expect(result.next).not.toMatch(/comprobante/);
+    expect(result.primary).toBe("check-in");
+  });
+
+  it("con el abono ya confirmado no repite el aviso", () => {
+    const result = stage({
+      ...today,
+      status: "CONFIRMADA",
+      depositStatus: "CONFIRMADO",
+    });
+    expect(result.next).not.toMatch(/comprobante/i);
+  });
+
+  it("una cita completada sin cobro queda por cobrar", () => {
+    const result = stage({ status: "COMPLETADA", paymentRecorded: false });
+    expect(result.label).toBe("Por cobrar");
+    expect(result.primary).toBe("register-charge");
+  });
+
+  it("una cita completada con cobro, o sin dato del cobro, no pide nada", () => {
+    expect(stage({ status: "COMPLETADA", paymentRecorded: true }).primary).toBeNull();
+    expect(stage({ status: "COMPLETADA" }).primary).toBeNull();
+  });
+});
+
+describe("cita fantasma (cupo liberado por falta de comprobante)", () => {
+  it("avisa que falta el comprobante y ofrece guardar la cita", () => {
+    const result = stage({ status: "PENDIENTE_DEPOSITO", isGhost: true });
+    expect(result.label).toBe("Falta comprobante");
+    expect(result.primary).toBe("save-ghost");
+    expect(result.next).toMatch(/cupo se liberó/);
+  });
+
+  it("si ya mandó el comprobante, se revisa como siempre (no es solo fantasma)", () => {
+    const result = stage({
+      status: "PENDIENTE_DEPOSITO",
+      isGhost: true,
+      proofUrl: "https://x/y.png",
+      isProofUnderReview: true,
+    });
+    expect(result.primary).toBe("approve-proof");
+  });
+
+  it("una cita pendiente que no es fantasma sigue pidiendo el pago", () => {
+    const result = stage({ status: "PENDIENTE_DEPOSITO", isGhost: false });
+    expect(result.primary).toBe("register-payment");
+  });
+});

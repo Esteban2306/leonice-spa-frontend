@@ -14,7 +14,9 @@ export type StageAction =
   | "check-in"
   | "check-in-late"
   | "complete"
-  | "revive";
+  | "register-charge"
+  | "revive"
+  | "save-ghost";
 
 export type StageTone = "attention" | "ready" | "active" | "done" | "lost";
 
@@ -34,7 +36,9 @@ export const STAGE_ACTION_LABELS: Readonly<Record<StageAction, string>> = {
   "check-in": "Ya llegó",
   "check-in-late": "Llegó tarde",
   complete: "Terminar cita",
+  "register-charge": "Registrar cobro",
   revive: "Reactivar cita",
+  "save-ghost": "Guardar cita",
 };
 
 interface StageContext {
@@ -62,6 +66,14 @@ export function describeDeadline(iso: string, nowMs: number): string {
     return `vence mañana ${time}`;
   }
   return `vence ${shortDay.format(deadline)} ${time}`;
+}
+
+/** Qué decirle a quien atiende sobre el comprobante, sin pedirle aprobarlo. */
+function receiptHint(reservation: CalendarReservation): string {
+  if (reservation.proofUrl) {
+    return " El comprobante está en la cita: míralo al cobrar.";
+  }
+  return "";
 }
 
 export function needsAssessment(reservation: CalendarReservation): boolean {
@@ -112,6 +124,14 @@ export function describeStage(
           primary: "approve-proof",
         };
       }
+      if (reservation.isGhost) {
+        return {
+          label: "Falta comprobante",
+          tone: "attention",
+          next: "El cupo se liberó porque no llegó el comprobante. Si lo envía y el horario sigue libre, se confirma sola. También puedes guardarle la cita tú.",
+          primary: "save-ghost",
+        };
+      }
       const due = reservation.depositExpiresAt
         ? describeDeadline(reservation.depositExpiresAt, nowMs)
         : null;
@@ -131,11 +151,12 @@ export function describeStage(
       };
     }
     case "CONFIRMADA": {
+      const hint = receiptHint(reservation);
       if (isToday) {
         return {
           label: "Confirmada",
           tone: "ready",
-          next: "Cuando llegue, toca «Ya llegó».",
+          next: `Cuando llegue, toca «Ya llegó».${hint}`,
           primary: "check-in",
         };
       }
@@ -150,7 +171,7 @@ export function describeStage(
       return {
         label: "Confirmada",
         tone: "ready",
-        next: `Nada por ahora. El ${shortDay.format(new Date(reservation.startsAt))}, cuando llegue, aquí aparece «Ya llegó».`,
+        next: `Nada por ahora. El ${shortDay.format(new Date(reservation.startsAt))}, cuando llegue, aquí aparece «Ya llegó».${hint}`,
         primary: null,
       };
     }
@@ -162,6 +183,14 @@ export function describeStage(
         primary: "complete",
       };
     case "COMPLETADA":
+      if (reservation.paymentRecorded === false) {
+        return {
+          label: "Por cobrar",
+          tone: "attention",
+          next: "La cita terminó. Registra el cobro para cerrarla.",
+          primary: "register-charge",
+        };
+      }
       return {
         label: "Terminada",
         tone: "done",

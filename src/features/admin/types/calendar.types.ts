@@ -13,12 +13,29 @@ export interface FindCalendarParams {
   to?: string;
 }
 
+export type DepositVerificationStatus =
+  | "VERIFIED"
+  | "NEEDS_REVIEW"
+  | "UNVERIFIED"
+  | "ABSENT"
+  | "INVALID_PASSPORT";
+
+export interface DepositVerification {
+  status: DepositVerificationStatus;
+  reasonCodes: string[];
+  readAmount: number | null;
+  readDestination: string | null;
+  readReference: string | null;
+  readDate: string | null;
+}
+
 export interface CalendarApiDeposit {
   id: string;
   status: DepositStatus;
   coverage: DepositCoverage | null;
   imageUrl: string | null;
   amount: string | null;
+  verification?: DepositVerification | null;
 }
 
 export interface CalendarApiReservation {
@@ -31,12 +48,15 @@ export interface CalendarApiReservation {
   scheduledEnd: string;
   finalPrice: string;
   finalDurationMinutes: number;
+  /** Cita pendiente de abono cuyo cupo ya se liberó: se ve pero no ocupa lugar. */
+  isGhost?: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
   cancellationSource: CancellationSource | null;
   cancellationReason: string | null;
   cancelledAt: string | null;
   isProofUnderReview: boolean;
+  paymentRecorded?: boolean;
   client: { id: string; name: string; phone: string };
   treatment: { id: string; name: string };
   category: { id: string; name: string };

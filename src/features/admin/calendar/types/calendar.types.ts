@@ -1,3 +1,4 @@
+import type { DepositVerification } from "@/src/features/admin/types/calendar.types";
 import type { ReservationAssessment } from "@/src/features/admin/types/reservations.types";
 import type {
   CancellationSource,
@@ -32,7 +33,12 @@ export interface CalendarReservation {
   depositStatus: DepositStatus | null;
   depositAmount: number | null;
   proofUrl: string | null;
+  verification?: DepositVerification | null;
   isProofUnderReview: boolean;
+  /** La cita ya tiene su cobro registrado (efectivo/transferencia). */
+  paymentRecorded?: boolean;
+  /** Cupo liberado: espera comprobante pero otra persona puede tomar ese horario. */
+  isGhost?: boolean;
   depositExpiresAt: string | null;
   checkedInAt: string | null;
   cancellationSource: CancellationSource | null;

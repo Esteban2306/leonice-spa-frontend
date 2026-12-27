@@ -100,12 +100,12 @@ export function DashboardShortcuts({
       <button type="button" onClick={onConfirmPayment} className={PLAIN}>
         <TileContent
           icon={Wallet}
-          label="Confirmar pago"
+          label="Citas de hoy"
           detail={
             pendingConfirmations === undefined
               ? "Ver pendientes"
               : pendingConfirmations
-                ? `${pendingConfirmations} esperando`
+                ? `${pendingConfirmations} por atender`
                 : "Nada pendiente"
           }
           count={pendingConfirmations}

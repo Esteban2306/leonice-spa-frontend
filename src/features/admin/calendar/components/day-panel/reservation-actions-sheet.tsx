@@ -30,7 +30,7 @@ import { SECONDARY_ACTION } from "./panel-buttons";
 import { ReservationDetails } from "./reservation-details";
 
 export type ReservationDialog =
-  "assess" | "approve" | "reject" | "complete" | "cancel";
+  "assess" | "approve" | "reject" | "complete" | "cancel" | "save";
 
 interface ReservationActionsSheetProps {
   reservation: CalendarReservation;

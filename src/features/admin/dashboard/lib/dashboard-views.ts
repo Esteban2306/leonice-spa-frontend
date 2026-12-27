@@ -15,17 +15,17 @@ export const DASHBOARD_VIEWS: readonly DashboardViewConfig[] = [
   {
     id: "pending",
     label: "Pendientes",
-    title: "Reservas pendientes",
+    title: "Citas de hoy",
     description:
-      "Revisa el comprobante, aprueba con el monto recibido o gestiona cada reserva desde Opciones.",
-    emptyMessage: "No hay reservas esperando depósito.",
+      "Las citas agendadas para hoy que todavía no se completan. Registra la llegada y, al terminar, el cobro; el comprobante se ve dentro de cada cita.",
+    emptyMessage: "No hay citas pendientes para hoy.",
   },
   {
     id: "confirmed",
     label: "Confirmadas",
     title: "Próximas confirmadas",
     description:
-      "Citas con depósito aprobado desde hoy. Las de hoy permiten registrar el check-in.",
+      "Citas agendadas desde hoy. Las de hoy permiten registrar la llegada.",
     emptyMessage: "No hay citas confirmadas próximas.",
   },
   {
@@ -40,7 +40,7 @@ export const DASHBOARD_VIEWS: readonly DashboardViewConfig[] = [
     label: "Canceladas",
     title: "Canceladas próximas",
     description:
-      "Canceladas por el administrador o por vencimiento del depósito. Las vencidas se pueden reactivar.",
+      "Canceladas por el administrador o por vencimiento del plazo. Las vencidas se pueden reactivar.",
     emptyMessage: "No hay cancelaciones próximas del administrador ni por vencimiento.",
   },
 ];
@@ -63,7 +63,10 @@ export function buildDashboardViewParams(
 
   switch (view) {
     case "pending":
-      return { status: "PENDIENTE_DEPOSITO" };
+      return {
+        date: today,
+        statuses: "PENDIENTE_DEPOSITO,CONFIRMADA,CITA_EN_CURSO",
+      };
     case "confirmed":
       return { status: "CONFIRMADA", from: today };
     case "completed":
