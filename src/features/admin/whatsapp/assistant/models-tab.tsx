@@ -32,6 +32,8 @@ const AUDIO_PROVIDERS = ["GROQ", "OPENAI", "CUSTOM"] as const;
 const AUDIO_MODEL = "whisper-large-v3-turbo";
 const MODEL_HINTS: Partial<Record<ConduitAiModel["role"], string>> = {
   TRANSCRIPTION: `Para Groq: ${AUDIO_MODEL}. Las notas de voz de más de 2 minutos no se transcriben.`,
+  SUPERVISOR:
+    "Modelo barato y rápido que revisa la respuesta antes de enviarla, por ejemplo claude-haiku-5-5. Usa una clave propia, distinta a la de conversación.",
 };
 const EMPTY: CreateAiModelRequest = {
   provider: "ANTHROPIC",
@@ -57,6 +59,9 @@ export function ModelsTab({
   );
   const activeAudio = models.some(
     (m) => m.role === "TRANSCRIPTION" && m.isActive,
+  );
+  const hasSupervisor = models.some(
+    (m) => m.role === "SUPERVISOR" && m.isActive,
   );
   const isAudio = draft.role === "TRANSCRIPTION";
   const providers = isAudio ? AUDIO_PROVIDERS : PROVIDERS;
@@ -118,6 +123,14 @@ export function ModelsTab({
           Sin un modelo de audios, el asistente no escucha las notas de voz y le
           pide a la clienta que escriba su mensaje. Agrégalo con el uso
           «Audios».
+        </p>
+      )}
+      {hasSupervisor && (
+        <p className="rounded-2xl border border-tertiary/30 bg-white/70 px-4 py-3 font-sans text-sm text-secondary">
+          Monitor guardado. Solo revisa las respuestas cuando el servicio de
+          WhatsApp tiene encendida la variable SUPERVISOR_ENABLED. Si no puede
+          revisar (clave rechazada, sin respuesta a tiempo), la respuesta sale
+          igual, sin revisar.
         </p>
       )}
       <ul className="flex flex-col gap-2">
@@ -217,6 +230,7 @@ export function ModelsTab({
               <option value="IMAGE_ANALYSIS">Imágenes</option>
               <option value="FALLBACK">Respaldo</option>
               <option value="TRANSCRIPTION">Audios</option>
+              <option value="SUPERVISOR">Monitor</option>
             </select>
           </Field>
         </div>

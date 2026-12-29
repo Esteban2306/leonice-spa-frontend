@@ -51,6 +51,7 @@ export const AI_MODEL_ROLES = [
   "FALLBACK",
   "CLASSIFIER",
   "TRANSCRIPTION",
+  "SUPERVISOR",
 ] as const;
 
 export type AiModelRole = (typeof AI_MODEL_ROLES)[number];

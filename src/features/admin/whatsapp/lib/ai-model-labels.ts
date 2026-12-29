@@ -6,4 +6,5 @@ export const AI_MODEL_ROLE_LABELS: Record<AiModelRole, string> = {
   FALLBACK: "Respaldo",
   CLASSIFIER: "Clasificador",
   TRANSCRIPTION: "Audios",
+  SUPERVISOR: "Monitor",
 };
