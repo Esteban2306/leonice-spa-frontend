@@ -58,6 +58,9 @@ describe("toConduitAiModel", () => {
         role: "TRANSCRIPTION",
       })?.role,
     ).toBe("TRANSCRIPTION");
+    expect(toConduitAiModel({ ...ROW, role: "SUPERVISOR" })?.role).toBe(
+      "SUPERVISOR",
+    );
     expect(toConduitAiModel({ ...ROW, role: "CLASSIFIER" })?.role).toBe(
       "CLASSIFIER",
     );
